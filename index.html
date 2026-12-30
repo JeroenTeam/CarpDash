@@ -885,17 +885,18 @@ const deelNu=async()=>{const p=pub;if(!p||!p.data||!p.inst||!p.last||p.prof===un
 /* luisteren naar verzoeken, koppelingen en de gedeelde vangsten van vrienden */
 const vriendenStart=(uid,geldig)=>{const af=[],per=new Map(),mij=db.collection('gebruikers').doc(uid),BK='visvangsten.bekend.'+uid;
  pub={col:mij.collection('openbaar'),fotos:mij.collection('openbaarfotos'),pdoc:db.collection('profielen').doc(uid),prof:undefined,last:null,data:false,inst:false};const p=pub;
- const mis=e=>{if(!geldig()||e?.code!=='permission-denied')return;vrFout=admin?'Vrienden koppelen werkt pas als je de nieuwe regels in Firebase hebt gepubliceerd. Ververs daarna de app.':'Vrienden koppelen is nog niet beschikbaar.';if(view==='vrienden')draw()};
+ /* bij een weigering zeggen welk onderdeel het is: alles geweigerd = regels nog niet gepubliceerd */
+ const mist=new Set(),mis=k=>e=>{if(!geldig()||e?.code!=='permission-denied')return;mist.add(k);vrFout=!admin?'Vrienden koppelen is nog niet beschikbaar.':mist.size===4?'De nieuwe regels zijn nog niet actief in Firebase. Plak ze bij Firestore Database, tabblad Rules, en klik op Publish. Sluit daarna de app en open hem opnieuw.':`Firebase weigert een deel: ${[...mist].join(', ')}. Geef deze melding door.`;if(view==='vrienden')draw()};
  /* een melding pas tonen als de app open is; anders verdwijnt ze bij het openen */
  const open=fn=>{if(!geldig())return;document.body.classList.contains('dicht')?setTimeout(()=>open(fn),300):fn()};
  const leeg=q=>q.metadata.fromCache&&navigator.onLine;
- af.push(p.col.onSnapshot(q=>{if(!geldig()||!p.last&&leeg(q)&&!q.size)return;const eerst=!p.last;p.last=new Map(q.docs.map(d=>[d.id,d.data()]));if(eerst)deelSync()},mis));
+ af.push(p.col.onSnapshot(q=>{if(!geldig()||!p.last&&leeg(q)&&!q.size)return;const eerst=!p.last;p.last=new Map(q.docs.map(d=>[d.id,d.data()]));if(eerst)deelSync()},mis('kopie')));
  p.pdoc.get().then(d=>{if(geldig()){p.prof=d.exists?d.data():null;deelSync()}}).catch(()=>{});
  const teken=()=>{stipV();if(view==='vrienden')draw()};
  let gemeld=new Set();
  af.push(db.collection('verzoeken').where('naar','==',mijnMail).onSnapshot(q=>{if(!geldig())return;verz.in=q.docs.map(d=>({id:d.id,van:S(d.data().van,60),vanNaam:S(d.data().vanNaam,120),vanEmail:S(d.data().vanEmail)}));
-   const n=verz.in.filter(v=>!gemeld.has(v.id));n.forEach(v=>gemeld.add(v.id));if(n.length)open(()=>{if(inst.meldingen&&view!=='vrienden'&&view!=='nieuw')toast(`${n[0].vanNaam||n[0].vanEmail} wil met je gekoppeld worden.`,'Bekijk',()=>go('vrienden'))});dubbel();teken()},mis));
- af.push(db.collection('verzoeken').where('van','==',uid).onSnapshot(q=>{if(!geldig())return;verz.uit=q.docs.map(d=>({id:d.id,naar:S(d.data().naar)}));teken()},mis));
+   const n=verz.in.filter(v=>!gemeld.has(v.id));n.forEach(v=>gemeld.add(v.id));if(n.length)open(()=>{if(inst.meldingen&&view!=='vrienden'&&view!=='nieuw')toast(`${n[0].vanNaam||n[0].vanEmail} wil met je gekoppeld worden.`,'Bekijk',()=>go('vrienden'))});dubbel();teken()},mis('ontvangen')));
+ af.push(db.collection('verzoeken').where('van','==',uid).onSnapshot(q=>{if(!geldig())return;verz.uit=q.docs.map(d=>({id:d.id,naar:S(d.data().naar)}));teken()},mis('verstuurd')));
  /* een verzoek van iemand met wie je al gekoppeld bent, ruimen we op */
  const dubbel=()=>{for(const v of verz.in)if(per.has(v.van))db.collection('verzoeken').doc(v.id).delete().catch(()=>{})};
  const samen=()=>open(samenNu),samenNu=()=>{if(!geldig())return;const a=[...per.entries()];if(a.some(([,f])=>!f.v||!f.p))return;
@@ -908,7 +909,7 @@ const vriendenStart=(uid,geldig)=>{const af=[],per=new Map(),mij=db.collection('
    nu.forEach(u=>{if(per.has(u))return;const f={v:null,p:null,af:[],sinds:sinds[u]};per.set(u,f);
     f.af.push(db.collection('profielen').doc(u).onSnapshot(d=>{if(!d.exists&&leeg(d))return;const x=d.data()||{};f.p={naam:S(x.naam,120),foto:S(x.foto,2e5)};samen()},()=>{f.p={naam:'',foto:''};samen()}));
     f.af.push(db.collection('gebruikers').doc(u).collection('openbaar').orderBy('tijd','desc').limit(300).onSnapshot(q2=>{if(!q2.size&&leeg(q2))return;f.v=q2.docs.map(d=>({...d.data(),id:d.id})).filter(goed).map(c=>({...schoon(c),openbaar:true}));samen()},()=>{f.v=[];samen()}))});
-   dubbel();samen()},mis));
+   dubbel();samen()},mis('koppels')));
  return()=>{af.forEach(f=>f());per.forEach(f=>f.af.forEach(x=>x()));clearTimeout(p.t);if(pub===p)pub=null}};
 const bewaarInst=(x,t='Opgeslagen.')=>{const old=inst;inst=schoonInst({...inst,...x});if(!save()){inst=old;draw();return false}toast(t);return true};
 const drawDelen=()=>{board();const n=data.filter(c=>c.openbaar).length;$('std').value=inst.stdOpen?'1':'0';$('deelnu').textContent=data.length?`${n} van je ${aantal(data.length)} ${n===1?'staat':'staan'} op openbaar.`:'Je hebt nog geen vangsten.';$('allesop').disabled=n===data.length;$('allesprive').disabled=!n;for(const k of['stek','foto','aas','notitie'])$('d-'+k).checked=inst.deel[k]};
