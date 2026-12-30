@@ -254,7 +254,7 @@ footer button,#naarcijfers button,.tools #fknop:not([data-aan]){background:linea
 .aasdeel{padding:14px;margin-bottom:10px;border-radius:16px;background:#ffffffa6;box-shadow:0 0 0 1px #c3d1e6}.aasdeel>label:first-child,.aaskop label{margin-top:0}
 .aaskop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px;margin-bottom:6px}.aaskop label{margin:0}.aaskop button{min-height:32px;padding:0 6px;color:#c01826;font-size:14px}
 .aasmaat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;margin-top:10px}.aasmaat .heel{grid-column:1/-1}.aasmaat label{margin-top:0}@media(min-width:640px){.aasmaat{grid-template-columns:110px 1fr 1.4fr}.aasmaat .heel{grid-column:auto}.aasmaat .twee{grid-column:span 2}}
-.aasknop{margin:0 0 4px}#aas-snel{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:-2px;scrollbar-width:thin}#aas-snel button{flex:none;max-width:270px;min-height:40px;border-radius:20px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.aasknop{margin:0 0 4px}
 /* tellers en kans op de startpagina */
 #v-start button{position:relative}.tel{display:grid;gap:6px;width:100%}.tel span{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;font-weight:600;color:var(--dim)}.tel b{font-weight:800;font-size:15px;min-width:38px;height:28px;padding:0 8px;border-radius:9px;display:grid;place-items:center}
 #v-start .metel{justify-content:flex-start;gap:10px}#v-start .metel .tel{margin-top:4px}
@@ -403,7 +403,7 @@ body.dicht #menu{display:none}
       <div class="wide"><label for="soort">Soort karper</label><select id="soort"></select></div>
       <div class="wide maten"><div><label for="lengte">Lengte (cm)</label><input id="lengte" inputmode="decimal"></div>
       <div><label for="gewicht">Gewicht</label><div class="duo"><input id="gewicht" inputmode="decimal"><select id="eenheid" aria-label="Eenheid gewicht"><option value="kg">Kilo</option><option value="pond">Pond</option><option value="g">Gram</option></select></div><div class="dim" id="pondnoot" hidden></div></div></div>
-      <div class="wide" id="aasvak"><div id="aas-snel" hidden></div><div id="aas-delen"></div>
+      <div class="wide" id="aasvak"><div id="aas-delen"></div>
         <div class="row aasknop"><button type="button" id="aas-erbij" hidden></button><button type="button" class="plain" id="aas-bewaar" hidden>Bewaren bij Mijn aas</button></div></div>
       <div class="wide"><label for="voer">Voer</label><input id="voer" list="dl-voer"><datalist id="dl-voer"></datalist><datalist id="dl-smaak"></datalist></div>
       <div class="wide"><label for="montage">Montage</label><select id="montage"></select><div class="dim" id="montageinfo" style="margin-top:6px"></div></div>
@@ -785,7 +785,7 @@ const aasVan=c=>c.azen?.length?c.azen:c.delen?.length?c.delen:(c.aas||c.naam)?[{
 const aasId=(k,i,v)=>k==='f'&&!i&&v==='type'?'aas':`${k}-${v}-${i}`;
 const aasTeken=(k,focus)=>{const v=AV[k];if(!v.delen.length)v.delen=[leegAas()];
  $(v.el).innerHTML=v.delen.map((d,i)=>{const o=(a,w)=>a.map(x=>`<option value="${esc(x)}"${x===w?' selected':''}>${esc(x)}</option>`).join(''),id=x=>aasId(k,i,x),mt=d.anders||AASMAAT.includes(d.type),kl=d.anders||AASKLEUR.includes(d.type),n=v.delen.length>1?` ${i+1}`:'';
-  return`<div class="aasdeel" data-i="${i}"><div class="aaskop"><label for="${id('type')}">Type aas${n}</label>${n?`<button type="button" class="plain" data-aasweg="${i}" aria-label="Aas ${i+1} verwijderen">Verwijderen</button>`:''}</div><select id="${id('type')}" data-v="type"><option value="">Geen aas gekozen</option>${o(AAS.filter(x=>x!=='Snowman'||v.delen.length===1||d.type===x),d.anders?null:d.type)}<option value="*"${d.anders?' selected':''}>Ander aas</option></select>
+  return`<div class="aasdeel" data-i="${i}"><div class="aaskop"><label for="${id('type')}">Type aas${n}</label>${n?`<button type="button" class="plain" data-aasweg="${i}" aria-label="Aas ${i+1} verwijderen">Verwijderen</button>`:''}</div><select id="${id('type')}" data-v="type"><option value="">Geen aas gekozen</option>${k==='f'&&!i&&inst.aas.length?`<optgroup label="Mijn aas">${[...inst.aas].sort((a,b)=>alf(a.naam,b.naam)).map(a=>`<option value="m:${esc(a.id)}">${esc(a.naam)}</option>`).join('')}</optgroup><optgroup label="Algemeen">`:''}${o(AAS.filter(x=>x!=='Snowman'||v.delen.length===1||d.type===x),d.anders?null:d.type)}<option value="*"${d.anders?' selected':''}>Ander aas</option>${k==='f'&&!i&&inst.aas.length?'</optgroup>':''}</select>
   ${d.anders?`<label for="${id('naam')}">Naam van het aas</label><input id="${id('naam')}" data-v="type" maxlength="80" value="${esc(d.type)}">`:''}
   ${kl?`<div class="aasmaat">${mt?`<div><label for="${id('maat')}">Maat (mm)</label><input id="${id('maat')}" data-v="maat" inputmode="decimal" maxlength="5" value="${esc(d.maat)}"></div>`:''}<div${mt?'':' class="heel"'}><label for="${id('smaak')}">Smaak</label><input id="${id('smaak')}" data-v="smaak" maxlength="60" placeholder="Typ of kies" list="dl-smaak" value="${esc(d.smaak)}"></div><div class="heel"><label for="${id('kleur')}">Kleur</label><select id="${id('kleur')}" data-v="kleur"><option value="">Geen kleur</option>${o(KLEUREN,d.kleur)}</select></div></div>`:''}</div>`}).join('');
  aasKnoppen(k);if(focus)$(focus)?.focus()};
@@ -797,16 +797,12 @@ const aasLees=k=>{const v=AV[k],uit=[];for(const[i,d]of v.delen.entries()){const
  return{delen:schoonAas(uit),naam:uit.length?v.naam:''}};
 for(const k of['f','a']){const v=AV[k];$(v.el).addEventListener('input',e=>{const x=e.target.dataset.v,i=+e.target.closest('[data-i]')?.dataset.i,d=v.delen[i];if(!x||!d)return;
   if(v.naam!=='Snowman'||x==='type')v.naam='';
-  if(x==='type'&&e.target.tagName==='SELECT'){const w=e.target.value;if(w==='Snowman'){v.delen=['Boilie','Pop-up'].map(type=>({...leegAas(),type}));v.naam='Snowman';dirty=dirty||k==='f';aasTeken(k,aasId(k,0,'maat'));return}
+  if(x==='type'&&e.target.tagName==='SELECT'){const w=e.target.value,m=w.startsWith('m:')&&inst.aas.find(a=>'m:'+a.id===w);if(m){aasZet(k,aasVan(m),m.delen.length?m.naam:'');dirty=true;return $('aas').focus()}if(w==='Snowman'){v.delen=['Boilie','Pop-up'].map(type=>({...leegAas(),type}));v.naam='Snowman';dirty=dirty||k==='f';aasTeken(k,aasId(k,0,'maat'));return}
    d.anders=w==='*';d.type=d.anders?'':w;aasTeken(k,d.anders?aasId(k,i,'naam'):e.target.id);return}
   d[x]=e.target.value;aasKnoppen(k)});
  $(v.el).addEventListener('click',e=>{const b=e.target.closest('[data-aasweg]');if(!b)return;v.delen.splice(+b.dataset.aasweg,1);v.naam='';if(k==='f')dirty=true;aasTeken(k,aasId(k,0,'type'))});
  $(v.erbij).onclick=()=>{v.delen.push(leegAas());v.naam='';if(k==='f')dirty=true;aasTeken(k,aasId(k,v.delen.length-1,'type'))}}
-/* snel kiezen: het aas van je laatste vangst en alles uit Mijn aas */
-let aasSnel=[];const aasSnelToon=()=>{const l=[...data].reverse().filter(c=>c.id!==cur?.id&&c.aas).sort((a,b)=>b.tijd.localeCompare(a.tijd))[0];aasSnel=[...(l&&!cur?[{t:'Vorige keer: '+l.aas,delen:aasVan(l),naam:l.aasnaam||''}]:[]),...[...inst.aas].sort((a,b)=>alf(a.naam,b.naam)).map(a=>({t:a.naam,delen:aasVan(a),naam:a.delen.length?a.naam:''}))];
- $('aas-snel').hidden=!aasSnel.length;$('aas-snel').innerHTML=aasSnel.map((a,i)=>`<button type="button" data-snel="${i}">${esc(a.t)}</button>`).join('');
- $('dl-smaak').innerHTML=uniq('',[...[...data].flatMap(c=>c.azen||[]),...inst.aas.flatMap(a=>a.delen)].map(d=>d.smaak).concat(SMAKEN))};
-$('aas-snel').onclick=e=>{const b=e.target.closest('[data-snel]');if(!b)return;const a=aasSnel[b.dataset.snel];aasZet('f',a.delen,a.naam);dirty=true};
+const aasSmaken=()=>{$('dl-smaak').innerHTML=uniq('',[...[...data].flatMap(c=>c.azen||[]),...inst.aas.flatMap(a=>a.delen)].map(d=>d.smaak).concat(SMAKEN))};
 $('aas-bewaar').onclick=()=>{const x=aasLees('f');if(x.fout){$(x.fout[0]).focus();return toast(x.fout[1])}snel('a',x)};
 
 const vanafTekst=c=>c.vanaf==='kant'?'Vanaf de kant':c.vanaf==='boot'?'Vanuit een boot'+(c.slepend==='ja'?', slepend':c.slepend==='nee'?', niet slepend':''):'';
@@ -817,7 +813,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 const openForm=c=>{cur=c||null;manual=new Set();timeTouched=!!c;opened=Date.now();wxTok++;locTok++;wxTrend=null;
  $('soort').innerHTML=soortOpts(c);$('dl-voer').innerHTML=uniq('voer',VOER);
  $('ftitle').textContent=c?'Vangst aanpassen':'Nieuwe vangst';$('del').hidden=!c;$('ferr').textContent='';$('hits').textContent='';$('plaats').value='';
- ['soort','voer','stek','notitie'].forEach(k=>$(k).value=c?.[k]||'');foto={id:c?.foto||'',nieuw:null};$('f-fout').textContent='';fotoToon();montageOpts(c,c?.montage||'');aasZet('f',c?aasVan(c):[],c?.aasnaam||'');aasSnelToon();$('diepte').value=nl(c?.diepte,2);$('watertemp').value=nl(c?.watertemp);$('v-kant').checked=c?.vanaf==='kant';$('v-boot').checked=c?.vanaf==='boot';$('s-ja').checked=c?.slepend==='ja';$('s-nee').checked=c?.slepend==='nee';$('stek').dataset.auto='';$('steknr').value=c?.steknr||'';$('steknr').dataset.auto='';$('zicht').value=(c?c.openbaar:inst.stdOpen)?'1':'0';
+ ['soort','voer','stek','notitie'].forEach(k=>$(k).value=c?.[k]||'');foto={id:c?.foto||'',nieuw:null};$('f-fout').textContent='';fotoToon();montageOpts(c,c?.montage||'');aasZet('f',c?aasVan(c):[],c?.aasnaam||'');aasSmaken();$('diepte').value=nl(c?.diepte,2);$('watertemp').value=nl(c?.watertemp);$('v-kant').checked=c?.vanaf==='kant';$('v-boot').checked=c?.vanaf==='boot';$('s-ja').checked=c?.slepend==='ja';$('s-nee').checked=c?.slepend==='nee';$('stek').dataset.auto='';$('steknr').value=c?.steknr||'';$('steknr').dataset.auto='';$('zicht').value=(c?c.openbaar:inst.stdOpen)?'1':'0';
  $('lengte').value=inp(c?.lengte);const u=c?.gewicht!=null?(UNIT[c.eenheid]?c.eenheid:c.gewicht<1000?'g':'kg'):'kg';$('eenheid').value=u;$('gewicht').value=c?.gewicht==null?'':inp(c.gewicht/UNIT[u]);
  $('tijd').value=c?c.tijd:local(new Date());$('tijd').max=local(new Date(Date.now()+864e5));
  $('spots').innerHTML='';spotsOf().forEach(([n,p])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>setLoc(p,{spot:p});$('spots').append(b)});
@@ -1123,12 +1119,12 @@ $('o-lijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m
 /* aas beheren */
 let aId=null;
 const aLeeg=()=>{aId=null;$('a-naam').value='';aasZet('a',[]);$('a-fout').textContent='';$('a-titel').textContent='Aas toevoegen';$('a-bewaar').textContent='Aas opslaan';$('a-stop').hidden=true};
-const drawAas=()=>{board();$('a-lijst').innerHTML=inst.aas.length?[...inst.aas].sort((a,b)=>a.naam.localeCompare(b.naam,'nl')).map(a=>`<div class="user"><div><b>${esc(a.naam)}</b>${a.delen.length&&aasTekst(a.delen)!==a.naam?`<br>${esc(aasTekst(a.delen))}`:''}</div><div class="row"><button data-wijzig="${esc(a.id)}">Aanpassen</button><button data-weg="${esc(a.id)}">Verwijderen</button></div></div>`).join(''):'<p style="margin:0">Je hebt nog geen aas opgeslagen. Opgeslagen aas kies je bij een nieuwe vangst met één tik.</p>'};
+const drawAas=()=>{board();$('a-lijst').innerHTML=inst.aas.length?[...inst.aas].sort((a,b)=>a.naam.localeCompare(b.naam,'nl')).map(a=>`<div class="user"><div><b>${esc(a.naam)}</b>${a.delen.length&&aasTekst(a.delen)!==a.naam?`<br>${esc(aasTekst(a.delen))}`:''}</div><div class="row"><button data-wijzig="${esc(a.id)}">Aanpassen</button><button data-weg="${esc(a.id)}">Verwijderen</button></div></div>`).join(''):'<p style="margin:0">Je hebt nog geen aas opgeslagen. Opgeslagen aas staat bij een nieuwe vangst bovenaan de lijst bij Type aas.</p>'};
 $('a-stop').onclick=()=>snelSoort?$('snel').close():aLeeg();
 $('a-form').onsubmit=e=>{e.preventDefault();const f=(t,id='a-naam')=>{$('a-fout').textContent=t;$(id).focus()};$('a-fout').textContent='';const x=aasLees('a');if(x.fout)return f(x.fout[1],x.fout[0]);if(!x.delen.length)return f('Kies een type aas.',aasId('a',0,'type'));
  /* zonder eigen naam: de omschrijving, met Snowman ervoor als dat gekozen is */
  const naam=$('a-naam').value.trim()||aasTekst(x.delen,x.naam).slice(0,80);if(inst.aas.some(a=>a.id!==aId&&a.naam.toLowerCase()===naam.toLowerCase()))return f('Dit aas staat al in je lijst.');
- const a={id:aId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),naam,delen:x.delen},nieuw=!aId,snelk=snelSoort;if(bewaarInst({aas:nieuw?[...inst.aas,a]:inst.aas.map(y=>y.id===aId?a:y)},nieuw?`${naam} is opgeslagen.`:`${naam} is aangepast.`)){if(snelk){aasZet('f',x.delen,naam===aasTekst(x.delen,x.naam)?x.naam:naam);aasSnelToon();dirty=true;return $('snel').close()}aLeeg();drawAas()}};
+ const a={id:aId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),naam,delen:x.delen},nieuw=!aId,snelk=snelSoort;if(bewaarInst({aas:nieuw?[...inst.aas,a]:inst.aas.map(y=>y.id===aId?a:y)},nieuw?`${naam} is opgeslagen.`:`${naam} is aangepast.`)){if(snelk){aasZet('f',x.delen,naam===aasTekst(x.delen,x.naam)?x.naam:naam);aasSmaken();dirty=true;return $('snel').close()}aLeeg();drawAas()}};
 $('a-lijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=inst.aas.find(x=>x.id===(b.dataset.wijzig||b.dataset.weg));if(!a)return;
  if(b.dataset.weg){if(aId===a.id)aLeeg();inst=schoonInst({...inst,aas:inst.aas.filter(x=>x.id!==a.id)});save();drawAas();toast(`${a.naam} verwijderd. Je vangsten blijven bewaard.`,'Ongedaan maken',()=>{inst=schoonInst({...inst,aas:[...inst.aas,a]});save();if(view==='aas')drawAas()})}
  else{aLeeg();aId=a.id;$('a-naam').value=a.naam===aasTekst(a.delen)||!a.delen.length?'':a.naam;aasZet('a',aasVan(a));$('a-titel').textContent='Aas aanpassen';$('a-bewaar').textContent='Wijziging opslaan';$('a-stop').hidden=false;scrollTo(0,0)}};
