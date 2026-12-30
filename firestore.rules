@@ -155,6 +155,20 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Standaardlocaties: iedereen met toegang kan ze kiezen, alleen beheerders passen ze aan.
+    match /standaardlocaties/{id} {
+      allow read: if toegang();
+      allow delete: if beheert();
+      allow create, update: if beheert()
+        && request.resource.data.keys().hasOnly(['naam', 'lat', 'lon', 'place', 'stek', 'door'])
+        && request.resource.data.naam is string && request.resource.data.naam.size() > 0 && request.resource.data.naam.size() <= 80
+        && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lon is number && request.resource.data.lon >= -180 && request.resource.data.lon <= 180
+        && request.resource.data.place is string && request.resource.data.place.size() <= 200
+        && request.resource.data.stek is string && request.resource.data.stek.size() <= 40
+        && request.resource.data.door == request.auth.uid;
+    }
+
     // Vriendschapsverzoek: alleen de afzender en de ontvanger zien het.
     match /verzoeken/{id} {
       allow read, delete: if toegang()
