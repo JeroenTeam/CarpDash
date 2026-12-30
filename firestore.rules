@@ -19,7 +19,7 @@ service cloud.firestore {
 
     function toegang() { return lid() || beheerder(); }
 
-    // Lid dat van de beheerder mensen mag toevoegen. Het recht vervalt als zijn toegang wordt ingetrokken.
+    // Lid dat van de eigenaar gebruikers mag beheren. Het recht vervalt als zijn toegang wordt ingetrokken.
     function uitnodiger() {
       return lid()
         && get(/databases/$(database)/documents/gebruikers/$(request.auth.uid)).data.get('rol', '') == 'uitnodiger';
@@ -44,7 +44,7 @@ service cloud.firestore {
     }
 
     function geldigeGebruiker(d) {
-      return d.keys().hasOnly(['naam', 'email', 'actief', 'aangemaakt', 'door', 'rol'])
+      return d.keys().hasOnly(['naam', 'email', 'actief', 'aangemaakt', 'door', 'rol', 'slot'])
         && d.get('rol', '') in ['', 'uitnodiger']
         && d.naam is string && d.naam.size() > 0 && d.naam.size() <= 80
         && d.email is string && d.email.size() <= 254
@@ -57,13 +57,19 @@ service cloud.firestore {
     }
 
     match /gebruikers/{uid} {
-      // Een uitnodiger ziet alleen wie hij zelf heeft toegevoegd en kan daar niets aan wijzigen.
-      allow get: if ingelogd() && request.auth.uid == uid || beheerder();
-      allow list: if beheerder() || uitnodiger() && resource.data.door == request.auth.uid;
+      // Een uitnodiger mag mensen toevoegen en hun toegang intrekken of teruggeven. Hij kan niets aan
+      // zichzelf, de eigenaar of rechten wijzigen, en niet teruggeven wat de eigenaar heeft ingetrokken (slot).
+      allow get: if ingelogd() && request.auth.uid == uid || beheerder() || uitnodiger();
+      allow list: if beheerder() || uitnodiger();
       allow create: if geldigeGebruiker(request.resource.data) && (beheerder()
         || uitnodiger() && request.resource.data.door == request.auth.uid
-          && request.resource.data.actief == true && !('rol' in request.resource.data));
-      allow update: if beheerder() && geldigeGebruiker(request.resource.data);
+          && request.resource.data.actief == true && !('rol' in request.resource.data) && !('slot' in request.resource.data)
+          && !exists(/databases/$(database)/documents/beheerders/$(uid)));
+      allow update: if geldigeGebruiker(request.resource.data) && (beheerder()
+        || uitnodiger() && uid != request.auth.uid
+          && !exists(/databases/$(database)/documents/beheerders/$(uid))
+          && resource.data.get('slot', false) != true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['actief']));
       allow delete: if false;
 
       // Vangsten, foto's en instellingen: alleen voor de persoon zelf, ook de beheerder ziet ze niet.
