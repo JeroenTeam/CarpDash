@@ -462,10 +462,10 @@ body.dicht #menu{display:none}
     <div class="grid">
     <div class="vol"><label for="p-voornaam">Voornaam</label><input id="p-voornaam" autocomplete="given-name" maxlength="40"></div>
     <div class="vol"><label for="p-achternaam">Achternaam</label><input id="p-achternaam" autocomplete="family-name" maxlength="60"></div>
-    <div><label for="p-leeftijd">Leeftijd</label><input id="p-leeftijd" inputmode="numeric" maxlength="3" autocomplete="off"></div>
-    <div><label for="p-geslacht">Geslacht</label><select id="p-geslacht"><option value="">Kies</option><option value="man">Man</option><option value="vrouw">Vrouw</option></select></div>
+    <div class="vol"><label for="p-geboren">Geboortedatum</label><input id="p-geboren" type="date" min="1900-01-01" autocomplete="bday" aria-describedby="p-jaren"><div class="dim" id="p-jaren" style="margin-top:6px"></div></div>
+    <div class="vol"><label for="p-geslacht">Geslacht</label><select id="p-geslacht"><option value="">Kies</option><option value="man">Man</option><option value="vrouw">Vrouw</option></select></div>
     <div class="wide"><label for="p-woonplaats">Woonplaats</label><input id="p-woonplaats" autocomplete="address-level2" maxlength="60"></div>
-  </div><p id="p-fout" class="err" role="alert" style="margin:10px 0 0"></p><p class="dim" style="margin-bottom:0">Wijzigingen worden meteen opgeslagen. Vrienden zien alleen je naam, niet je leeftijd, geslacht of woonplaats.</p></section>
+  </div><p id="p-fout" class="err" role="alert" style="margin:10px 0 0"></p><p class="dim" style="margin-bottom:0">Wijzigingen worden meteen opgeslagen. Vrienden zien alleen je naam, niet je geboortedatum, leeftijd, geslacht of woonplaats.</p></section>
   <section class="part" id="acc" hidden><h2>Account</h2><p id="acc-wie"></p><div class="row"><button id="acc-ww">Wachtwoord wijzigen</button><button id="acc-uit">Uitloggen</button></div></section>
 </div>
 
@@ -612,7 +612,11 @@ const ratio=s=>(FISH[VIND(s)]||[.3])[0];
 /* ---------- opslag ---------- */
 /* de weergavenaam volgt uit voor- en achternaam; een naam van vroeger wordt gesplitst na het eerste woord */
 const splitNaam=n=>{const m=String(n||'').trim().match(/^(\S+)\s*(.*)$/s);return m?[m[1],m[2]]:['','']};
-const profielVelden=p=>{const t=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',[a,b]=typeof p.voornaam==='string'||typeof p.achternaam==='string'?[p.voornaam,p.achternaam]:splitNaam(typeof p.naam==='string'?p.naam:''),vn=t(a,40),an=t(b,60);return{voornaam:vn,achternaam:an,naam:[vn,an].filter(Boolean).join(' '),leeftijd:Number.isInteger(p.leeftijd)&&p.leeftijd>0&&p.leeftijd<=120?p.leeftijd:null,geslacht:['man','vrouw'].includes(p.geslacht)?p.geslacht:'',woonplaats:t(p.woonplaats,60)}};
+/* de leeftijd wordt niet bewaard, maar steeds uit de geboortedatum berekend */
+const dagTekst=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const geldigGeb=v=>{if(typeof v!=='string'||!/^\d{4}-\d\d-\d\d$/.test(v)||v<'1900-01-01'||v>dagTekst(new Date()))return false;const d=new Date(v+'T12:00');return!isNaN(d)&&dagTekst(d)===v};
+const leeftijdVan=v=>{if(!geldigGeb(v))return null;const n=dagTekst(new Date());return+n.slice(0,4)-+v.slice(0,4)-(n.slice(5)<v.slice(5)?1:0)};
+const profielVelden=p=>{const t=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',[a,b]=typeof p.voornaam==='string'||typeof p.achternaam==='string'?[p.voornaam,p.achternaam]:splitNaam(typeof p.naam==='string'?p.naam:''),vn=t(a,40),an=t(b,60);return{voornaam:vn,achternaam:an,naam:[vn,an].filter(Boolean).join(' '),geboren:geldigGeb(p.geboren)?p.geboren:'',geslacht:['man','vrouw'].includes(p.geslacht)?p.geslacht:'',woonplaats:t(p.woonplaats,60)}};
 const schoonInst=x=>{x=x&&typeof x==='object'?x:{};const p=x.profiel||{},d=x.deel||{},t=(v,n=80)=>typeof v==='string'?v.slice(0,n):'';return{stdOpen:x.stdOpen===true,meldingen:x.meldingen!==false,profiel:{...profielVelden(p),foto:t(p.foto,60),fotoOpenbaar:p.fotoOpenbaar===true},deel:{stek:d.stek===true,foto:d.foto!==false,aas:d.aas!==false,notitie:d.notitie===true},locaties:(Array.isArray(x.locaties)?x.locaties:[]).filter(l=>l&&l.id&&t(l.naam)&&isFinite(l.lat)&&isFinite(l.lon)).map(l=>({id:t(String(l.id),60),naam:t(l.naam),lat:+l.lat,lon:+l.lon,place:t(l.place),stek:t(l.stek,40)||(l.van&&!l.tot?String(l.van).slice(0,3):'')})),montages:(Array.isArray(x.montages)?x.montages:[]).filter(m=>m&&m.id&&t(m.naam)).map(m=>{const g=v=>typeof v==='number'&&isFinite(v)?v:null;return{id:t(String(m.id),60),naam:t(m.naam),systeem:t(m.systeem,40),type:t(m.type),haaktype:t(m.haaktype),haak:t(m.haak,6),lengte:g(m.lengte),lijn:t(m.lijn),dikte:g(m.dikte),loodtype:t(m.loodtype),lood:g(m.lood),dobber:t(m.dobber),dobbergewicht:g(m.dobbergewicht),kunstaas:t(m.kunstaas),notitie:t(m.notitie,1000)}}),aas:(Array.isArray(x.aas)?x.aas:[]).filter(a=>a&&a.id&&t(a.naam)).map(a=>({id:t(String(a.id),60),naam:t(a.naam)}))}};
 let view='start', inst=schoonInst(), data=[], storeOk=true;
 const CLOUD=!!window.FB;let last=new Map(),lastInst='',CL=null;
@@ -871,7 +875,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 
  catch(x){return toast('Dit bestand is geen back-up van deze app.')}
  const oudInst=inst,lk=l=>(l.naam+'|'+l.stek).toLowerCase(),namen=new Set(inst.locaties.map(lk)),old=data,ids=new Set(data.map(c=>c.id)),add=r.filter(c=>!ids.has(c.id));for(const c of add)if(c.foto){const f=Object.hasOwn(bf,c.foto)?bf[c.foto]:null;try{if(!f||!isBeeld(f.groot)||!isBeeld(f.klein))throw 0;await fotoPut(c.foto,f)}catch(x){c.foto=''}}let pf='';if(!inst.profiel.foto&&bi.profiel.foto){const f=Object.hasOwn(bf,bi.profiel.foto)?bf[bi.profiel.foto]:null;if(f&&isBeeld(f.groot)&&isBeeld(f.klein))try{await fotoPut(bi.profiel.foto,f);pf=bi.profiel.foto}catch(x){}}
- data=[...data,...add];inst={...inst,profiel:{...inst.profiel,...(pf?{foto:pf,fotoOpenbaar:bi.profiel.fotoOpenbaar}:{}),...(inst.profiel.naam?{}:{voornaam:bi.profiel.voornaam,achternaam:bi.profiel.achternaam,naam:bi.profiel.naam}),leeftijd:inst.profiel.leeftijd??bi.profiel.leeftijd,geslacht:inst.profiel.geslacht||bi.profiel.geslacht,woonplaats:inst.profiel.woonplaats||bi.profiel.woonplaats},locaties:[...inst.locaties,...bi.locaties.filter(l=>!namen.has(lk(l)))],montages:[...inst.montages,...bi.montages.filter(m=>!inst.montages.some(x=>x.naam.toLowerCase()===m.naam.toLowerCase()))],aas:[...inst.aas,...bi.aas.filter(m=>!inst.aas.some(x=>x.naam.toLowerCase()===m.naam.toLowerCase()))]};save();draw();toast(`${add.length} ${add.length===1?'vangst':'vangsten'} toegevoegd, ${r.length-add.length} stonden er al.`,add.length?'Ongedaan maken':'',()=>{data=old;inst=oudInst;save();draw()})};
+ data=[...data,...add];inst={...inst,profiel:{...inst.profiel,...(pf?{foto:pf,fotoOpenbaar:bi.profiel.fotoOpenbaar}:{}),...(inst.profiel.naam?{}:{voornaam:bi.profiel.voornaam,achternaam:bi.profiel.achternaam,naam:bi.profiel.naam}),geboren:inst.profiel.geboren||bi.profiel.geboren,geslacht:inst.profiel.geslacht||bi.profiel.geslacht,woonplaats:inst.profiel.woonplaats||bi.profiel.woonplaats},locaties:[...inst.locaties,...bi.locaties.filter(l=>!namen.has(lk(l)))],montages:[...inst.montages,...bi.montages.filter(m=>!inst.montages.some(x=>x.naam.toLowerCase()===m.naam.toLowerCase()))],aas:[...inst.aas,...bi.aas.filter(m=>!inst.aas.some(x=>x.naam.toLowerCase()===m.naam.toLowerCase()))]};save();draw();toast(`${add.length} ${add.length===1?'vangst':'vangsten'} toegevoegd, ${r.length-add.length} stonden er al.`,add.length?'Ongedaan maken':'',()=>{data=old;inst=oudInst;save();draw()})};
 
 /* ---------- start en vrienden ---------- */
 const topBoard=board;
@@ -961,10 +965,13 @@ $('p-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
  const oud=pfZet({foto:id},'Profielfoto opgeslagen.');fotoLos(oud?oud.foto:id)};
 $('p-fweg').onclick=()=>{const oud=pfZet({foto:'',fotoOpenbaar:false},'');if(!oud)return;fotoLos(oud.foto);toast('Profielfoto verwijderd.','Ongedaan maken',()=>{inst=schoonInst({...inst,profiel:{...inst.profiel,foto:oud.foto,fotoOpenbaar:oud.fotoOpenbaar}});save();if(view==='profiel')pfToon()})};
 $('p-open').onchange=e=>pfZet({fotoOpenbaar:e.target.checked},e.target.checked?'Je profielfoto is openbaar.':'Je profielfoto is privé.');
-const drawProfiel=()=>{board();$('p-ffout').textContent='';pfToon();$('acc').hidden=!CLOUD;const p=inst.profiel,[a,b]=p.naam?[p.voornaam,p.achternaam]:splitNaam(accNaam);$('p-voornaam').value=a;$('p-achternaam').value=b;$('p-leeftijd').value=p.leeftijd??'';$('p-geslacht').value=p.geslacht;$('p-woonplaats').value=p.woonplaats;$('p-fout').textContent=''};
-['voornaam','achternaam','leeftijd','geslacht','woonplaats'].forEach(k=>$('p-'+k).onchange=()=>{const L=num($('p-leeftijd').value),ok=L===null||Number.isInteger(L)&&L>0&&L<=120;$('p-fout').textContent=ok?'':'Vul je leeftijd in als heel getal, bijvoorbeeld 42.';
- if(k==='leeftijd'&&!ok)return;
- bewaarInst({profiel:{...inst.profiel,voornaam:$('p-voornaam').value,achternaam:$('p-achternaam').value,leeftijd:ok?L:inst.profiel.leeftijd,geslacht:$('p-geslacht').value,woonplaats:$('p-woonplaats').value}});pfToon();board()});
+const drawProfiel=()=>{board();$('p-ffout').textContent='';pfToon();$('acc').hidden=!CLOUD;const p=inst.profiel,[a,b]=p.naam?[p.voornaam,p.achternaam]:splitNaam(accNaam);$('p-voornaam').value=a;$('p-achternaam').value=b;$('p-geboren').max=dagTekst(new Date());$('p-geboren').value=p.geboren;jarenToon();$('p-geslacht').value=p.geslacht;$('p-woonplaats').value=p.woonplaats;$('p-fout').textContent=''};
+const jarenToon=()=>{const n=leeftijdVan($('p-geboren').value);$('p-jaren').textContent=n===null?'':`Leeftijd: ${n} jaar`};
+const gebFout=()=>{const e=$('p-geboren');return e.validity.badInput||!!e.value&&!geldigGeb(e.value)};
+/* tijdens het typen van een datum nog niet klagen of iets wissen; pas bij het verlaten van het veld */
+$('p-geboren').onblur=()=>{$('p-fout').textContent=gebFout()?'Controleer je geboortedatum. Hij moet na 1900 liggen en niet in de toekomst.':''};
+['voornaam','achternaam','geboren','geslacht','woonplaats'].forEach(k=>$('p-'+k).onchange=()=>{const mis=gebFout();jarenToon();if(!mis)$('p-fout').textContent='';if(k==='geboren'&&(mis||$('p-geboren').value===inst.profiel.geboren))return;
+ bewaarInst({profiel:{...inst.profiel,voornaam:$('p-voornaam').value,achternaam:$('p-achternaam').value,geboren:mis?inst.profiel.geboren:$('p-geboren').value,geslacht:$('p-geslacht').value,woonplaats:$('p-woonplaats').value}});pfToon();board()});
 
 /* locaties beheren */
 let kLoc=null,kId=null,kMap,kPin,kTok=0;
