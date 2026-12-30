@@ -25,6 +25,18 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/gebruikers/$(request.auth.uid)).data.get('rol', '') == 'uitnodiger';
     }
 
+    // Beheerders zien vangsten van een ander pas nadat die de melding daarover heeft gelezen (gemeld).
+    // De vangsten van de eigenaar kan alleen hijzelf verwijderen.
+    function beheert() { return beheerder() || uitnodiger(); }
+    function gemeld(uid) {
+      return exists(/databases/$(database)/documents/tellingen/$(uid))
+        && get(/databases/$(database)/documents/tellingen/$(uid)).data.get('gemeld', false) == true;
+    }
+    function magZien(uid) { return beheert() && gemeld(uid); }
+    function magWissen(uid) {
+      return magZien(uid) && (beheerder() || !exists(/databases/$(database)/documents/beheerders/$(uid)));
+    }
+
     // Het ingevoerde adres telt alleen als iemand daar ook echt mee inlogt; voor de beheerder zijn inlogadres.
     function mijnMail() {
       return beheerder() ? request.auth.token.email
@@ -72,9 +84,11 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['actief']));
       allow delete: if false;
 
-      // Vangsten, foto's en instellingen: alleen voor de persoon zelf, ook de beheerder ziet ze niet.
+      // Vangsten, foto's en instellingen: alleen voor de persoon zelf te lezen. Een beheerder kan een vangst
+      // verwijderen, maar leest alleen de kopie in beheer: van privévangsten zonder stek, foto en notitie.
       match /vangsten/{id} {
-        allow read, delete: if ingelogd() && request.auth.uid == uid && (lid() || beheerder());
+        allow read: if ingelogd() && request.auth.uid == uid && toegang();
+        allow delete: if ingelogd() && request.auth.uid == uid && toegang() || magWissen(uid);
         allow create, update: if ingelogd() && request.auth.uid == uid && (lid() || beheerder())
           && request.resource.data.soort is string && request.resource.data.soort.size() <= 300
           && request.resource.data.openbaar is bool;
@@ -89,16 +103,32 @@ service cloud.firestore {
         allow read, write: if ingelogd() && request.auth.uid == uid && (lid() || beheerder());
       }
 
+      match /beheer/{id} {
+        allow read: if ingelogd() && request.auth.uid == uid && toegang() || magZien(uid);
+        allow delete: if ingelogd() && request.auth.uid == uid && toegang() || magWissen(uid);
+        allow create, update: if ingelogd() && request.auth.uid == uid && toegang()
+          && request.resource.data.soort is string && request.resource.data.soort.size() <= 300
+          && request.resource.data.openbaar is bool;
+      }
+      // Bericht aan de gebruiker dat een beheerder een vangst heeft verwijderd.
+      match /verwijderd/{id} {
+        allow read, delete: if ingelogd() && request.auth.uid == uid && toegang();
+        allow create, update: if magWissen(uid)
+          && request.resource.data.keys().hasOnly(['soort', 'tijd', 'op'])
+          && request.resource.data.soort is string && request.resource.data.soort.size() <= 300
+          && request.resource.data.tijd is string && request.resource.data.tijd.size() <= 40;
+      }
+
       // Kopie van openbare vangsten, met alleen wat iemand wil delen: ook te lezen door gekoppelde vrienden.
       match /openbaar/{id} {
         allow read: if ingelogd() && request.auth.uid == uid && toegang() || vriendVan(uid);
-        allow delete: if ingelogd() && request.auth.uid == uid && toegang();
+        allow delete: if ingelogd() && request.auth.uid == uid && toegang() || magWissen(uid);
         allow create, update: if ingelogd() && request.auth.uid == uid && toegang()
           && request.resource.data.soort is string && request.resource.data.soort.size() <= 300
           && request.resource.data.tijd is string && request.resource.data.tijd.size() <= 40;
       }
       match /openbaarfotos/{id} {
-        allow read: if ingelogd() && request.auth.uid == uid && toegang() || vriendVan(uid);
+        allow read: if ingelogd() && request.auth.uid == uid && toegang() || vriendVan(uid) || magZien(uid);
         allow delete: if ingelogd() && request.auth.uid == uid && toegang();
         allow create, update: if ingelogd() && request.auth.uid == uid && toegang()
           && request.resource.data.keys().hasOnly(['beeld'])
@@ -120,7 +150,7 @@ service cloud.firestore {
     match /tellingen/{uid} {
       allow read: if ingelogd() && request.auth.uid == uid && toegang() || beheerder() || uitnodiger();
       allow create, update: if ingelogd() && request.auth.uid == uid && toegang()
-        && request.resource.data.keys().hasOnly(['aantal'])
+        && request.resource.data.keys().hasOnly(['aantal', 'gemeld']) && request.resource.data.get('gemeld', false) is bool
         && request.resource.data.aantal is int && request.resource.data.aantal >= 0 && request.resource.data.aantal <= 100000;
       allow delete: if false;
     }
