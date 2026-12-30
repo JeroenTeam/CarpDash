@@ -109,7 +109,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:12px 6p
 .user:first-child{border:0;padding-top:0}
 .user>div:first-child{overflow-wrap:anywhere;flex:1 1 220px}
 body.dicht nav,body.dicht footer,body.dicht main>*:not(#poort){display:none!important}
-#poort{max-width:440px;margin:auto}#poort form{display:grid;gap:14px;margin-top:16px}#poort form[hidden]{display:none}#g-klaar{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}#g-qr{width:min(100%,260px);margin:16px 0;padding:8px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #b4c5df}#g-qr svg{display:block;width:100%;height:auto}.knopje{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:14px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}#l-reset,#g-mailen{color:var(--act)}
+#poort{max-width:440px;margin:auto}#poort form{display:grid;gap:14px;margin-top:16px}#poort form[hidden]{display:none}#g-klaar{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}#a-link{font-weight:700;color:var(--act);overflow-wrap:anywhere}.qr{width:min(100%,260px);margin:16px 0;padding:8px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #b4c5df}.qr svg{display:block;width:100%;height:auto}.knopje{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:14px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}#l-reset,#g-mailen{color:var(--act)}
 #toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#071b3d;color:#fff;box-shadow:0 10px 34px #0a2f7a4d,0 0 0 1px #ffffff1f;border-radius:16px;padding:8px 10px 8px 18px;display:flex;gap:10px;align-items:center;z-index:30;width:max-content;max-width:calc(100vw - 32px);min-height:54px;font-weight:600}
 #toast{pointer-events:none}#toast button{pointer-events:auto;background:none;color:#8fbcff}
 @media(min-width:760px){#toast{bottom:24px}}
@@ -557,9 +557,15 @@ body.dicht #menu{display:none}
     </form>
     <div id="g-klaar" hidden><p id="g-tekst" role="status"></p>
       <div class="row"><a class="knopje" id="g-wa" target="_blank" rel="noopener noreferrer">Versturen via WhatsApp</a><button id="g-kopie">Uitnodiging kopiëren</button></div>
-      <div id="g-qr" role="img" aria-label="QR-code met de uitnodiging"></div>
+      <div class="qr" id="g-qr" role="img" aria-label="QR-code met de uitnodiging"></div>
       <p class="dim" id="g-uitleg">Iedereen met deze link of code kan dit account openen tot er een wachtwoord is gekozen. Stuur hem dus alleen naar deze persoon. Daarna werkt hij niet meer. Verlaat je de app voordat je hem verstuurt, dan kun je de link niet terughalen. Stuur dan een e-mail.</p>
       <button class="plain" id="g-mailen">Liever een e-mail sturen</button></div>
+  </section>
+  <section class="part"><h2>CarpDash delen</h2>
+    <p>Met deze link of QR-code opent iemand het inlogscherm van de app. Inloggen kan alleen met een account dat jij hebt aangemaakt.</p>
+    <p><a id="a-link" target="_blank" rel="noopener noreferrer"></a></p>
+    <div class="qr" id="a-qr" role="img" aria-label="QR-code naar CarpDash" hidden></div>
+    <div class="row"><a class="knopje" id="a-wa" target="_blank" rel="noopener noreferrer">Delen via WhatsApp</a><button id="a-kopie">Link kopiëren</button></div>
   </section>
   <section class="part"><h2>Gebruikers</h2><div id="g-lijst"></div><p class="dim">Trek je de toegang in, dan kan iemand niet meer bij zijn vangsten zodra zijn toestel online is. Ze blijven bewaard. Je ziet hier niet wat anderen vangen.</p></section>
 </div>
@@ -1165,7 +1171,7 @@ const alles=v=>{const old=data;data=data.map(c=>({...c,openbaar:v}));if(!save())
 $('allesop').onclick=()=>alles(true);$('allesprive').onclick=()=>alles(false);
 
 /* ---------- accounts, beheer en synchronisatie (alleen als config.js een Firebase-project bevat) ---------- */
-let admin=false, users=[], au=null, db=null, appUrl=location.origin+location.pathname;
+let admin=false, users=[], au=null, db=null, appUrl=location.origin+location.pathname.replace(/index\.html$/,'');
 const poort=(stand,t='')=>{document.body.classList.toggle('dicht',stand!=='open');$('poort').hidden=stand==='open';$('login').hidden=stand!=='login';$('welkom').hidden=stand!=='welkom';$('p-door').hidden=stand!=='ander';$('p-uit').hidden=stand!=='geen';$('p-titel').textContent={login:'Inloggen',geen:'Geen toegang',welkom:'Welkom bij CarpDash',ander:'Uitnodiging',wacht:'Een moment'}[stand]||'';$('p-msg').textContent=t;board()};
 const FOUT={'auth/network-request-failed':'Geen verbinding met internet.','auth/too-many-requests':'Te vaak geprobeerd. Wacht een paar minuten.','auth/invalid-email':'Vul een geldig e-mailadres in.','auth/missing-email':'Vul een e-mailadres in.','auth/user-disabled':'Dit account is uitgeschakeld.','auth/email-already-in-use':'Er bestaat al een account met dit e-mailadres. Staat deze persoon niet in de lijst hieronder? Verwijder het account dan eerst in Firebase bij Authentication.','auth/operation-not-allowed':'Inloggen met e-mail staat nog uit in Firebase bij Authentication.','auth/admin-restricted-operation':'Accounts aanmaken staat uit in Firebase bij Authentication, Settings, User actions.','permission-denied':'Firebase weigert dit. Controleer of je beheerder bent en of de regels zijn gepubliceerd.',unavailable:'Geen verbinding met de database. Probeer het opnieuw.'};
 /* de knop in de mail brengt iemand terug naar de app; dat werkt alleen als het webadres in Firebase is toegestaan */
@@ -1175,6 +1181,10 @@ const drawBeheer=()=>{$('g-lijst').innerHTML=users.length?users.map(u=>`<div cla
 const UK='#uitnodiging=',b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const uitnLink=(email,ww)=>appUrl+UK+b64(JSON.stringify([email,ww]));
 const uitnLees=()=>{if(!location.hash.startsWith(UK))return null;try{const v=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(UK.length).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));return Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='string'&&x.length<255)&&v[0].includes('@')?{email:v[0],ww:v[1]}:{}}catch(e){return{}}};
+const qrIn=(id,t)=>(window.qrcode?Promise.resolve():laad('lib/qrcode.js')).then(()=>{const q=qrcode(0,'M');q.addData(t);q.make();$(id).innerHTML=q.createSvgTag({cellSize:4,margin:12,scalable:true});$(id).hidden=false}).catch(()=>{});
+const waLink=t=>(/Android|iPhone|iPad/i.test(navigator.userAgent)?'whatsapp://send?text=':'https://wa.me/?text=')+encodeURIComponent(t);
+const deelApp=()=>{$('a-link').href=$('a-link').textContent=appUrl;$('a-wa').href=waLink(`CarpDash, het logboek voor karpervissers: ${appUrl}`);if(!$('a-qr').firstChild)qrIn('a-qr',appUrl)};
+$('a-kopie').onclick=async()=>{try{await navigator.clipboard.writeText(appUrl);toast('Link gekopieerd.')}catch(x){toast('Kopiëren lukt niet in deze browser. Houd de link ingedrukt om hem te kopiëren.')}};
 const uitnWeg=()=>history.replaceState(history.state,'',location.pathname+location.search);
 const uitnodiging=(naam,link)=>`Hoi ${naam}, je kunt mijn karper-app CarpDash gebruiken. Open deze link en kies je eigen wachtwoord:\n${link}\n\nDe link is alleen voor jou en werkt tot je een wachtwoord hebt gekozen.`;
 $('g-lijst').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const u=users.find(x=>x.id===(b.dataset.mail||b.dataset.toegang));if(!u)return;b.disabled=true;
@@ -1191,12 +1201,12 @@ $('nieuwgebr').onsubmit=async e=>{e.preventDefault();const naam=$('g-naam').valu
   const ww=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/[+/]/g,'x')+'aA1!';
   nieuw=(await a2.createUserWithEmailAndPassword(email,ww)).user;
   await db.runTransaction(async t=>t.set(db.collection('gebruikers').doc(nieuw.uid),{naam,email,actief:true,aangemaakt:new Date().toISOString()}));
-  nieuw=null;const link=uitnLink(email,ww),t=uitnodiging(naam,link),mob=/Android|iPhone|iPad/i.test(navigator.userAgent);
+  nieuw=null;const link=uitnLink(email,ww),t=uitnodiging(naam,link);
   $('g-tekst').textContent=`${naam} is aangemaakt. Stuur nu de uitnodiging.`;
-  $('g-wa').href=(mob?'whatsapp://send?text=':'https://wa.me/?text=')+encodeURIComponent(t);
+  $('g-wa').href=waLink(t);
   $('g-kopie').onclick=async()=>{try{await navigator.clipboard.writeText(t);toast('Uitnodiging gekopieerd. Plak hem in een bericht.')}catch(x){toast('Kopiëren lukt niet in deze browser. Gebruik WhatsApp of de QR-code.')}};
   $('g-mailen').onclick=async()=>{try{await mailLink(email);toast(`E-mail gestuurd naar ${email}. Kijk ook bij ongewenste e-mail.`)}catch(x){toast(FOUT[x.code]||'De e-mail is niet verstuurd.')}};
-  $('g-qr').hidden=true;$('g-qr').innerHTML='';(window.qrcode?Promise.resolve():laad('lib/qrcode.js')).then(()=>{const q=qrcode(0,'M');q.addData(link);q.make();$('g-qr').innerHTML=q.createSvgTag({cellSize:4,margin:12,scalable:true});$('g-qr').hidden=false}).catch(()=>{});
+  $('g-qr').hidden=true;$('g-qr').innerHTML='';qrIn('g-qr',link);
   $('g-klaar').hidden=false;$('g-naam').value=$('g-mail').value='';
  }catch(x){if(nieuw)await nieuw.delete().catch(()=>{});f(FOUT[x.code]||'Aanmaken is niet gelukt. Probeer het opnieuw.')}
  finally{if(app2)await app2.delete().catch(()=>{});k.disabled=false;k.textContent='Gebruiker aanmaken'}};
@@ -1244,7 +1254,7 @@ const cloud=async()=>{poort('wacht','De app wordt geladen…');
   if(baas){mijnMail=(u.email||'').toLowerCase();accNaam=baasNaam;start()}else stops.push(mijn.onSnapshot(d=>{if(s!==sessie)return;if(d.exists&&d.data().actief===true){accNaam=S(d.data().naam);mijnMail=S(d.data().email);start()}else if(d.metadata.fromCache)poort('wacht','Wachten op verbinding met internet…');else weg()},()=>{if(s===sessie)weg()}))})};
 
 /* ---------- navigatie ---------- */
-const VIEWS={start:drawStart,lijst:drawList,nieuw:drawForm,cijfers:drawStats,vrienden:drawVrienden,profiel:drawProfiel,delen:drawDelen,meldingen:drawMeldingen,ranking:drawRanking,locaties:drawLocaties,montages:drawMontages,aas:drawAas,voorspelling:drawVoorspelling,beheer:()=>{topBoard();drawBeheer()}};
+const VIEWS={start:drawStart,lijst:drawList,nieuw:drawForm,cijfers:drawStats,vrienden:drawVrienden,profiel:drawProfiel,delen:drawDelen,meldingen:drawMeldingen,ranking:drawRanking,locaties:drawLocaties,montages:drawMontages,aas:drawAas,voorspelling:drawVoorspelling,beheer:()=>{topBoard();deelApp();drawBeheer()}};
 const draw=()=>VIEWS[view]();
 const go=(v,c,pop)=>{if($('snel').open)$('snel').close();snelTerug();if(v==='beheer'&&!admin)v='start';if(v==='nieuw'&&view!=='nieuw')back=view;if(!pop&&v!==view)history.pushState({v},'');if(v==='locaties'&&view!=='locaties'){kLeeg();kKaart(false)}if(v==='montages'&&view!=='montages')oLeeg();if(v==='aas'&&view!=='aas')aLeeg();view=v;Object.keys(VIEWS).forEach(x=>$('v-'+x).hidden=x!==v);$('foot').hidden=v!=='lijst'&&v!=='cijfers';const n=v==='cijfers'?'lijst':v;document.querySelectorAll('nav button').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('toast').hidden=true;v==='nieuw'?openForm(c):draw();scrollTo(0,0)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b||b.dataset.go===view)return;view==='nieuw'?leave(b.dataset.go):go(b.dataset.go)});
