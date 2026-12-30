@@ -232,7 +232,9 @@ footer button,#naarcijfers button,.tools #fknop:not([data-aan]){background:linea
 .contact{border-top:1px solid var(--line)}.contact>button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;min-height:60px;background:none;border:0;border-radius:8px;box-shadow:none;text-align:left;font-size:17px;color:inherit}.contact>button b{flex:1;min-width:0;overflow-wrap:anywhere}
 .contact>button svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.contact.open>button svg{transform:rotate(180deg)}
 .contact .info{padding:2px 0 18px 52px}.contact dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px}.contact dt{color:var(--dim,#4c5f7d);font-weight:600}.contact dd{margin:0;overflow-wrap:anywhere}.contact .info .row{margin-left:-52px}.contact .los{color:#b3261e}
-.vrij{display:flex;align-items:center;gap:12px}#v-vrienden .user .row{margin:0}#vr-uit:not(:empty){margin-top:18px}
+#vr-nieuw{margin:-8px 0 10px}#vr-plus{color:var(--act);display:flex;align-items:center;gap:7px;margin-left:auto;padding:0 6px;min-height:44px;font-size:15px}#vr-plus svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transition:transform .2s}#vr-plus[aria-expanded=true] svg{transform:rotate(45deg)}
+#vr-form,#vr-uit:not(:empty){padding:14px 16px;border-radius:18px;background:#ffffffa6;box-shadow:0 0 0 1px #c3d1e6}#vr-form label{margin-top:0}#vr-form .dim{font-size:14px}
+.vrij{display:flex;align-items:center;gap:12px}#v-vrienden .user .row{margin:0}#vr-uit:not(:empty){margin-top:10px}
 .van{display:flex;align-items:center;gap:9px;margin-bottom:10px;font-size:14px;font-weight:700}.van .ava{width:30px;height:30px;font-size:14px}.van .dim{margin-left:auto;font-weight:600}
 #lijstkop{margin:20px 0 0}.keuze button{font-size:14px;white-space:nowrap}
 #fknop[data-aan]{background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);color:#fff;box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}
@@ -457,12 +459,12 @@ body.dicht #menu{display:none}
   <section class="part" id="vr-lokaal"><h2>Vrienden</h2><p style="margin-bottom:0">Vrienden koppelen kan alleen als je bent ingelogd in de online app.</p></section>
   <p id="vr-fout" class="err" role="alert" hidden></p>
   <section class="part" id="vr-in" hidden><h2>Vriendschapsverzoeken</h2><div id="vr-inlijst"></div></section>
-  <section class="part" id="vr-mijn" hidden><h2>Mijn vrienden</h2><div id="vr-lijst"></div></section>
-  <section class="part" id="vr-nieuw" hidden><h2>Vriend toevoegen</h2>
-    <form id="vr-form" novalidate><label for="vr-mail">E-mailadres van je vriend</label><input id="vr-mail" type="email" autocomplete="off" list="vr-dl"><datalist id="vr-dl"></datalist>
+  <div id="vr-nieuw" hidden><button type="button" class="plain" id="vr-plus" aria-expanded="false" aria-controls="vr-form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Vriend toevoegen</button>
+    <form id="vr-form" novalidate hidden><label for="vr-mail">E-mailadres van je vriend</label><input id="vr-mail" type="email" autocomplete="off" list="vr-dl"><datalist id="vr-dl"></datalist>
       <p class="dim">Gebruik het adres waarmee je vriend inlogt op CarpDash. Accepteert hij je verzoek, dan zien jullie elkaars openbare vangsten.</p>
       <p id="vr-ffout" class="err" role="alert" style="margin:0 0 10px"></p><button class="main" type="submit">Verzoek sturen</button></form>
-    <div id="vr-uit"></div></section>
+    <div id="vr-uit"></div></div>
+  <section class="part" id="vr-mijn" hidden><h2>Mijn vrienden</h2><div id="vr-lijst"></div></section>
   <section class="part"><h2>Wat vrienden zien</h2><p id="deelkort"></p><button data-go="delen">Instellingen om te delen</button></section>
 </div>
 
@@ -1021,11 +1023,13 @@ $('v-vrienden').onclick=async e=>{const b=e.target.closest('button'),d=b?.datase
   else if(d.los){await db.collection('koppels').doc(koppelId(au.currentUser.uid,id)).delete();toast('Jullie zijn niet meer gekoppeld.')}
   else{await db.collection('verzoeken').doc(id).delete();toast(d.nee?'Verzoek geweigerd.':'Verzoek ingetrokken.')}}
  catch(x){toast(VRF(x))}finally{b.disabled=false}};
+const vrForm=o=>{$('vr-form').hidden=!o;$('vr-plus').setAttribute('aria-expanded',o);$('vr-ffout').textContent=''};
+$('vr-plus').onclick=()=>{const o=$('vr-form').hidden;vrForm(o);if(o)$('vr-mail').focus()};
 $('vr-form').onsubmit=async e=>{e.preventDefault();const m=$('vr-mail').value.trim().toLowerCase(),f=t=>{$('vr-ffout').textContent=t;if(t)$('vr-mail').focus()},k=e.target.querySelector('.main');f('');
  if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(m))return f('Vul een geldig e-mailadres in.');
  if(m===mijnMail)return f('Dit is je eigen e-mailadres.');
  if(verz.uit.some(v=>v.naar===m))return f('Je hebt deze persoon al een verzoek gestuurd.');
- k.disabled=true;try{const v=verz.in.find(x=>x.vanEmail===m);if(v)await accepteer(v);else{const ik=au.currentUser.uid;await db.collection('verzoeken').doc(ik+'_'+m).set({van:ik,vanNaam:mijnNaam(),vanEmail:mijnMail,naar:m,sinds:new Date().toISOString()});toast('Verzoek gestuurd. Laat het je vriend eventueel weten via WhatsApp.')}$('vr-mail').value=''}catch(x){f(VRF(x))}finally{k.disabled=false}};
+ k.disabled=true;try{const v=verz.in.find(x=>x.vanEmail===m);if(v)await accepteer(v);else{const ik=au.currentUser.uid;await db.collection('verzoeken').doc(ik+'_'+m).set({van:ik,vanNaam:mijnNaam(),vanEmail:mijnMail,naar:m,sinds:new Date().toISOString()});toast('Verzoek gestuurd. Laat het je vriend eventueel weten via WhatsApp.')}$('vr-mail').value='';vrForm(false)}catch(x){f(VRF(x))}finally{k.disabled=false}};
 let mijnMail='';const mijnNaam=()=>(inst.profiel.naam||accNaam||mijnMail.split('@')[0]).slice(0,120);
 /* Vrienden lezen nooit je echte vangsten, maar een kopie met alleen wat je wilt delen. Die kopie houden we hier bij. */
 const vast=o=>o&&typeof o==='object'&&!Array.isArray(o)?'{'+Object.keys(o).sort().map(k=>k+':'+vast(o[k])).join()+'}':JSON.stringify(o??null);
