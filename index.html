@@ -890,10 +890,11 @@ const drawStart=topBoard;
 const drawVrienden=()=>{topBoard();tekenVrienden();const n=data.filter(c=>c.openbaar).length;$('deelkort').textContent=data.length?`${n} van je ${aantal(data.length)} ${n===1?'staat':'staan'} op openbaar.`:''};
 /* ---------- vrienden: verzoeken, koppelingen en wat je deelt ---------- */
 const letter=n=>esc([...(n||'?').trim()][0]?.toUpperCase()||'?');
+const VRWA=()=>`Hoi! Ik heb je een vriendschapsverzoek gestuurd in CarpDash. Open de app en ga naar Vrienden om het te accepteren: ${appUrl}`;
 const tekenVrienden=()=>{const ok=CLOUD&&!vrFout;$('vr-lokaal').hidden=CLOUD;$('vr-fout').hidden=!vrFout;$('vr-fout').textContent=vrFout;$('vr-in').hidden=!ok||!verz.in.length;$('vr-mijn').hidden=$('vr-nieuw').hidden=!ok;if(!ok)return;
  $('vr-inlijst').innerHTML=verz.in.map(v=>`<div class="user"><div><b>${esc(v.vanNaam||v.vanEmail)}</b><br>${esc(v.vanEmail)}</div><div class="row"><button class="main" data-ja="${esc(v.id)}">Accepteren</button><button data-nee="${esc(v.id)}">Weigeren</button></div></div>`).join('');
  $('vr-lijst').innerHTML=vrienden.length?vrienden.map(f=>`<div class="user"><div class="vrij"><span class="ava" data-vava="${esc(f.uid)}">${letter(f.naam)}</span><div><b>${esc(f.naam)}</b><br><span class="dim">${f.vangsten.length} openbare ${f.vangsten.length===1?'vangst':'vangsten'}</span></div></div><div class="row">${f.vangsten.length?`<button data-kijk="${esc(f.uid)}">Bekijk vangsten</button>`:''}<button class="plain" data-los="${esc(f.uid)}">Ontkoppelen</button></div></div>`).join(''):'<p style="margin-bottom:0">Je bent nog met niemand gekoppeld.</p>';vrAva($('vr-lijst'));
- $('vr-uit').innerHTML=verz.uit.map(v=>`<div class="user"><div>${esc(v.naar)}<br><span class="dim">Wacht op antwoord</span></div><button data-terug="${esc(v.id)}">Verzoek intrekken</button></div>`).join('');
+ $('vr-uit').innerHTML=verz.uit.map(v=>`<div class="user"><div>${esc(v.naar)}<br><span class="dim">Wacht op antwoord</span></div><div class="row"><a class="knopje" target="_blank" rel="noopener noreferrer" href="${esc(waLink(VRWA()))}">Laat het weten via WhatsApp</a><button data-terug="${esc(v.id)}">Verzoek intrekken</button></div></div>`).join('');
  $('vr-dl').innerHTML=users.filter(u=>u.actief).map(u=>`<option value="${esc(u.email)}">${esc(u.naam)}</option>`).join('')};
 const stipV=()=>{const n=verz.in.length;document.querySelectorAll('nav [data-go=vrienden],#v-start [data-go=vrienden]').forEach(b=>{if(n){b.dataset.nieuw=n;b.setAttribute('aria-label',`Vrienden, ${n} ${n===1?'verzoek':'verzoeken'}`)}else{delete b.dataset.nieuw;b.removeAttribute('aria-label')}})};
 const VRF=e=>e?.code==='permission-denied'?'Dit is niet toegestaan. Ververs de app en probeer het opnieuw.':'Dat is niet gelukt. Controleer je verbinding en probeer het opnieuw.';
@@ -912,7 +913,7 @@ $('vr-form').onsubmit=async e=>{e.preventDefault();const m=$('vr-mail').value.tr
  if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(m))return f('Vul een geldig e-mailadres in.');
  if(m===mijnMail)return f('Dit is je eigen e-mailadres.');
  if(verz.uit.some(v=>v.naar===m))return f('Je hebt deze persoon al een verzoek gestuurd.');
- k.disabled=true;try{const v=verz.in.find(x=>x.vanEmail===m);if(v)await accepteer(v);else{const ik=au.currentUser.uid;await db.collection('verzoeken').doc(ik+'_'+m).set({van:ik,vanNaam:mijnNaam(),vanEmail:mijnMail,naar:m,sinds:new Date().toISOString()});toast('Verzoek gestuurd. Je vriend ziet het bij Vrienden zodra hij CarpDash opent.')}$('vr-mail').value=''}catch(x){f(VRF(x))}finally{k.disabled=false}};
+ k.disabled=true;try{const v=verz.in.find(x=>x.vanEmail===m);if(v)await accepteer(v);else{const ik=au.currentUser.uid;await db.collection('verzoeken').doc(ik+'_'+m).set({van:ik,vanNaam:mijnNaam(),vanEmail:mijnMail,naar:m,sinds:new Date().toISOString()});toast('Verzoek gestuurd. Laat het je vriend eventueel weten via WhatsApp.')}$('vr-mail').value=''}catch(x){f(VRF(x))}finally{k.disabled=false}};
 let mijnMail='';const mijnNaam=()=>(inst.profiel.naam||accNaam||mijnMail.split('@')[0]).slice(0,120);
 /* Vrienden lezen nooit je echte vangsten, maar een kopie met alleen wat je wilt delen. Die kopie houden we hier bij. */
 const vast=o=>o&&typeof o==='object'&&!Array.isArray(o)?'{'+Object.keys(o).sort().map(k=>k+':'+vast(o[k])).join()+'}':JSON.stringify(o??null);
