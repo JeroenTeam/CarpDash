@@ -125,6 +125,7 @@ footer{font-size:14px;color:var(--dim)}footer button{color:var(--ink);background
  linear-gradient(#0000 13px,#2f7bff 13px,#0a4fe0 45%,#4d97ff 62%,#0638a8);animation:golf 7s linear infinite}
 .board .voor{height:calc(var(--b)*.12);opacity:.72;animation-duration:4.6s;animation-direction:reverse}
 .board .say{position:relative;font-size:clamp(20px,2.6vw,32px);padding-top:6px;z-index:1;text-shadow:0 1px 2px #03246b80}
+.board .hoi{font-size:20px;line-height:1.25;overflow-wrap:anywhere;max-width:min(100%,620px)}.board .hoi+small{margin-top:8px}@media(min-width:900px){.board .hoi{font-size:24px}}
 .board .say small{display:block;font-size:14px;font-weight:600;letter-spacing:0}
 .visser g{transform-box:view-box}
 .hengel{transform-origin:256px 180px;animation:beet 9s linear infinite}.h2{animation-delay:-3.500s;animation-duration:13s}
@@ -606,7 +607,7 @@ const schoon=c=>({id:S(String(c.id),60),foto:S(c.foto,60),steknr:S(c.steknr,40),
 let tt;const toast=(m,label,fn)=>{const t=$('toast');clearTimeout(tt);t.textContent=m;if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{t.hidden=true;fn()};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,7000)};
 
 /* ---------- tekst in het bovenbeeld ---------- */
-const board=()=>{const t=view==='start'&&!document.body.classList.contains('dicht')?data.filter(c=>c.lengte).sort((a,b)=>b.lengte-a.lengte)[0]:null;$('say').innerHTML=t?`<small>Langste vangst</small>${esc(t.soort)}, ${nl(t.lengte)} cm`:'';$('board').classList.toggle('groot',view==='start'||document.body.classList.contains('dicht'))};
+const board=()=>{const t=view==='start'&&!document.body.classList.contains('dicht')?data.filter(c=>c.lengte).sort((a,b)=>b.lengte-a.lengte)[0]:null;const vn=document.body.classList.contains('dicht')?'':inst.profiel.voornaam||splitNaam(accNaam)[0];$('say').innerHTML=(vn?`<div class="hoi">Hi ${esc(vn)},</div>`:'')+(t?`<small>Langste vangst</small>${esc(t.soort)}, ${nl(t.lengte)} cm`:'');$('board').classList.toggle('groot',view==='start'||document.body.classList.contains('dicht'))};
 
 /* ---------- foto's: apart bewaard, op dit apparaat in IndexedDB of in je account ---------- */
 let fotoDoc=null;const fotoCache=new Map();
@@ -932,7 +933,7 @@ $('p-open').onchange=e=>pfZet({fotoOpenbaar:e.target.checked},e.target.checked?'
 const drawProfiel=()=>{board();$('p-ffout').textContent='';pfToon();$('acc').hidden=!CLOUD;const p=inst.profiel,[a,b]=p.naam?[p.voornaam,p.achternaam]:splitNaam(accNaam);$('p-voornaam').value=a;$('p-achternaam').value=b;$('p-leeftijd').value=p.leeftijd??'';$('p-geslacht').value=p.geslacht;$('p-woonplaats').value=p.woonplaats;$('p-fout').textContent=''};
 ['voornaam','achternaam','leeftijd','geslacht','woonplaats'].forEach(k=>$('p-'+k).onchange=()=>{const L=num($('p-leeftijd').value),ok=L===null||Number.isInteger(L)&&L>0&&L<=120;$('p-fout').textContent=ok?'':'Vul je leeftijd in als heel getal, bijvoorbeeld 42.';
  if(k==='leeftijd'&&!ok)return;
- bewaarInst({profiel:{...inst.profiel,voornaam:$('p-voornaam').value,achternaam:$('p-achternaam').value,leeftijd:ok?L:inst.profiel.leeftijd,geslacht:$('p-geslacht').value,woonplaats:$('p-woonplaats').value}});pfToon()});
+ bewaarInst({profiel:{...inst.profiel,voornaam:$('p-voornaam').value,achternaam:$('p-achternaam').value,leeftijd:ok?L:inst.profiel.leeftijd,geslacht:$('p-geslacht').value,woonplaats:$('p-woonplaats').value}});pfToon();board()});
 
 /* locaties beheren */
 let kLoc=null,kId=null,kMap,kPin,kTok=0;
@@ -1199,7 +1200,7 @@ const cloud=async()=>{poort('wacht','De app wordt geladen…');
    stops.push(col.onSnapshot({includeMetadataChanges:true},q=>{if(s!==sessie)return;wachtend=q.metadata.hasPendingWrites;if(eerste&&q.metadata.fromCache&&!q.size&&navigator.onLine)return;
      if(!eerste&&!q.docChanges().length)return;data=q.docs.map(d=>({...d.data(),id:d.id})).filter(goed).map(schoon);last=new Map(data.map(c=>[c.id,JSON.stringify(c)]));if(pub){pub.data=true;deelSync()}if(eerste){eerste=false;poort('open');go(view==='nieuw'?'start':view,null,true);fill();wis()}else if(view!=='nieuw')draw()},
     e=>{if(s===sessie)poort('geen','Je vangsten zijn niet bereikbaar. Log opnieuw in of vraag de beheerder om hulp.')}));
-   stops.push(instDoc.onSnapshot(d=>{inst=schoonInst(d.data());lastInst=JSON.stringify(inst);if(pub&&(d.exists||!d.metadata.fromCache)){pub.inst=true;deelSync()}if(['vrienden','profiel','delen','meldingen','locaties','montages','aas'].includes(view)&&!document.activeElement?.matches('input,select'))draw()},()=>{}));
+   stops.push(instDoc.onSnapshot(d=>{inst=schoonInst(d.data());lastInst=JSON.stringify(inst);board();if(pub&&(d.exists||!d.metadata.fromCache)){pub.inst=true;deelSync()}if(['vrienden','profiel','delen','meldingen','locaties','montages','aas'].includes(view)&&!document.activeElement?.matches('input,select'))draw()},()=>{}));
    if(baas)stops.push(db.collection('gebruikers').onSnapshot(q=>{users=q.docs.map(d=>({naam:S(d.data().naam),email:S(d.data().email),actief:d.data().actief===true,id:d.id})).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));if(view==='beheer')drawBeheer()},()=>{}))};
   const weg=()=>{sessie++;stop();dirty=false;poort('geen','Dit account heeft geen toegang tot de app. Vraag de beheerder om je toe te voegen.')};
   if(baas){mijnMail=(u.email||'').toLowerCase();accNaam=baasNaam;start()}else stops.push(mijn.onSnapshot(d=>{if(s!==sessie)return;if(d.exists&&d.data().actief===true){accNaam=S(d.data().naam);mijnMail=S(d.data().email);start()}else if(d.metadata.fromCache)poort('wacht','Wachten op verbinding met internet…');else weg()},()=>{if(s===sessie)weg()}))})};
