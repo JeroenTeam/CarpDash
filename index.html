@@ -228,6 +228,7 @@ footer button,#naarcijfers button,.tools #fknop:not([data-aan]){background:linea
 .mkop{display:flex;align-items:center;gap:10px;padding:8px 10px 10px}#m-lijst .mkop b{padding:0;overflow-wrap:anywhere;color:var(--ink);font-size:16px}
 .keuze{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-bottom:12px;border-radius:16px;background:linear-gradient(#c9d6ea,#e6eef9);box-shadow:inset 0 1px 3px #0a3c9a33,0 0 0 1px #b4c5df}
 .keuze button{background:none;box-shadow:none;padding:0 6px}.keuze button[aria-pressed=true]{background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);color:#fff;box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}
+.vrij{display:flex;align-items:center;gap:12px}#v-vrienden .user .row{margin:0}#vr-uit:not(:empty){margin-top:18px}
 .van{display:flex;align-items:center;gap:9px;margin-bottom:10px;font-size:14px;font-weight:700}.van .ava{width:30px;height:30px;font-size:14px}.van .dim{margin-left:auto;font-weight:600}
 #lijstkop{margin:20px 0 0}.keuze button{font-size:14px;white-space:nowrap}
 #fknop[data-aan]{background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);color:#fff;box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}
@@ -417,10 +418,16 @@ body.dicht #menu{display:none}
 <div id="v-cijfers" hidden></div>
 
 <div id="v-vrienden" hidden>
-  <section class="part"><h2>Vrienden</h2>
-    <p>Vrienden toevoegen kan nog niet. Je kunt nu al instellen wat je vrienden straks van je vangsten zien.</p>
-    <p id="deelkort"></p><button data-go="delen">Instellingen om te delen</button>
-  </section>
+  <section class="part" id="vr-lokaal"><h2>Vrienden</h2><p style="margin-bottom:0">Vrienden koppelen kan alleen als je bent ingelogd in de online app.</p></section>
+  <p id="vr-fout" class="err" role="alert" hidden></p>
+  <section class="part" id="vr-in" hidden><h2>Vriendschapsverzoeken</h2><div id="vr-inlijst"></div></section>
+  <section class="part" id="vr-mijn" hidden><h2>Mijn vrienden</h2><div id="vr-lijst"></div></section>
+  <section class="part" id="vr-nieuw" hidden><h2>Vriend toevoegen</h2>
+    <form id="vr-form" novalidate><label for="vr-mail">E-mailadres van je vriend</label><input id="vr-mail" type="email" autocomplete="off" list="vr-dl"><datalist id="vr-dl"></datalist>
+      <p class="dim">Gebruik het adres waarmee je vriend inlogt op CarpDash. Accepteert hij je verzoek, dan zien jullie elkaars openbare vangsten.</p>
+      <p id="vr-ffout" class="err" role="alert" style="margin:0 0 10px"></p><button class="main" type="submit">Verzoek sturen</button></form>
+    <div id="vr-uit"></div></section>
+  <section class="part"><h2>Wat vrienden zien</h2><p id="deelkort"></p><button data-go="delen">Instellingen om te delen</button></section>
 </div>
 
 <div id="v-voorspelling" hidden>
@@ -446,7 +453,7 @@ body.dicht #menu{display:none}
     <div><label for="p-leeftijd">Leeftijd</label><input id="p-leeftijd" inputmode="numeric" maxlength="3" autocomplete="off"></div>
     <div><label for="p-geslacht">Geslacht</label><select id="p-geslacht"><option value="">Kies</option><option value="man">Man</option><option value="vrouw">Vrouw</option></select></div>
     <div class="wide"><label for="p-woonplaats">Woonplaats</label><input id="p-woonplaats" autocomplete="address-level2" maxlength="60"></div>
-  </div><p id="p-fout" class="err" role="alert" style="margin:10px 0 0"></p><p class="dim" style="margin-bottom:0">Wijzigingen worden meteen opgeslagen. Vrienden zien straks alleen je naam, niet je leeftijd, geslacht of woonplaats.</p></section>
+  </div><p id="p-fout" class="err" role="alert" style="margin:10px 0 0"></p><p class="dim" style="margin-bottom:0">Wijzigingen worden meteen opgeslagen. Vrienden zien alleen je naam, niet je leeftijd, geslacht of woonplaats.</p></section>
   <section class="part" id="acc" hidden><h2>Account</h2><p id="acc-wie"></p><div class="row"><button id="acc-ww">Wachtwoord wijzigen</button><button id="acc-uit">Uitloggen</button></div></section>
 </div>
 
@@ -459,13 +466,13 @@ body.dicht #menu{display:none}
 </div>
 <div id="v-delen" hidden>
   <section class="part"><h2>Delen met vrienden</h2>
-    <p>Alleen vangsten die op openbaar staan, zijn straks zichtbaar voor je vrienden. Zolang vrienden toevoegen nog niet kan, ziet niemand ze.</p>
+    <p>Alleen vangsten die op openbaar staan, zijn zichtbaar voor vrienden met wie je gekoppeld bent.</p>
     <label for="std">Nieuwe vangsten zijn standaard</label><select id="std"><option value="0">Privé, alleen voor mij</option><option value="1">Openbaar, zichtbaar voor vrienden</option></select>
     <p id="deelnu"></p>
     <div class="row"><button id="allesop">Alles openbaar maken</button><button id="allesprive">Alles privé maken</button></div>
   </section>
   <section class="part"><h2>Wat zien vrienden bij een openbare vangst?</h2>
-    <p>Soort, lengte, gewicht, datum, weer en kant of boot zijn altijd te zien.</p>
+    <p>Soort, lengte, gewicht, datum, diepte, weer en kant of boot zijn altijd te zien. De precieze plek op de kaart zien vrienden nooit.</p>
     <label class="aan"><span>Stek en locatie<small>Staat dit uit, dan zien vrienden niet waar je ving</small></span><input type="checkbox" id="d-stek"></label>
     <label class="aan"><span>Foto</span><input type="checkbox" id="d-foto"></label>
     <label class="aan"><span>Aas, voer en montage</span><input type="checkbox" id="d-aas"></label>
@@ -605,7 +612,7 @@ let fotoDoc=null;const fotoCache=new Map();
 const idb=()=>idb.p||=new Promise((ok,no)=>{const q=indexedDB.open('visvangsten',1);q.onupgradeneeded=()=>q.result.createObjectStore('fotos');q.onsuccess=()=>ok(q.result);q.onerror=()=>{idb.p=null;no(q.error)}});
 const idbDo=async(m,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('fotos',m),q=f(t.objectStore('fotos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
 const isBeeld=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<1e6;
-const fotoGet=async(id,klein)=>{const k=id+(klein?'-k':'');if(fotoCache.has(k))return fotoCache.get(k);const v=CLOUD?(await fotoDoc(k).get()).data()?.beeld:await idbDo('readonly',o=>o.get(k));if(!isBeeld(v))return'';if(klein)fotoCache.set(k,v);return v};
+const fotoGet=async(id,klein,van)=>{const k=(van?van+'/':'')+id+(klein?'-k':'');if(fotoCache.has(k))return fotoCache.get(k);const v=van?(await db.collection('gebruikers').doc(van).collection('openbaarfotos').doc(id).get()).data()?.beeld:CLOUD?(await fotoDoc(k).get()).data()?.beeld:await idbDo('readonly',o=>o.get(k));if(!isBeeld(v))return'';if(klein)fotoCache.set(k,v);return v};
 /* in de cloud niet op de server wachten: zonder internet staat de foto al op dit toestel klaar */
 const fotoPut=async(id,f)=>{fotoCache.set(id+'-k',f.klein);if(CLOUD){const fout=()=>toast('De foto is niet in je account opgeslagen. Probeer het opnieuw.');fotoDoc(id).set({beeld:f.groot}).catch(fout);fotoDoc(id+'-k').set({beeld:f.klein}).catch(fout)}else await idbDo('readwrite',o=>{o.put(f.groot,id);return o.put(f.klein,id+'-k')})};
 const fotoDel=async id=>{for(const k of[id,id+'-k']){fotoCache.delete(k);if(CLOUD)await fotoDoc(k).delete();else await idbDo('readwrite',o=>o.delete(k))}};
@@ -621,7 +628,7 @@ const fotoToon=async()=>{const t=++fTok,h=!!(foto.id||foto.nieuw),b=$('f-beeld')
 $('f-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=++fTok;$('f-fout').textContent='';$('f-tekst').querySelector('b').textContent='Foto verwerken…';
  try{const n=await verklein(f);if(t!==fTok)return;foto={id:'',nieuw:n};dirty=true}catch(x){if(t!==fTok)return;$('f-fout').textContent='Dit bestand kan niet als foto worden geopend. Kies een JPG- of PNG-foto.'}fotoToon()};
 $('f-weg').onclick=()=>{foto={id:'',nieuw:null};dirty=true;$('f-fout').textContent='';fotoToon()};
-const lui=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const b=e.target;lui.unobserve(b);try{const v=await fotoGet(b.dataset.foto,true);if(v)b.src=v}catch(x){}}),{rootMargin:'400px'});
+const lui=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const b=e.target;lui.unobserve(b);try{const v=await fotoGet(b.dataset.foto,true,b.dataset.van);if(v)b.src=v}catch(x){}}),{rootMargin:'400px'});
 
 /* ---------- weer ---------- */
 const VARS='temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,pressure_msl';
@@ -766,7 +773,7 @@ addEventListener('online',fill);
 
 /* ---------- lijst ---------- */
 /* vriendVangsten: openbare vangsten van gekoppelde vrienden, elk met van (id) en vanNaam; leeg zolang er geen koppeling is */
-let vriendVangsten=[],wie='alles';
+let vriendVangsten=[],wie='alles',vrienden=[],verz={in:[],uit:[]},vrFout='';
 const geleden=t=>{const a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);const d=Math.round((b-a)/864e5);return d<=0?'vandaag':d===1?'gisteren':d<7?`${d} dagen geleden`:''};
 const locNaam=c=>(c.stek||c.loc?.naam||c.loc?.place||'').trim(),MND=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'].map((m,i)=>[String(i+1).padStart(2,'0'),m[0].toUpperCase()+m.slice(1)]);
 const FIL=['fsoort','floc','fjaar','fmaand','fdatum'],KOP={nieuw:'Meest recent',oud:'Oudste vangsten',visser:'Per visser',zwaar:'Zwaarste vangsten',licht:'Lichtste vangsten',lang:'Langste vangsten'};
@@ -784,20 +791,21 @@ const vriendenBij=lijst=>{const oud=new Set(vOpen().map(vId));vriendVangsten=lij
  if(['lijst','start'].includes(view))draw();
  if(n.length===1)toast(`${n[0].vanNaam||'Een vriend'} heeft een vangst toegevoegd: ${n[0].soort}${n[0].gewicht?', '+gew(n[0]):''}.`,'Bekijk',kijk);
  else if(n.length)toast(`${n.length} nieuwe vangsten van vrienden.`,'Bekijk',kijk);stip()};
-const drawMeldingen=()=>{board();$('meld').checked=inst.meldingen;$('meldnu').textContent=!inst.meldingen?'Meldingen staan uit.':vriendVangsten.length?'Meldingen staan aan.':'Meldingen staan aan. Je krijgt ze zodra je met vrienden gekoppeld bent.'};
+const vrAva=el=>el.querySelectorAll('[data-vava]').forEach(e=>{const f=vrienden.find(x=>x.uid===e.dataset.vava)?.foto;if(isBeeld(f)){const m=document.createElement('img');m.alt='';m.src=f;e.replaceChildren(m)}});
+const drawMeldingen=()=>{board();$('meld').checked=inst.meldingen;$('meldnu').textContent=!inst.meldingen?'Meldingen staan uit.':vrienden.length?'Meldingen staan aan.':'Meldingen staan aan. Je krijgt ze zodra je met vrienden gekoppeld bent.'};
 const drawList=()=>{const vr=vriendVangsten.filter(c=>c.openbaar),bron=[...(wie==='vriend'?[]:data),...(wie==='ik'?[]:vr)];
  const vul=(id,alles,op)=>{const e=$(id),f=e.value;e.innerHTML=`<option value="">${alles}</option>`+op.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');e.value=op.some(o=>o[0]===f)?f:''},uniek=(fn,cmp)=>[...new Set(bron.map(fn).filter(Boolean))].sort(cmp||((a,b)=>a.localeCompare(b,'nl'))).map(v=>[v,v]);
  vul('fsoort','Alle typen',uniek(c=>c.soort));vul('floc','Alle locaties',uniek(locNaam));vul('fjaar','Alle jaren',uniek(c=>c.tijd.slice(0,4),(a,b)=>b-a));vul('fmaand','Alle maanden',MND);
  board();document.querySelectorAll('#wie button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wie===wie));
  $('tools').hidden=$('lijstkop').hidden=!bron.length;const nf=FIL.filter(i=>$(i).value).length;$('fknop').textContent=nf?`Filter (${nf})`:'Filter';$('fknop').toggleAttribute('data-aan',!!nf);$('filters').hidden=!bron.length||$('fknop').getAttribute('aria-expanded')!=='true';$('ftel').hidden=true;$('naarcijfers').hidden=!data.length;if(wie!=='ik'&&vr.length)allesGezien();
- if(!bron.length){$('list').innerHTML=wie==='vriend'?`<div class="empty"><h2>Nog geen vangsten van vrienden</h2><p>${vriendVangsten.length?'Je vrienden hebben nog geen openbare vangsten.':'Zodra je met vrienden gekoppeld bent, zie je hier hun openbare vangsten.'}</p><button data-go="vrienden">Naar Vrienden</button></div>`:'<div class="empty"><h2>Nog geen vangsten</h2><p>Voeg je eerste vangst toe. Het weer wordt ingevuld op basis van je locatie en het tijdstip.</p><button class="main" data-go="nieuw">Eerste vangst toevoegen</button></div>';return}
+ if(!bron.length){$('list').innerHTML=wie==='vriend'?`<div class="empty"><h2>Nog geen vangsten van vrienden</h2><p>${vrienden.length?'Je vrienden hebben nog geen openbare vangsten.':'Zodra je met vrienden gekoppeld bent, zie je hier hun openbare vangsten.'}</p><button data-go="vrienden">Naar Vrienden</button></div>`:'<div class="empty"><h2>Nog geen vangsten</h2><p>Voeg je eerste vangst toe. Het weer wordt ingevuld op basis van je locatie en het tijdstip.</p><button class="main" data-go="nieuw">Eerste vangst toevoegen</button></div>';return}
  const q=$('q').value.trim().toLowerCase(),s=$('sort').value,[k,pl,jr,mn,dg]=FIL.map(i=>$(i).value);$('lijstkop').textContent=KOP[s];
  const nw=(a,b)=>b.tijd.localeCompare(a.tijd),op=(v,m)=>(a,b)=>(a[v]?0:1)-(b[v]?0:1)||m*((a[v]||0)-(b[v]||0))||nw(a,b);
  const orde={nieuw:nw,oud:(a,b)=>-nw(a,b),visser:(a,b)=>(a.van?1:0)-(b.van?1:0)||(a.vanNaam||'').localeCompare(b.vanNaam||'','nl')||String(a.van||'').localeCompare(String(b.van||''))||nw(a,b),zwaar:op('gewicht',-1),licht:op('gewicht',1),lang:op('lengte',-1)}[s];
  const r=bron.filter(c=>(!k||c.soort===k)&&(!pl||locNaam(c)===pl)&&(!jr||c.tijd.slice(0,4)===jr)&&(!mn||c.tijd.slice(5,7)===mn)&&(!dg||c.tijd.slice(0,10)===dg)&&(!q||[c.soort,c.stek,c.loc?.place,c.aas,c.voer,c.montage,c.montageInfo,vanafTekst(c),stekTekst(c.steknr),c.vanNaam,c.notitie].join(' ').toLowerCase().includes(q))).sort(orde);
  $('ftel').hidden=!(nf||q);$('ftel').firstElementChild.textContent=`${r.length} van ${bron.length} ${bron.length===1?'vangst':'vangsten'}`;let vorig;
  const max=Math.max(...bron.map(c=>c.lengte||0),1);
- $('list').innerHTML=r.map(c=>{const w=c.lengte?Math.max(c.lengte/max*97,6):0;const v=!!c.van,nm=v?c.vanNaam||'Vriend':'Jij',eig=(inst.profiel.naam||accNaam||'J').trim();const kop=s==='visser'&&vorig!==(c.van||'ik')?`<h3 class="wie-kop">${esc(v?nm:'Jij')}</h3>`:'';vorig=c.van||'ik';return `${kop}<${v?'div':'button'} class="catch"${v?'':` data-id="${esc(c.id)}"`}><div class="van"><span class="ava"${v?'':' data-eigen'}>${esc([...(v?nm:eig)][0].toUpperCase())}</span>${esc(nm)}<span class="dim">${geleden(c.tijd)}</span></div><div class="top"><h3>${esc(c.soort)}</h3><span class="num">${[c.lengte&&nl(c.lengte)+' cm',gew(c)].filter(Boolean).join(', ')}</span></div>${c.foto&&!v?`<img class="plaat" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Foto: ${esc(c.soort)}" data-foto="${esc(c.foto)}">`:w?`<div class="strip">${fish(c.soort,`min(100%,${Math.round(c.lengte/max*205)}px)`,Math.round(c.lengte/max*205*ratio(c.soort))+'px')}</div>`:''}<div>${esc([when(c.tijd),place(c)].filter(Boolean).join(', '))}</div>${c.vanaf||c.diepte!=null||c.watertemp!=null?`<div>${[vanafTekst(c),c.diepte!=null&&'Diepte: '+nl(c.diepte,2)+' m',c.watertemp!=null&&'Water: '+nl(c.watertemp)+' °C'].filter(Boolean).join('. ')}</div>`:''}${c.aas||c.voer?`<div>${[c.aas&&'Aas: '+esc(c.aas),c.voer&&'Voer: '+esc(c.voer)].filter(Boolean).join('. ')}</div>`:''}${c.montage?`<div>Montage: ${esc(c.montage)}${c.montageInfo?`<span class="dim"> (${esc(c.montageInfo)})</span>`:''}</div>`:''}<div class="wx dim">${c.wacht?'<span>Weer wordt aangevuld zodra er verbinding is</span>':wxText(c.weer).map(x=>`<span>${esc(x)}</span>`).join('')}${v?'':`<span><b>${c.openbaar?'Openbaar':'Privé'}</b></span>`}</div>${c.notitie?`<div class="dim">${esc(c.notitie)}</div>`:''}</${v?'div':'button'}>`}).join('')||'<p>Geen vangsten gevonden. Pas je filters of zoekwoord aan.</p>';lui.disconnect();$('list').querySelectorAll('[data-foto]').forEach(b=>lui.observe(b));if(inst.profiel.foto){const f=inst.profiel.foto;fotoGet(f,true).then(v=>{if(v&&inst.profiel.foto===f)$('list').querySelectorAll('[data-eigen]').forEach(e=>{const m=document.createElement('img');m.alt='';m.src=v;e.replaceChildren(m)})}).catch(()=>{})}};
+ $('list').innerHTML=r.map(c=>{const w=c.lengte?Math.max(c.lengte/max*97,6):0;const v=!!c.van,nm=v?c.vanNaam||'Vriend':'Jij',eig=(inst.profiel.naam||accNaam||'J').trim();const kop=s==='visser'&&vorig!==(c.van||'ik')?`<h3 class="wie-kop">${esc(v?nm:'Jij')}</h3>`:'';vorig=c.van||'ik';return `${kop}<${v?'div':'button'} class="catch"${v?'':` data-id="${esc(c.id)}"`}><div class="van"><span class="ava"${v?` data-vava="${esc(c.van)}"`:' data-eigen'}>${esc([...(v?nm:eig)][0].toUpperCase())}</span>${esc(nm)}<span class="dim">${geleden(c.tijd)}</span></div><div class="top"><h3>${esc(c.soort)}</h3><span class="num">${[c.lengte&&nl(c.lengte)+' cm',gew(c)].filter(Boolean).join(', ')}</span></div>${c.foto?`<img class="plaat" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Foto: ${esc(c.soort)}" data-foto="${esc(c.foto)}"${v?` data-van="${esc(c.van)}"`:''}>`:w?`<div class="strip">${fish(c.soort,`min(100%,${Math.round(c.lengte/max*205)}px)`,Math.round(c.lengte/max*205*ratio(c.soort))+'px')}</div>`:''}<div>${esc([when(c.tijd),place(c)].filter(Boolean).join(', '))}</div>${c.vanaf||c.diepte!=null||c.watertemp!=null?`<div>${[vanafTekst(c),c.diepte!=null&&'Diepte: '+nl(c.diepte,2)+' m',c.watertemp!=null&&'Water: '+nl(c.watertemp)+' °C'].filter(Boolean).join('. ')}</div>`:''}${c.aas||c.voer?`<div>${[c.aas&&'Aas: '+esc(c.aas),c.voer&&'Voer: '+esc(c.voer)].filter(Boolean).join('. ')}</div>`:''}${c.montage?`<div>Montage: ${esc(c.montage)}${c.montageInfo?`<span class="dim"> (${esc(c.montageInfo)})</span>`:''}</div>`:''}<div class="wx dim">${c.wacht?'<span>Weer wordt aangevuld zodra er verbinding is</span>':wxText(c.weer).map(x=>`<span>${esc(x)}</span>`).join('')}${v?'':`<span><b>${c.openbaar?'Openbaar':'Privé'}</b></span>`}</div>${c.notitie?`<div class="dim">${esc(c.notitie)}</div>`:''}</${v?'div':'button'}>`}).join('')||'<p>Geen vangsten gevonden. Pas je filters of zoekwoord aan.</p>';lui.disconnect();$('list').querySelectorAll('[data-foto]').forEach(b=>lui.observe(b));vrAva($('list'));if(inst.profiel.foto){const f=inst.profiel.foto;fotoGet(f,true).then(v=>{if(v&&inst.profiel.foto===f)$('list').querySelectorAll('[data-eigen]').forEach(e=>{const m=document.createElement('img');m.alt='';m.src=v;e.replaceChildren(m)})}).catch(()=>{})}};
 $('wie').onclick=e=>{const b=e.target.closest('[data-wie]');if(b){wie=b.dataset.wie;drawList()}};
 ['q','sort',...FIL].forEach(i=>$(i).addEventListener('input',()=>{if(i==='fdatum'&&$(i).value)$('fjaar').value=$('fmaand').value='';if(i==='fjaar'||i==='fmaand')$('fdatum').value='';drawList()}));
 $('fknop').onclick=()=>{$('fknop').setAttribute('aria-expanded',$('fknop').getAttribute('aria-expanded')!=='true');drawList()};
@@ -836,7 +844,72 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 const topBoard=board;
 const aantal=n=>n===1?'1 vangst':`${n} vangsten`;
 const drawStart=topBoard;
-const drawVrienden=()=>{topBoard();const n=data.filter(c=>c.openbaar).length;$('deelkort').textContent=data.length?`${n} van je ${aantal(data.length)} ${n===1?'staat':'staan'} op openbaar.`:''};
+const drawVrienden=()=>{topBoard();tekenVrienden();const n=data.filter(c=>c.openbaar).length;$('deelkort').textContent=data.length?`${n} van je ${aantal(data.length)} ${n===1?'staat':'staan'} op openbaar.`:''};
+/* ---------- vrienden: verzoeken, koppelingen en wat je deelt ---------- */
+const letter=n=>esc([...(n||'?').trim()][0]?.toUpperCase()||'?');
+const tekenVrienden=()=>{const ok=CLOUD&&!vrFout;$('vr-lokaal').hidden=CLOUD;$('vr-fout').hidden=!vrFout;$('vr-fout').textContent=vrFout;$('vr-in').hidden=!ok||!verz.in.length;$('vr-mijn').hidden=$('vr-nieuw').hidden=!ok;if(!ok)return;
+ $('vr-inlijst').innerHTML=verz.in.map(v=>`<div class="user"><div><b>${esc(v.vanNaam||v.vanEmail)}</b><br>${esc(v.vanEmail)}</div><div class="row"><button class="main" data-ja="${esc(v.id)}">Accepteren</button><button data-nee="${esc(v.id)}">Weigeren</button></div></div>`).join('');
+ $('vr-lijst').innerHTML=vrienden.length?vrienden.map(f=>`<div class="user"><div class="vrij"><span class="ava" data-vava="${esc(f.uid)}">${letter(f.naam)}</span><div><b>${esc(f.naam)}</b><br><span class="dim">${f.vangsten.length} openbare ${f.vangsten.length===1?'vangst':'vangsten'}</span></div></div><div class="row">${f.vangsten.length?`<button data-kijk="${esc(f.uid)}">Bekijk vangsten</button>`:''}<button class="plain" data-los="${esc(f.uid)}">Ontkoppelen</button></div></div>`).join(''):'<p style="margin-bottom:0">Je bent nog met niemand gekoppeld.</p>';vrAva($('vr-lijst'));
+ $('vr-uit').innerHTML=verz.uit.map(v=>`<div class="user"><div>${esc(v.naar)}<br><span class="dim">Wacht op antwoord</span></div><button data-terug="${esc(v.id)}">Verzoek intrekken</button></div>`).join('');
+ $('vr-dl').innerHTML=users.filter(u=>u.actief).map(u=>`<option value="${esc(u.email)}">${esc(u.naam)}</option>`).join('')};
+const stipV=()=>{const n=verz.in.length;document.querySelectorAll('nav [data-go=vrienden],#v-start [data-go=vrienden]').forEach(b=>{if(n){b.dataset.nieuw=n;b.setAttribute('aria-label',`Vrienden, ${n} ${n===1?'verzoek':'verzoeken'}`)}else{delete b.dataset.nieuw;b.removeAttribute('aria-label')}})};
+const VRF=e=>e?.code==='permission-denied'?'Dit is niet toegestaan. Ververs de app en probeer het opnieuw.':'Dat is niet gelukt. Controleer je verbinding en probeer het opnieuw.';
+const koppelId=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+const zelfGedaan=new Set();
+const accepteer=async v=>{zelfGedaan.add(v.van);const ik=au.currentUser.uid,b=db.batch(),l=[ik,v.van].sort((x,y)=>x<y?-1:1);b.set(db.collection('koppels').doc(koppelId(ik,v.van)),{leden:l,sinds:new Date().toISOString()});b.delete(db.collection('verzoeken').doc(v.id));const o=verz.uit.find(x=>x.naar===v.vanEmail);if(o)b.delete(db.collection('verzoeken').doc(o.id));await b.commit();toast(`Je bent nu gekoppeld met ${v.vanNaam||v.vanEmail}.`)};
+$('v-vrienden').onclick=async e=>{const b=e.target.closest('button'),d=b?.dataset;if(!b)return;
+ if(d.kijk){const f=vrienden.find(x=>x.uid===d.kijk);if(!f)return;wie='vriend';filterWis();$('sort').value='nieuw';$('q').value=f.naam;return go('lijst')}
+ if(d.los&&!d.zeker){d.zeker='1';b.textContent='Zeker weten?';return}
+ const id=d.ja||d.nee||d.terug||d.los;if(!id)return;b.disabled=true;
+ try{if(d.ja){const v=verz.in.find(x=>x.id===id);if(v)await accepteer(v)}
+  else if(d.los){await db.collection('koppels').doc(koppelId(au.currentUser.uid,id)).delete();toast('Jullie zijn niet meer gekoppeld.')}
+  else{await db.collection('verzoeken').doc(id).delete();toast(d.nee?'Verzoek geweigerd.':'Verzoek ingetrokken.')}}
+ catch(x){toast(VRF(x))}finally{b.disabled=false}};
+$('vr-form').onsubmit=async e=>{e.preventDefault();const m=$('vr-mail').value.trim().toLowerCase(),f=t=>{$('vr-ffout').textContent=t;if(t)$('vr-mail').focus()},k=e.target.querySelector('.main');f('');
+ if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(m))return f('Vul een geldig e-mailadres in.');
+ if(m===mijnMail)return f('Dit is je eigen e-mailadres.');
+ if(verz.uit.some(v=>v.naar===m))return f('Je hebt deze persoon al een verzoek gestuurd.');
+ k.disabled=true;try{const v=verz.in.find(x=>x.vanEmail===m);if(v)await accepteer(v);else{const ik=au.currentUser.uid;await db.collection('verzoeken').doc(ik+'_'+m).set({van:ik,vanNaam:mijnNaam(),vanEmail:mijnMail,naar:m,sinds:new Date().toISOString()});toast('Verzoek gestuurd. Je vriend ziet het bij Vrienden zodra hij CarpDash opent.')}$('vr-mail').value=''}catch(x){f(VRF(x))}finally{k.disabled=false}};
+let mijnMail='';const mijnNaam=()=>(inst.profiel.naam||accNaam||mijnMail.split('@')[0]).slice(0,120);
+/* Vrienden lezen nooit je echte vangsten, maar een kopie met alleen wat je wilt delen. Die kopie houden we hier bij. */
+const vast=o=>o&&typeof o==='object'&&!Array.isArray(o)?'{'+Object.keys(o).sort().map(k=>k+':'+vast(o[k])).join()+'}':JSON.stringify(o??null);
+const pubVan=c=>{const d=inst.deel,o={openbaar:true};for(const k of['soort','diepte','watertemp','lengte','gewicht','eenheid','tijd','vanaf','slepend','weer'])o[k]=c[k]??null;if(d.stek){o.stek=c.stek||c.loc?.place||'';o.steknr=c.steknr||''}if(d.aas)for(const k of['aas','voer','montage','montageInfo'])o[k]=c[k]||'';if(d.notitie)o.notitie=c.notitie||'';if(d.foto&&c.foto)o.foto=c.foto;return o};
+let pub=null;
+const deelSync=()=>{if(!pub)return;clearTimeout(pub.t);pub.t=setTimeout(deelNu,250)};
+const deelNu=async()=>{const p=pub;if(!p||!p.data||!p.inst||!p.last||p.prof===undefined)return;if(p.bezig){p.weer=true;return}p.bezig=true;
+ const stil=()=>{},wil=new Map(data.filter(c=>c.openbaar).map(c=>[c.id,pubVan(c)])),fotos=new Set([...wil.values()].map(o=>o.foto).filter(Boolean));
+ try{for(const[id,o]of wil){const l=p.last.get(id);if(l&&vast(l)===vast(o))continue;if(o.foto&&l?.foto!==o.foto){const v=await fotoGet(o.foto,true).catch(()=>'');if(p!==pub)return;if(v)p.fotos.doc(o.foto).set({beeld:v}).catch(stil);else{delete o.foto;if(l&&vast(l)===vast(o))continue}}p.col.doc(id).set(o).catch(stil)}
+  p.last.forEach((l,id)=>{if(!wil.has(id))p.col.doc(id).delete().catch(stil);if(l.foto&&!fotos.has(l.foto))p.fotos.doc(l.foto).delete().catch(stil)});
+  const pf=inst.profiel,fid=pf.fotoOpenbaar?pf.foto:'',naam=mijnNaam();if(!p.prof||p.prof.naam!==naam||(p.prof.fotoId||'')!==fid){const v=fid?await fotoGet(fid,true).catch(()=>''):'';if(p!==pub)return;const n={naam,fotoId:v?fid:'',foto:v};p.prof=n;p.pdoc.set(n).catch(stil)}
+ }finally{p.bezig=false;if(p.weer){p.weer=false;deelSync()}}};
+/* luisteren naar verzoeken, koppelingen en de gedeelde vangsten van vrienden */
+const vriendenStart=(uid,geldig)=>{const af=[],per=new Map(),mij=db.collection('gebruikers').doc(uid),BK='visvangsten.bekend.'+uid;
+ pub={col:mij.collection('openbaar'),fotos:mij.collection('openbaarfotos'),pdoc:db.collection('profielen').doc(uid),prof:undefined,last:null,data:false,inst:false};const p=pub;
+ const mis=e=>{if(!geldig()||e?.code!=='permission-denied')return;vrFout=admin?'Vrienden koppelen werkt pas als je de nieuwe regels in Firebase hebt gepubliceerd. Ververs daarna de app.':'Vrienden koppelen is nog niet beschikbaar.';if(view==='vrienden')draw()};
+ /* een melding pas tonen als de app open is; anders verdwijnt ze bij het openen */
+ const open=fn=>{if(!geldig())return;document.body.classList.contains('dicht')?setTimeout(()=>open(fn),300):fn()};
+ const leeg=q=>q.metadata.fromCache&&navigator.onLine;
+ af.push(p.col.onSnapshot(q=>{if(!geldig()||!p.last&&leeg(q)&&!q.size)return;const eerst=!p.last;p.last=new Map(q.docs.map(d=>[d.id,d.data()]));if(eerst)deelSync()},mis));
+ p.pdoc.get().then(d=>{if(geldig()){p.prof=d.exists?d.data():null;deelSync()}}).catch(()=>{});
+ const teken=()=>{stipV();if(view==='vrienden')draw()};
+ let gemeld=new Set();
+ af.push(db.collection('verzoeken').where('naar','==',mijnMail).onSnapshot(q=>{if(!geldig())return;verz.in=q.docs.map(d=>({id:d.id,van:S(d.data().van,60),vanNaam:S(d.data().vanNaam,120),vanEmail:S(d.data().vanEmail)}));
+   const n=verz.in.filter(v=>!gemeld.has(v.id));n.forEach(v=>gemeld.add(v.id));if(n.length)open(()=>{if(inst.meldingen&&view!=='vrienden'&&view!=='nieuw')toast(`${n[0].vanNaam||n[0].vanEmail} wil met je gekoppeld worden.`,'Bekijk',()=>go('vrienden'))});dubbel();teken()},mis));
+ af.push(db.collection('verzoeken').where('van','==',uid).onSnapshot(q=>{if(!geldig())return;verz.uit=q.docs.map(d=>({id:d.id,naar:S(d.data().naar)}));teken()},mis));
+ /* een verzoek van iemand met wie je al gekoppeld bent, ruimen we op */
+ const dubbel=()=>{for(const v of verz.in)if(per.has(v.van))db.collection('verzoeken').doc(v.id).delete().catch(()=>{})};
+ const samen=()=>open(samenNu),samenNu=()=>{if(!geldig())return;const a=[...per.entries()];if(a.some(([,f])=>!f.v||!f.p))return;
+  vrienden=a.map(([u,f])=>({uid:u,naam:f.p.naam||'Vriend',foto:f.p.foto,vangsten:f.v.map(c=>({...c,van:u,vanNaam:f.p.naam||'Vriend'}))})).sort((x,y)=>x.naam.localeCompare(y.naam,'nl'));
+  /* vangsten die er al waren voor jullie gekoppeld werden, tellen niet als nieuw */
+  let bk=[];try{bk=JSON.parse(localStorage.getItem(BK))||[]}catch(e){}const g=gezien(),n=vrienden.filter(f=>!bk.includes(f.uid));if(g&&n.length){n.forEach(f=>f.vangsten.forEach(c=>g.add(vId(c))));try{localStorage.setItem(gzKey(),JSON.stringify([...g]))}catch(e){}}try{localStorage.setItem(BK,JSON.stringify(vrienden.map(f=>f.uid)))}catch(e){}
+  const l=vrienden.flatMap(f=>f.vangsten);if(l.length||vriendVangsten.length)vriendenBij(l);const net=n.find(f=>Date.now()-new Date(per.get(f.uid).sinds)<2592e5&&!zelfGedaan.has(f.uid));if(net&&view!=='nieuw')toast(`Je bent nu gekoppeld met ${net.naam}.`);if(view==='vrienden')draw()};
+ af.push(db.collection('koppels').where('leden','array-contains',uid).onSnapshot(q=>{if(!geldig()||leeg(q)&&!q.size)return;const sinds={},nu=new Set(q.docs.map(d=>{const u=(d.data().leden||[]).find(x=>x!==uid);sinds[u]=S(d.data().sinds);return u}).filter(Boolean));
+   per.forEach((f,u)=>{if(!nu.has(u)){f.af.forEach(x=>x());per.delete(u)}});
+   nu.forEach(u=>{if(per.has(u))return;const f={v:null,p:null,af:[],sinds:sinds[u]};per.set(u,f);
+    f.af.push(db.collection('profielen').doc(u).onSnapshot(d=>{if(!d.exists&&leeg(d))return;const x=d.data()||{};f.p={naam:S(x.naam,120),foto:S(x.foto,2e5)};samen()},()=>{f.p={naam:'',foto:''};samen()}));
+    f.af.push(db.collection('gebruikers').doc(u).collection('openbaar').orderBy('tijd','desc').limit(300).onSnapshot(q2=>{if(!q2.size&&leeg(q2))return;f.v=q2.docs.map(d=>({...d.data(),id:d.id})).filter(goed).map(c=>({...schoon(c),openbaar:true}));samen()},()=>{f.v=[];samen()}))});
+   dubbel();samen()},mis));
+ return()=>{af.forEach(f=>f());per.forEach(f=>f.af.forEach(x=>x()));clearTimeout(p.t);if(pub===p)pub=null}};
 const bewaarInst=(x,t='Opgeslagen.')=>{const old=inst;inst=schoonInst({...inst,...x});if(!save()){inst=old;draw();return false}toast(t);return true};
 const drawDelen=()=>{board();const n=data.filter(c=>c.openbaar).length;$('std').value=inst.stdOpen?'1':'0';$('deelnu').textContent=data.length?`${n} van je ${aantal(data.length)} ${n===1?'staat':'staan'} op openbaar.`:'Je hebt nog geen vangsten.';$('allesop').disabled=n===data.length;$('allesprive').disabled=!n;for(const k of['stek','foto','aas','notitie'])$('d-'+k).checked=inst.deel[k]};
 $('std').onchange=()=>bewaarInst({stdOpen:$('std').value==='1'});
@@ -1000,7 +1073,7 @@ const weerRijen=()=>{const rij=(n,f)=>`<tr class="wr"><th scope="row">${n}</th>$
 const vangstUitleg=(vis,x)=>{const v=x.best.v,b=bewijs()[vis]||[],eigen=b.filter(q=>q.g===1).length,vr=b.length-eigen,wie=[eigen&&`${eigen} van jou`,vr&&`${vr} van vrienden`].filter(Boolean).join(' en ');
  if(!v)return`<div class="effect"><b>Eerdere vangsten tellen nog niet mee</b>${b.length?`Er ${b.length===1?'is 1 vismoment':`zijn ${b.length} vismomenten`} voor deze soort. Vanaf 3 weegt de app ze mee.`:'Er zijn nog geen vangsten met weergegevens voor deze soort.'}</div>`;
  const e=x.s-x.basis,top=v.top.filter(q=>q.l>.35).slice(0,2);return`<div class="effect"><b>Eerdere vangsten: ${e>0?`${e} ${e===1?'punt':'punten'} erbij`:e<0?`${-e} ${e===-1?'punt':'punten'} eraf`:'geen verschil'}</b>Op basis van ${v.n} vismomenten (${wie}). Zonder vangsten was de score ${x.basis}.${top.length?`<ul>${top.map(q=>`<li>Lijkt op ${esc(new Date(q.c.tijd).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}))}: ${esc(q.c.soort.toLowerCase())}${q.c.lengte?` van ${nl(q.c.lengte)} cm`:''}${q.g<1?' (vriend)':''}</li>`).join('')}</ul>`:' Geen eerdere vangst lijkt sterk op deze omstandigheden.'}</div>`};
-const tekenTabel=()=>{$('w-vriendtekst').textContent=vriendVangsten.length?'Openbare vangsten van vrienden tellen half zo zwaar mee als die van jou.':'Vangsten van vrienden tellen mee zodra je met vrienden verbonden bent. Alleen hun openbare vangsten worden gebruikt, half zo zwaar als die van jou.';const S=wSoorten();wKies||={vis:wVis(),i:0};
+const tekenTabel=()=>{$('w-vriendtekst').textContent=vrienden.length?'Openbare vangsten van vrienden tellen half zo zwaar mee als die van jou.':'Vangsten van vrienden tellen mee zodra je met vrienden verbonden bent. Alleen hun openbare vangsten worden gebruikt, half zo zwaar als die van jou.';const S=wSoorten();wKies||={vis:wVis(),i:0};
  tekenDagen();
  $('w-tabel').tHead.innerHTML='<tr><th></th>'+wDagen.map((d,i)=>`<th scope="col">${i===0?'Nu':esc(dagNaam(d.dag,i))}<br>${d.dag.getDate()}</th>`).join('')+'</tr>'+weerRijen()+'<tr class="kop"><th>Kans</th><th colspan="7"></th></tr>';
  $('w-tabel').tBodies[0].innerHTML=S.map(vis=>`<tr><th scope="row">${esc(vis)}</th>${wDagen.map((d,i)=>{const x=dagScore(vis,d);return`<td>${x?`<button style="${kleur(x.s)}" data-vis="${vis}" data-i="${i}" aria-pressed="${wKies?.vis===vis&&wKies.i===i}" aria-label="${vis}, ${dagNaam(d.dag,i,true)}: ${x.s} van 100">${x.s}</button>`:'–'}</td>`}).join('')}</tr>`).join('');
@@ -1104,7 +1177,7 @@ const cloud=async()=>{poort('wacht','De app wordt geladen…');
     catch(x){const c=x.code||'';if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)){$('l-mail').value=uitn.email;ander("Deze uitnodiging is al gebruikt of niet meer geldig. Log in met je eigen wachtwoord, of kies 'Wachtwoord vergeten'.")}else f(c==='auth/weak-password'?'Kies een sterker wachtwoord.':FOUT[c]||'Dat is niet gelukt. Probeer het opnieuw.')}
     finally{if(a)await a.delete().catch(()=>{});k.disabled=false}}})});
  const klaar=db.enablePersistence({synchronizeTabs:true}).catch(()=>{});let stops=[],sessie=0,wachtend=false;
- const stop=()=>{stops.forEach(f=>f());stops=[];CL=null;admin=false;users=[];data=[];last=new Map();fotoCache.clear();inst=schoonInst();lastInst=JSON.stringify(inst);$('s-beheer').hidden=true};
+ const stop=()=>{stops.forEach(f=>f());stops=[];CL=null;admin=false;users=[];data=[];last=new Map();fotoCache.clear();inst=schoonInst();lastInst=JSON.stringify(inst);$('s-beheer').hidden=true;vriendVangsten=[];vrienden=[];verz={in:[],uit:[]};vrFout='';mijnMail='';accNaam='';stip();stipV()};
  const uitloggen=async()=>{if(wachtend)return toast('Er staan nog wijzigingen op dit toestel die niet zijn bijgewerkt. Maak eerst verbinding met internet.');stop();sessie++;try{localStorage.removeItem(WL);localStorage.removeItem(WV);localStorage.removeItem(WC)}catch(e){}await au.signOut();try{await db.terminate();await db.clearPersistence()}catch(e){}location.reload()};
  $('acc-uit').onclick=$('p-uitlog').onclick=uitloggen;
  $('acc-ww').onclick=async()=>{const m=au.currentUser?.email;try{await mailLink(m);toast(`Er is een e-mail gestuurd naar ${m} om een nieuw wachtwoord te kiezen.`)}catch(e){toast(FOUT[e.code]||'De e-mail is niet verstuurd. Probeer het later opnieuw.')}};
@@ -1116,18 +1189,18 @@ const cloud=async()=>{poort('wacht','De app wordt geladen…');
   const mijn=db.collection('gebruikers').doc(u.uid),col=mijn.collection('vangsten'),instDoc=mijn.collection('instellingen').doc('app');fotoDoc=k=>mijn.collection('fotos').doc(k);
   const fout=e=>toast(e.code==='permission-denied'?'Niet opgeslagen: je hebt geen toegang.':'Niet opgeslagen. Probeer het opnieuw.');
   /* beheerder ben je als beheerders/<jouw id> bestaat; dat kan alleen in de Firebase-console worden aangemaakt */
-  let baas=false;try{baas=(await db.collection('beheerders').doc(u.uid).get()).exists}catch(e){}
+  let baas=false,baasNaam='';try{const d=await db.collection('beheerders').doc(u.uid).get();baas=d.exists;baasNaam=S(d.data()?.naam,80)}catch(e){}
   if(s!==sessie)return;admin=baas;$('s-beheer').hidden=!baas;
-  let bezig=false;const start=()=>{if(bezig)return;bezig=true;
-   CL=()=>{const nu=new Map(data.map(c=>[c.id,JSON.stringify(schoon(c))]));nu.forEach((j,id)=>{if(last.get(id)!==j)col.doc(id).set(JSON.parse(j)).catch(fout)});last.forEach((j,id)=>{if(!nu.has(id))col.doc(id).delete().catch(fout)});last=nu;const ij=JSON.stringify(inst);if(ij!==lastInst){lastInst=ij;instDoc.set(JSON.parse(ij)).catch(fout)}return true};
+  let bezig=false;const start=()=>{if(bezig)return;bezig=true;stops.push(vriendenStart(u.uid,()=>s===sessie));
+   CL=()=>{const nu=new Map(data.map(c=>[c.id,JSON.stringify(schoon(c))]));nu.forEach((j,id)=>{if(last.get(id)!==j)col.doc(id).set(JSON.parse(j)).catch(fout)});last.forEach((j,id)=>{if(!nu.has(id))col.doc(id).delete().catch(fout)});last=nu;const ij=JSON.stringify(inst);if(ij!==lastInst){lastInst=ij;instDoc.set(JSON.parse(ij)).catch(fout)}deelSync();return true};
    let eerste=true;
    stops.push(col.onSnapshot({includeMetadataChanges:true},q=>{if(s!==sessie)return;wachtend=q.metadata.hasPendingWrites;if(eerste&&q.metadata.fromCache&&!q.size&&navigator.onLine)return;
-     if(!eerste&&!q.docChanges().length)return;data=q.docs.map(d=>({...d.data(),id:d.id})).filter(goed).map(schoon);last=new Map(data.map(c=>[c.id,JSON.stringify(c)]));if(eerste){eerste=false;poort('open');go(view==='nieuw'?'start':view,null,true);fill();wis()}else if(view!=='nieuw')draw()},
+     if(!eerste&&!q.docChanges().length)return;data=q.docs.map(d=>({...d.data(),id:d.id})).filter(goed).map(schoon);last=new Map(data.map(c=>[c.id,JSON.stringify(c)]));if(pub){pub.data=true;deelSync()}if(eerste){eerste=false;poort('open');go(view==='nieuw'?'start':view,null,true);fill();wis()}else if(view!=='nieuw')draw()},
     e=>{if(s===sessie)poort('geen','Je vangsten zijn niet bereikbaar. Log opnieuw in of vraag de beheerder om hulp.')}));
-   stops.push(instDoc.onSnapshot(d=>{inst=schoonInst(d.data());lastInst=JSON.stringify(inst);if(['vrienden','profiel','delen','meldingen','locaties','montages','aas'].includes(view)&&!document.activeElement?.matches('input,select'))draw()},()=>{}));
+   stops.push(instDoc.onSnapshot(d=>{inst=schoonInst(d.data());lastInst=JSON.stringify(inst);if(pub&&(d.exists||!d.metadata.fromCache)){pub.inst=true;deelSync()}if(['vrienden','profiel','delen','meldingen','locaties','montages','aas'].includes(view)&&!document.activeElement?.matches('input,select'))draw()},()=>{}));
    if(baas)stops.push(db.collection('gebruikers').onSnapshot(q=>{users=q.docs.map(d=>({naam:S(d.data().naam),email:S(d.data().email),actief:d.data().actief===true,id:d.id})).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));if(view==='beheer')drawBeheer()},()=>{}))};
   const weg=()=>{sessie++;stop();dirty=false;poort('geen','Dit account heeft geen toegang tot de app. Vraag de beheerder om je toe te voegen.')};
-  if(baas)start();else stops.push(mijn.onSnapshot(d=>{if(s!==sessie)return;if(d.exists&&d.data().actief===true){accNaam=S(d.data().naam);start()}else if(d.metadata.fromCache)poort('wacht','Wachten op verbinding met internet…');else weg()},()=>{if(s===sessie)weg()}))})};
+  if(baas){mijnMail=(u.email||'').toLowerCase();accNaam=baasNaam;start()}else stops.push(mijn.onSnapshot(d=>{if(s!==sessie)return;if(d.exists&&d.data().actief===true){accNaam=S(d.data().naam);mijnMail=S(d.data().email);start()}else if(d.metadata.fromCache)poort('wacht','Wachten op verbinding met internet…');else weg()},()=>{if(s===sessie)weg()}))})};
 
 /* ---------- navigatie ---------- */
 const VIEWS={start:drawStart,lijst:drawList,nieuw:drawForm,cijfers:drawStats,vrienden:drawVrienden,profiel:drawProfiel,delen:drawDelen,meldingen:drawMeldingen,locaties:drawLocaties,montages:drawMontages,aas:drawAas,voorspelling:drawVoorspelling,beheer:()=>{topBoard();drawBeheer()}};
