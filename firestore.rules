@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function ingelogd() { return request.auth != null; }
+
+    // Beheerder: er bestaat een document beheerders/<gebruikers-id>.
+    // Dat kan alleen de eigenaar in de Firebase-console aanmaken, nooit via de app.
+    function beheerder() {
+      return ingelogd() && exists(/databases/$(database)/documents/beheerders/$(request.auth.uid));
+    }
+
+    // Lid: door de beheerder aangemaakt en de toegang is niet ingetrokken.
+    function lid() {
+      return ingelogd()
+        && exists(/databases/$(database)/documents/gebruikers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/gebruikers/$(request.auth.uid)).data.actief == true;
+    }
+
+    function geldigeGebruiker(d) {
+      return d.keys().hasOnly(['naam', 'email', 'actief', 'aangemaakt'])
+        && d.naam is string && d.naam.size() > 0 && d.naam.size() <= 80
+        && d.email is string && d.email.size() <= 254
+        && d.actief is bool;
+    }
+
+    match /beheerders/{uid} {
+      allow get: if ingelogd() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /gebruikers/{uid} {
+      allow get: if ingelogd() && request.auth.uid == uid || beheerder();
+      allow list: if beheerder();
+      allow create, update: if beheerder() && geldigeGebruiker(request.resource.data);
+      allow delete: if false;
+
+      // Vangsten, foto's en instellingen: alleen voor de persoon zelf, ook de beheerder ziet ze niet.
+      match /vangsten/{id} {
+        allow read, delete: if ingelogd() && request.auth.uid == uid && (lid() || beheerder());
+        allow create, update: if ingelogd() && request.auth.uid == uid && (lid() || beheerder())
+          && request.resource.data.soort is string && request.resource.data.soort.size() <= 300
+          && request.resource.data.openbaar is bool;
+      }
+      match /fotos/{id} {
+        allow read, delete: if ingelogd() && request.auth.uid == uid && (lid() || beheerder());
+        allow create, update: if ingelogd() && request.auth.uid == uid && (lid() || beheerder())
+          && request.resource.data.keys().hasOnly(['beeld'])
+          && request.resource.data.beeld is string && request.resource.data.beeld.size() < 1000000;
+      }
+      match /instellingen/{id} {
+        allow read, write: if ingelogd() && request.auth.uid == uid && (lid() || beheerder());
+      }
+    }
+  }
+}

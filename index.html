@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CarpDash</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0a5cff">
+<meta name="application-name" content="CarpDash"><meta name="apple-mobile-web-app-title" content="CarpDash">
+<meta name="description" content="Vangstenlogboek voor sportvissers. Leg per vangst soort, gewicht, lengte, aas en voer vast; het weer wordt automatisch ingevuld op basis van locatie en tijdstip.">
+<meta name="theme-color" content="#0a5cff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a5cff'/%3E%3Cpath d='M6 32C16 18 34 16 46 29l12-9c-3 8-3 16 0 24l-12-9C34 48 16 46 6 32z' fill='%23fff'/%3E%3Ccircle cx='18' cy='30' r='2.5' fill='%230a5cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;
+ --bg:#eff5ff;--card:#fff;--ink:#071b3d;--dim:#4d6183;--line:#d6e3fa;--field:#f6f9ff;--soft:#e3edff;
+ --act:#0050e6;--btn:#0a5cff;--btnink:#fff;--bad:#c5221f;--shadow:0 1px 2px #0a3c9a12,0 8px 24px #0a3c9a14}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:120px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.num{font-weight:800;letter-spacing:-.025em;line-height:1.15;margin:0}
+h2{font-size:21px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;background:var(--soft);padding:0 18px;font-weight:700;font-size:15px;transition:transform .12s,filter .15s}
+button:hover{filter:brightness(.96)}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--btn);color:var(--btnink)}
+button.plain{background:none;color:var(--bad);padding:0 10px}
+:focus-visible{outline:3px solid #4d8dff;outline-offset:2px}
+a{color:var(--act)}
+.wrap{max-width:1080px;margin:auto;padding-inline:16px;width:100%}
+label,.lab{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+input,select,textarea{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;background-color:var(--field);padding:10px 14px;font-size:16px}
+select{appearance:none;padding-right:34px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230050e6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+input:focus,select:focus,textarea:focus{outline:2px solid #4d8dff;outline-offset:0;border-color:transparent}
+textarea{min-height:90px;resize:vertical}
+.dim{color:var(--dim);font-size:14px}
+.err{color:var(--bad);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.wide{grid-column:1/-1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+header{color:#fff;position:relative;z-index:5;height:56px}
+body{--kop:56px}
+@media(min-width:760px){header{height:80px}body{--kop:80px}}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:16px 8px}
+header h1{font-size:19px}
+nav{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--card);color:var(--dim);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;gap:2px;border-radius:20px;box-shadow:0 10px 34px #0a2f7a33,0 0 0 1px var(--line)}
+nav button{white-space:nowrap;background:none;padding:6px 2px;min-height:54px;border-radius:15px;font-size:13px;display:grid;justify-items:center;align-content:center;gap:2px}
+nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{background:var(--soft);color:var(--act)}
+@media(min-width:760px){body{padding-bottom:48px}header h1{font-size:22px}
+ nav{position:static;display:flex;padding:4px;background:#ffffff24;color:#fff;box-shadow:none}
+ nav button{padding:0 16px;min-height:44px;grid-auto-flow:column;gap:8px;align-items:center;font-size:15px;border-radius:14px}nav svg{width:19px;height:19px}
+ nav button[aria-current=page]{background:#fff;color:#0050e6}}
+
+main{padding-block:20px}
+#v-start{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#v-start button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:22px;text-align:left;padding:20px;min-height:158px;border-radius:22px;background:var(--card);box-shadow:var(--shadow)}
+#v-start button.main{grid-column:1/-1;background:var(--btn);min-height:0;flex-direction:row;align-items:center;padding:24px 20px}
+#v-start .num{display:block;font-size:20px}#v-start .main .num{font-size:24px}
+#v-start svg{flex:none;width:48px;height:48px;padding:11px;border-radius:15px;background:var(--soft);color:var(--act);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#v-start button:not(.main) svg{order:-1}#v-start .main svg{background:#fff;color:#0a5cff}
+#v-start #s-beheer{grid-column:1/-1;min-height:0;flex-direction:row;justify-content:flex-start;align-items:center;gap:16px}
+#v-start #s-voor{grid-column:1/-1;min-height:0;flex-direction:row;justify-content:flex-start;align-items:center;gap:16px}
+@media(min-width:760px){#v-start{grid-template-columns:1.35fr 1fr 1fr 1fr;gap:16px}#v-start #s-voor{grid-column:auto;flex-direction:column;justify-content:space-between;align-items:flex-start}#v-start button.main{grid-column:auto;flex-direction:column-reverse;align-items:flex-start;min-height:190px;padding:24px}#v-start .main .num{font-size:28px}#v-start button{padding:24px}}
+
+.tools{display:grid;gap:10px;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+.tools input,.tools select{background-color:var(--card)}
+@media(max-width:600px){.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}}
+#list{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));margin-top:16px}
+.catch{display:block;width:100%;height:100%;text-align:left;background:var(--card);box-shadow:var(--shadow);border-radius:20px;padding:18px;font-weight:500}
+.catch .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.catch h3{font-size:20px;overflow-wrap:anywhere}.catch .num{font-size:17px;white-space:nowrap;color:var(--act)}
+.strip{background:var(--soft);border-radius:12px;height:96px;margin:12px 0;display:flex;align-items:center;padding-inline:10px;overflow:hidden}
+.wx{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.wx span{background:var(--soft);color:var(--ink);border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600}.wx b{color:var(--act)}
+.catch>.dim{margin-top:10px}
+.empty{grid-column:1/-1;padding:44px 20px;text-align:center;background:var(--card);border-radius:22px;box-shadow:var(--shadow)}.empty p{max-width:44ch;margin:8px auto 20px;color:var(--dim)}
+
+section.part,#poort{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:22px 20px;margin-bottom:14px}
+section.part>h2{margin-bottom:16px}
+form{max-width:760px;margin:auto}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) 98px;gap:6px}
+.duo input,.duo select{padding-left:12px}.duo select{padding-right:26px;background-position:right 9px center}
+#pondnoot{margin-top:6px}
+.row>button{flex:none;max-width:100%}
+.maten{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.maten{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:12px}.vol{grid-column:1/-1}}
+#deelnu{margin:14px 0}
+#hits{display:grid;gap:6px;margin-top:8px}#hits button{text-align:left;padding-block:8px}
+#spots{margin-top:10px}#spots button{border-radius:22px;font-size:14px}
+#map{height:340px;border-radius:16px;margin-top:12px;z-index:0;background:var(--soft)}
+#locnow{margin:12px 0;font-weight:700;color:var(--act)}
+#weather .grid{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}#wxmsg{margin:-8px 0 16px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;padding-top:20px}
+.actions button{min-height:54px}.actions .main{flex:1 1 200px;font-size:17px}
+
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:26px}
+.figs>div,.cols>div{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:18px 20px}
+.figs>div{color:var(--dim);font-size:14px}.figs .num{font-size:30px;color:var(--ink);overflow-wrap:anywhere}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.cols h2{font-size:18px;margin-bottom:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2em;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.bar i{display:block;height:10px;background:#0a5cff;border-radius:5px;min-width:10px}.bar b{text-align:right}
+table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:12px 6px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}th{font-size:14px;color:var(--dim)}td:first-child{font-weight:700}
+
+#v-vrienden,#v-beheer{max-width:760px;margin:auto}
+#v-vrienden p:first-of-type{margin-top:0}
+@media(max-width:600px){#nieuwgebr{grid-template-columns:1fr}#o-form,#o-statisch{gap:14px 12px}}
+.user{border-top:1px solid var(--line);padding:16px 0;display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center}
+.user:first-child{border:0;padding-top:0}
+.user>div:first-child{overflow-wrap:anywhere;flex:1 1 220px}
+body.dicht nav,body.dicht footer,body.dicht main>*:not(#poort){display:none!important}
+#poort{max-width:440px;margin:auto}#poort form{display:grid;gap:14px;margin-top:16px}#l-reset{color:var(--act)}
+#toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#071b3d;color:#fff;box-shadow:0 10px 34px #0a2f7a4d,0 0 0 1px #ffffff1f;border-radius:16px;padding:8px 10px 8px 18px;display:flex;gap:10px;align-items:center;z-index:30;width:max-content;max-width:calc(100vw - 32px);min-height:54px;font-weight:600}
+#toast{pointer-events:none}#toast button{pointer-events:auto;background:none;color:#8fbcff}
+@media(min-width:760px){#toast{bottom:24px}}
+footer{font-size:14px;color:var(--dim)}footer button{color:var(--ink);background:var(--card);box-shadow:var(--shadow);font-size:14px}footer a{color:inherit}
+/* bovenbeeld: metallic blauw met een karpervisser voor zijn tent */
+.board{--b:min(100vw,430px);position:relative;overflow:hidden;color:#fff;border-radius:0 0 28px 28px;height:calc(var(--kop) + clamp(150px,17vw,180px));margin-top:calc(-1*var(--kop));padding-top:var(--kop);background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,#0000 1px 3px),linear-gradient(115deg,#083cb8 0,#0a5cff 20%,#5ba6ff 36%,#1767f5 47%,#0a50e0 60%,#64adff 78%,#0b57ee 92%,#0840c0);box-shadow:inset 0 -1px #ffffff8c,0 10px 26px #0a3c9a3d}
+.board:not(.groot){--b:min(66vw,310px)}
+.board.groot{--b:min(100vw,620px);height:calc(var(--kop) + clamp(270px,31vw,380px))}
+.board .lucht{position:absolute;inset:0;width:100%;height:100%}
+.board .visser{position:absolute;right:max(0px,calc(50% - 560px));bottom:0;width:var(--b);height:calc(var(--b)*.6);overflow:visible}
+.board .water{position:absolute;left:0;bottom:0;width:calc(100% + 240px);height:calc(var(--b)*.15 + 6px);background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='14' preserveAspectRatio='none'%3E%3Cpath d='M0 8c30-9 60-9 90-1s60 8 90 1 40-6 60 0v6H0Z' fill='%23fff' opacity='.75'/%3E%3Cpath d='M0 10c30-9 60-9 90-1s60 8 90 1 40-6 60 0v6H0Z' fill='%232f7bff'/%3E%3C/svg%3E") 0 0/240px 14px repeat-x,
+ linear-gradient(#0000 13px,#2f7bff 13px,#0a4fe0 45%,#4d97ff 62%,#0638a8);animation:golf 7s linear infinite}
+.board .voor{height:calc(var(--b)*.12);opacity:.72;animation-duration:4.6s;animation-direction:reverse}
+.board .say{position:relative;font-size:clamp(20px,2.6vw,32px);padding-top:6px;z-index:1;text-shadow:0 1px 2px #03246b80}
+.board .say small{display:block;font-size:14px;font-weight:600;letter-spacing:0}
+.visser g{transform-box:view-box}
+.hengel{transform-origin:256px 180px;animation:beet 9s linear infinite}.h2{animation-delay:-3.500s;animation-duration:13s}
+.led{animation:led 9s linear infinite}.arm{transform-origin:414px 152px;animation:slok 9s ease-in-out infinite}
+.damp{animation:damp 2.6s ease-in-out infinite}.lamp{animation:lamp 5s ease-in-out infinite}.riet{transform-origin:218px 266px;animation:riet 5s ease-in-out infinite}
+.lijf{transform-origin:412px 214px;animation:adem 4.5s ease-in-out infinite}
+.hoofd{transform-origin:408px 130px;animation:hoofd 9s ease-in-out infinite}
+.oog{transform-box:fill-box;transform-origin:center;animation:knip 4.8s infinite}
+.kring ellipse{transform-box:fill-box;transform-origin:center;animation:kring 3.2s ease-out infinite;opacity:0}.kring ellipse+ellipse{animation-delay:1.6s}
+.sprong{animation:sprong 8s linear infinite;transform:translate(300px,320px)}
+.spat{opacity:0;animation:spat 8s linear infinite}
+.wolk{animation:wolk 46s linear infinite alternate}.w2{animation-duration:70s;animation-direction:alternate-reverse}
+@keyframes golf{to{transform:translateX(-240px)}}
+@keyframes beet{0%,70%,82%,100%{transform:none}71.5%,74.5%,77.5%{transform:rotate(-1.3deg)}73%,76%,79%{transform:rotate(.3deg)}}
+@keyframes led{0%,70%,73%,76%,79%,100%{opacity:.35}71.5%,74.5%,77.5%{opacity:1}}
+@keyframes slok{0%,20%,45%,100%{transform:none}28%,37%{transform:rotate(9deg)}}
+@keyframes damp{0%,100%{opacity:.25;transform:translateY(3px)}50%{opacity:.85;transform:translateY(-3px)}}
+@keyframes lamp{50%{opacity:.6}}
+@keyframes riet{50%{transform:rotate(2.500deg)}}
+@keyframes adem{50%{transform:scale(1.012,1.018)}}
+@keyframes hoofd{0%,55%,100%{transform:none}65%,85%{transform:rotate(-5deg)}}
+@keyframes knip{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+@keyframes kring{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+@keyframes sprong{0%,55%{transform:translate(306px,310px) rotate(62deg)}60%{transform:translate(290px,238px) rotate(48deg)}64%{transform:translate(268px,214px) rotate(4deg)}68%{transform:translate(248px,238px) rotate(-46deg)}73%,100%{transform:translate(230px,316px) rotate(-64deg)}}
+@keyframes spat{0%,69%{opacity:0;transform:translateY(8px)}71%{opacity:1}77%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes wolk{to{transform:translateX(150px)}}
+@media(prefers-reduced-motion:reduce){.board *{animation:none!important}}
+.fish{display:block;overflow:visible}.fish .f{fill:var(--c)}
+
+/* metallic afwerking */
+body{background:repeating-linear-gradient(90deg,#ffffff59 0 1px,#0000 1px 4px),linear-gradient(100deg,#dfe8f5,#f4f8fe 28%,#d9e3f2 52%,#f1f6fd 76%,#dbe5f3) fixed}
+section.part,#poort,.catch,.empty,.figs>div,.cols>div,#v-start button,nav{background:linear-gradient(135deg,#fff 0,#f7faff 38%,#e3ebf7 62%,#fafcff 100%);box-shadow:inset 0 1px #fff,inset 0 0 0 1px #ffffffb3,0 0 0 1px #b9c8df,0 10px 24px #0a3c9a1f}
+button,.wx span,.strip,#v-start svg{background:linear-gradient(#fbfdff,#dde7f6 52%,#cfdcf0 53%,#eaf1fb);box-shadow:inset 0 1px #fff,0 0 0 1px #b4c5df}
+.strip{background:linear-gradient(#cfdcf0,#eef4fc 40%,#dbe6f5)}
+.wx span{box-shadow:inset 0 1px #fff,0 0 0 1px #c4d2e7}
+button.main,#v-start button.main{background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);box-shadow:inset 0 1px #b9d7ff,inset 0 -1px #0637a3,0 0 0 1px #0a47c8,0 8px 18px #0a4fe047;color:#fff;text-shadow:0 1px 1px #04308c99}
+#v-start button.main{background:linear-gradient(112deg,#0a4bd6 0,#0f5cf5 30%,#3d88ff 44%,#0f5cf5 56%,#0a4cd8 78%,#2c79ff)}
+#v-start .main svg{background:linear-gradient(#fff,#dbe6f6 52%,#cbd9ee 53%,#f3f7fd)}
+input,select,textarea{box-shadow:inset 0 2px 4px #0a3c9a1a;border-color:#bccbe2}
+.bar i{background:linear-gradient(#5b9dff,#0a5cff 50%,#0747cc 51%,#2f7bff)}
+button.plain,nav button{background:none;box-shadow:none}
+nav button[aria-current=page]{background:linear-gradient(#fbfdff,#dbe6f6 52%,#cddaef 53%,#eaf1fb);box-shadow:inset 0 1px #fff,0 0 0 1px #b4c5df}
+footer button,#naarcijfers button,.tools #fknop:not([data-aan]){background:linear-gradient(#fbfdff,#dde7f6 52%,#cfdcf0 53%,#eaf1fb)!important}
+#toast button{background:none;box-shadow:none}
+@media(min-width:760px){nav{background:linear-gradient(#ffffff4d,#ffffff1f 50%,#ffffff14 51%,#ffffff38);box-shadow:inset 0 1px #ffffff80,0 0 0 1px #ffffff4d}nav button{text-shadow:0 1px 2px #03246b80}nav button[aria-current=page]{text-shadow:none}}
+
+.pillen{border:0;padding:0;margin:0}.pillen legend{padding:0}
+.pillen label{margin:0;cursor:pointer;position:relative}.pillen input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;margin:0;cursor:pointer}
+.pillen span{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:linear-gradient(#fbfdff,#dde7f6 52%,#cfdcf0 53%,#eaf1fb);box-shadow:inset 0 1px #fff,0 0 0 1px #b4c5df;font-size:15px}
+.pillen input:checked+span{background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8;color:#fff}
+.pillen input:focus-visible+span{outline:3px solid #4d8dff;outline-offset:2px}
+.user .wx{margin-top:8px}
+/* foto */
+.foto{margin-bottom:18px}.foto img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:16px;background:#0a2a66;margin-bottom:10px}
+.knop{position:relative;margin:0;cursor:pointer}.knop input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;padding:0;cursor:pointer}
+.knop span{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 20px;border-radius:12px;font-size:15px;background:linear-gradient(#fbfdff,#dde7f6 52%,#cfdcf0 53%,#eaf1fb);box-shadow:inset 0 1px #fff,0 0 0 1px #b4c5df}
+.knop svg{width:24px;height:24px;fill:none;stroke:var(--act);stroke-width:1.8;stroke-linejoin:round}
+.knop input:focus-visible+span{outline:3px solid #4d8dff;outline-offset:2px}
+#f-fout{margin:8px 0 0}#f-fout:empty{display:none}
+.catch .plaat{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;margin:12px 0;background:linear-gradient(135deg,#dbe6f5,#f4f8fe 50%,#cfdcf0)}
+#snel{width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:0;border:0;border-radius:22px;background:none;color:inherit}
+#snel::backdrop{background:#04205fa6}#snel section.part{margin:0}
+/* voorspelling */
+#v-voorspelling{max-width:820px;margin:auto}
+#w-tabel{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px}
+#w-tabel th,#w-tabel td{padding:0;border:0;text-align:center}#w-tabel thead th{font-size:13px;line-height:1.25;padding-bottom:4px;color:var(--ink)}
+#w-tabel th:first-child{width:27%;text-align:left;font-size:13px;letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere;font-weight:700}
+#w-tabel button{width:100%;min-height:44px;padding:0;border-radius:9px;font-size:15px;font-weight:800;box-shadow:inset 0 1px #ffffff80,0 0 0 1px #9fb8de80;background:var(--k);color:var(--t);position:relative}
+#w-tabel button[aria-pressed=true]{outline:3px solid #071b3d;outline-offset:0}
+#w-tabel .wr th,#w-tabel .wr td{font-size:12.5px;line-height:1.25;font-weight:600;padding:5px 0;border-radius:7px;letter-spacing:-.02em}
+#w-tabel .wr th{font-size:12.5px;color:var(--dim)}#w-tabel .wr td{background:#ffffffa6}
+#w-tabel .wr svg{width:26px;height:26px;display:block;margin:auto;fill:none;stroke:var(--act);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#w-tabel .kop th{padding-top:12px}
+@media(max-width:359px){#w-tabel .wr td{font-size:11px;letter-spacing:-.04em}}
+.effect{border-radius:14px;background:linear-gradient(#f6f9ff,#e6eefb);box-shadow:0 0 0 1px #c4d2e7;padding:12px 14px;margin-top:14px;font-size:15px}.effect b{display:block}.effect ul{margin:6px 0 0;padding-left:18px}
+.schaal{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--dim);margin-top:12px}.schaal i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;background:var(--k);box-shadow:0 0 0 1px #9fb8de}
+.score{display:flex;align-items:center;gap:18px;margin:4px 0 14px}.score .num{font-size:60px;line-height:1;color:var(--act)}.score b{display:block;font-size:19px}
+.meter{height:12px;border-radius:6px;background:linear-gradient(#c5d3e8,#e6eef9);overflow:hidden;margin-bottom:18px}.meter i{display:block;height:100%;border-radius:6px;background:linear-gradient(#5b9dff,#0a5cff 50%,#0747cc 51%,#2f7bff)}
+.delen4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px;text-align:center;font-size:13px}.delen4 div{border-radius:12px;padding:8px 2px;background:var(--k);color:var(--t)}.delen4 b{display:block;font-size:20px}
+.reden{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}.reden b{font-size:14px}.reden .goed{color:#0b6b2e}.reden .matig{color:#7a5200}.reden .slecht{color:var(--bad)}
+.let{border-radius:12px;background:#fff1ef;box-shadow:0 0 0 1px #f0b8b2;color:#7c1512;padding:12px 14px;margin:0 0 14px;font-weight:600;font-size:15px}
+#w-dagen{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 12px;margin:0 -4px 4px;scrollbar-width:none}
+#w-dagen button{flex:1 0 78px;scroll-snap-align:center;display:grid;justify-items:center;gap:1px;padding:10px 4px;border-radius:16px;line-height:1.2;background:linear-gradient(135deg,#fff,#eef4fd 60%,#dfe9f7);box-shadow:inset 0 1px #fff,0 0 0 1px #b9c8df}
+#w-dagen b{font-size:22px;font-weight:800}#w-dagen span{font-size:14px;color:var(--dim);font-weight:600}#w-dagen i{font-style:normal;font-size:13px;font-weight:800;margin-top:4px;padding:1px 9px;border-radius:9px;background:var(--k);color:var(--t);box-shadow:0 0 0 1px #9fb8de80}
+#w-dagen button[aria-pressed=true]{background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);color:#fff;box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}#w-dagen button[aria-pressed=true] span{color:#fff}
+.ring{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,190px) minmax(0,1fr);align-items:center;gap:8px;text-align:center;margin-bottom:10px}
+.ring svg{width:100%;display:block}.ring .tijd{font-size:15px;font-weight:700;line-height:1.55}.ring .tijd span{display:block;color:var(--dim);font-size:14px;font-weight:600}
+.oordeel{text-align:center;margin:0 0 16px;font-size:18px;font-weight:800}.oordeel span{display:block;font-size:14px;font-weight:600;color:var(--dim)}
+@media(max-width:480px){.ring{grid-template-columns:minmax(0,1fr) 128px minmax(0,1fr);gap:4px;margin-inline:-10px}.ring .tijd{font-size:13px;letter-spacing:-.03em;white-space:nowrap}.ring .tijd span{font-size:13px}}
+@media(max-width:359px){.weerkop{gap:12px}.weerkop svg{width:56px;height:56px}.weerkop .num{font-size:34px}.ring{margin-inline:0;grid-template-columns:1fr 1fr}.ring .rond{grid-column:1/-1;grid-row:1;width:180px;margin:auto}}
+.weerkop{display:flex;align-items:center;gap:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}.weerkop svg{width:76px;height:76px;flex:none;fill:#d9e9ff;stroke:var(--act);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.weerkop .num{font-size:44px}.weerkop>div{white-space:nowrap}#w-msg:empty{display:none}.weerkop .mm{margin-left:auto;text-align:right;font-weight:700;font-size:15px}.weerkop .mm span{display:block;color:var(--dim)}
+.waarden{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:14px 12px;padding-top:16px}.waarden span{display:block;font-size:14px;color:var(--dim)}.waarden b{font-size:17px}
+.hemel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-bottom:14px}.hemel section.part{margin:0}
+.hemel svg{display:block;width:100%;max-width:220px;height:110px;margin:0 auto 12px}.hemel dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 10px}.hemel dt{color:var(--dim)}.hemel dd{margin:0;text-align:right;font-weight:800}
+/* profielfoto */
+.ava{flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;width:40px;height:40px;background:linear-gradient(#3a86ff,#0a51e2);color:#fff;font-weight:800;box-shadow:0 0 0 2px #fff,0 0 0 3px #9fb4d3}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}#p-ava{width:96px;height:96px;font-size:36px}
+#menu .ava svg{width:22px;height:22px;color:#fff}.ava svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.pfoto{display:flex;align-items:center;gap:18px;margin-bottom:16px}.pfoto>div{flex:1}
+.mkop{display:flex;align-items:center;gap:10px;padding:8px 10px 10px}#m-lijst .mkop b{padding:0;overflow-wrap:anywhere;color:var(--ink);font-size:16px}
+.keuze{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-bottom:12px;border-radius:16px;background:linear-gradient(#c9d6ea,#e6eef9);box-shadow:inset 0 1px 3px #0a3c9a33,0 0 0 1px #b4c5df}
+.keuze button{background:none;box-shadow:none;padding:0 6px}.keuze button[aria-pressed=true]{background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);color:#fff;box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}
+.van{display:flex;align-items:center;gap:9px;margin-bottom:10px;font-size:14px;font-weight:700}.van .ava{width:30px;height:30px;font-size:14px}.van .dim{margin-left:auto;font-weight:600}
+#lijstkop{margin:20px 0 0}.keuze button{font-size:14px;white-space:nowrap}
+#fknop[data-aan]{background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);color:#fff;box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}
+.filters[hidden],#ftel[hidden]{display:none!important}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 10px;margin-top:10px;padding:14px;border-radius:18px;background:linear-gradient(#f7faff,#e3ecf9);box-shadow:inset 0 1px #fff,0 0 0 1px #b4c5df}
+.filters .wide{grid-column:1/-1}.filters input,.filters select{width:100%;min-width:0;background-color:var(--card)}@media(min-width:760px){.filters{grid-template-columns:repeat(5,minmax(0,1fr))}.filters .wide{grid-column:auto}}
+#ftel{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;font-weight:600}
+.wie-kop{grid-column:1/-1;margin:8px 0 -4px;font-size:18px}.wie-kop:first-child{margin-top:0}
+[data-nieuw]{position:relative}[data-nieuw]::after{content:attr(data-nieuw);position:absolute;top:14px;right:14px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:#d81e2c;color:#fff;font:700 14px/26px Manrope,sans-serif;text-align:center;text-shadow:none;box-shadow:0 0 0 2px #fff}nav [data-nieuw]::after{top:1px;right:calc(50% - 34px);min-width:20px;height:20px;padding:0 5px;font-size:12px;line-height:20px}
+/* instellingenmenu */
+#menu{position:relative}@media(min-width:760px){nav{margin-left:auto}}
+#m-knop{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:14px;color:#fff;background:linear-gradient(#ffffff59,#ffffff24 50%,#ffffff17 51%,#ffffff40);box-shadow:inset 0 1px #ffffff8c,0 0 0 1px #ffffff59}
+#menu svg{width:23px;height:23px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#m-lijst{position:absolute;right:0;top:54px;width:262px;padding:8px;border-radius:18px;color:var(--ink);background:linear-gradient(135deg,#fff,#f4f8fe 45%,#e1eaf7 65%,#fafcff);box-shadow:inset 0 1px #fff,0 0 0 1px #b4c5df,0 18px 44px #03246b59}
+#m-lijst b{display:block;padding:8px 12px 6px;font-size:14px;color:var(--dim)}
+#m-lijst button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 12px;text-align:left;background:none;box-shadow:none}
+#m-lijst button svg{color:var(--act)}#m-lijst button:hover,#m-lijst button:focus-visible{background:var(--soft)}
+body.dicht #menu{display:none}
+#v-profiel,#v-delen,#v-meldingen,#v-locaties,#v-montages,#v-aas{max-width:760px;margin:auto}
+.aan{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);margin:0;cursor:pointer;font-size:16px}
+.aan span{flex:1}.aan small{display:block;font-weight:500;color:var(--dim);font-size:14px}
+.aan input{appearance:none;flex:none;width:52px;min-height:0;height:30px;padding:0;border-radius:15px;background:linear-gradient(#b9c7dc,#d9e3f1);position:relative;cursor:pointer;transition:background .2s}
+.aan input::after{content:"";position:absolute;left:3px;top:2px;width:24px;height:24px;border-radius:50%;background:linear-gradient(#fff,#d3deee);box-shadow:0 1px 3px #03246b66;transition:transform .2s}
+.aan input:checked{background:linear-gradient(#0a51e2,#3a86ff)}.aan input:checked::after{transform:translateX(21px)}
+.kaart{height:320px;border-radius:16px;margin-top:12px;z-index:0;background:var(--soft)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>CarpDash</h1>
+<nav aria-label="Hoofdmenu"><button data-go="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1Z"/></svg>Start</button><button data-go="nieuw"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>Toevoegen</button><button data-go="lijst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c4-6 10-6 15-1l5-4c-1 3-1 7 0 10l-5-4c-5 5-11 5-15-1Z"/><path d="M7 11v.1"/></svg>Vangsten</button><button data-go="vrienden"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19c0-4 3-6 6.5-6s6.500 2 6.5 6M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 13.5c2.500.8 3.5 3 3.5 5.5"/></svg>Vrienden</button></nav>
+<div id="menu"><button id="m-knop" aria-label="Instellingen" aria-expanded="false" aria-controls="m-lijst"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.5 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5Z"/></svg></button>
+<div id="m-lijst" hidden><div class="mkop"><span class="ava" id="m-ava"></span><b id="m-naam">Instellingen</b></div>
+<button data-go="profiel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>Mijn profiel</button>
+<button data-go="delen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="5.5" r="2.8"/><circle cx="18" cy="18.5" r="2.8"/><path d="m8.5 10.7 7-3.9M8.5 13.3l7 3.9"/></svg>Delen met vrienden</button>
+<button data-go="meldingen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15Z"/><path d="M10 21h4"/></svg>Meldingen</button>
+<button data-go="locaties"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5c5-5.5 7-8.5 7-12a7 7 0 0 0-14 0c0 3.5 2 6.5 7 12Z"/><path d="M12 6.5v6M9 9.5h6"/></svg>Locaties toevoegen</button>
+<button data-go="montages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="4.5" r="2"/><path d="M15 6.5V15a5 5 0 0 1-10 0v-2.5l3 2.5"/></svg>Montages toevoegen</button>
+<button data-go="aas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8.5" r="4.5"/><circle cx="16.5" cy="13" r="3.8"/><circle cx="8.5" cy="18" r="2.8"/></svg>Aas toevoegen</button></div></div></div></header>
+
+<div class="board groot" id="board">
+<svg class="lucht" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff"><g class="wolk w1" opacity=".5"><path d="M400 236h150a24 24 0 0 0 0-48 40 40 0 0 0-74-16 32 32 0 0 0-52 20 22 22 0 0 0-24 44Z"/></g><g class="wolk w2" opacity=".32"><path d="M620 120h110a18 18 0 0 0 0-36 30 30 0 0 0-56-12 24 24 0 0 0-38 15 17 17 0 0 0-16 33Z"/></g></g></svg>
+<div class="water achter"></div>
+<svg class="visser" viewBox="0 0 600 360" role="img" aria-label="Getekende karpervisser voor zijn groene tent, met twee hengels op een rodpod en de lijnen in het water">
+<defs>
+ <linearGradient id="gj" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe27a"/><stop offset=".55" stop-color="#ffc42e"/><stop offset="1" stop-color="#ee9f12"/></linearGradient>
+ <linearGradient id="gm" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8fa3bf"/><stop offset=".25" stop-color="#f7fbff"/><stop offset=".55" stop-color="#a9bad3"/><stop offset=".8" stop-color="#eef4fc"/><stop offset="1" stop-color="#7f94b3"/></linearGradient>
+ <linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dfe9f8"/><stop offset="1" stop-color="#9fb4d3"/></linearGradient>
+ <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d9a869"/><stop offset="1" stop-color="#a87440"/></linearGradient>
+ <clipPath id="bw"><path d="M0 0h600v272H0Z"/></clipPath>
+ <linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7cc05a"/><stop offset=".45" stop-color="#3f8f3c"/><stop offset="1" stop-color="#1c5a2c"/></linearGradient>
+ <linearGradient id="gi" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0c2a1a"/><stop offset="1" stop-color="#1d4a2b"/></linearGradient>
+ <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a5d64f"/><stop offset=".14" stop-color="#6fb23a"/><stop offset=".6" stop-color="#3f7d2b"/><stop offset="1" stop-color="#2c5a22"/></linearGradient>
+ <radialGradient id="gl"><stop stop-color="#ffe69a" stop-opacity=".95"/><stop offset="1" stop-color="#ffd35a" stop-opacity="0"/></radialGradient>
+</defs>
+<g clip-path="url(#bw)"><g transform="translate(-128 0)"><g class="sprong"><path d="M-26 0C-14-13 8-13 20-2L33-11C30-3 30 4 33 12L20 3C8 13-14 12-26 0Z" fill="url(#gh)" stroke="#6d86ab" stroke-width="1.5"/><circle cx="-15" cy="-2" r="2.2" fill="#0b2350"/></g></g></g>
+<g transform="translate(-128 0)"><g class="spat" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M222 262l-7-12M234 258v-14M246 262l7-12"/></g></g>
+<!-- riet en oever -->
+<g class="riet" fill="none" stroke="#4d8f34" stroke-width="3.500" stroke-linecap="round"><path d="M214 268C212 240 208 222 200 204M220 266C220 238 220 220 218 196M226 262C228 240 232 226 238 212"/><path d="M200 206l-3-11M218 198v-13" stroke="#7a4b25" stroke-width="7"/></g>
+<path d="M190 360C200 306 208 264 232 247 246 237 276 238 320 237H1740V360Z" fill="url(#gg)"/>
+<path d="M262 238l-4-8M266 238l1-10M270 238l5-7M584 237l-4-8M588 237l1-10M592 237l5-7" stroke="#7fc043" stroke-width="2.600" stroke-linecap="round"/>
+<!-- tent -->
+<path d="M392 238C390 128 432 56 502 54c66-2 100 84 104 184Z" fill="url(#gt)"/><path d="M502 54c34 28 50 100 50 184M502 54c66 6 94 90 104 184" fill="none" stroke="#174a25" stroke-width="2.500" opacity=".55"/><path d="M502 54c-52 10-86 70-94 128 6-64 44-112 94-128Z" fill="#c9f0a2" opacity=".55"/>
+<path d="M414 238c0-86 28-148 76-154 32 14 44 84 44 154Z" fill="url(#gi)"/><path d="M490 84c32 14 44 84 44 154h-12c0-66-10-130-32-154Z" fill="#9fd676"/><path d="M414 238c0-86 28-148 76-154" fill="none" stroke="#b9e58f" stroke-width="4"/>
+<circle class="lamp" cx="492" cy="122" r="30" fill="url(#gl)"/><path d="M490 86v26" stroke="#dfe9f8" stroke-width="1.500"/><rect x="485" y="112" width="13" height="17" rx="4" fill="#fff3c4" stroke="#7f94b3" stroke-width="2"/>
+<path d="M452 212h68v10h-68Z" fill="#6f86a8"/><path d="M462 212c2-14 50-16 58-2v4h-58Z" fill="#2f6fd6"/><path d="M462 222v15M512 222v15" stroke="#8fa3bf" stroke-width="3"/>
+<path d="M394 214l-18 24M604 214l16 24" stroke="#e9f3ff" stroke-width="1.600"/>
+<g transform="translate(150 20)"><path d="M508 178v-8a7 7 0 0 1 7-7h26a7 7 0 0 1 7 7v8" fill="none" stroke="#7f94b3" stroke-width="5"/><rect x="486" y="177" width="84" height="41" rx="6" fill="url(#gm)"/><path d="M486 193h84" stroke="#6f86a8" stroke-width="2.5"/><rect x="520" y="188" width="16" height="11" rx="2" fill="#0a5cff"/></g>
+<!-- visser op zijn stoel -->
+<g transform="translate(124 45) scale(.72)">
+<path d="M446 216 470 118" stroke="#2d6b36" stroke-width="13" stroke-linecap="round"/><path d="M378 268l64-48M450 268l-60-48M456 214l14 54" stroke="url(#gm)" stroke-width="6" stroke-linecap="round"/><path d="M372 219h82" stroke="#245a2d" stroke-width="13" stroke-linecap="round"/>
+<path d="M366 206v38" stroke="#123a86" stroke-width="22" stroke-linecap="round"/><path d="M355 240h22v20c0 6-3 8-8 8h-32c-6 0-7-9 0-12l18-6Z" fill="#0b2a63"/><path d="M418 204H366" stroke="#123a86" stroke-width="24" stroke-linecap="round"/>
+<g class="lijf">
+ <!-- jas -->
+ <path d="M380 216c-6-34-4-66 10-80 12-11 38-10 47 5 11 20 12 50 9 75Z" fill="url(#gj)"/><path d="M430 134c17 14 20 54 16 82h-16c5-28 6-56 0-82Z" fill="#d98d0c" opacity=".55"/><path d="M384 196h61" stroke="#d98d0c" stroke-width="3" opacity=".6"/>
+ <!-- hoofd -->
+ <g class="hoofd"><path d="M398 118h26v20c-8 7-18 7-26 0Z" fill="#e3a57f"/><circle cx="406" cy="98" r="29" fill="#f6c3a0"/><path d="M379 96c-9 1-13 11-4 14 4 1 8 0 9-3Z" fill="#eda882"/><circle cx="424" cy="102" r="6.5" fill="#e9aa85"/>
+  <path d="M381 113c4 20 38 24 50 0 3-6 4-12 3-16-6 8-14 10-22 10-9 0-20 0-31 6Z" fill="#8b5a34"/><path d="M386 113c5 5 12 5 17 1" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse class="oog" cx="391" cy="94" rx="3.2" ry="4.2" fill="#10254d"/><path d="M385 85c4-3 8-3 11-1" fill="none" stroke="#6f4526" stroke-width="3" stroke-linecap="round"/>
+  <path d="M378 80c2-28 14-38 31-38 18 0 28 13 29 38Z" fill="#1f6dff"/><path d="M378 80c2-28 14-38 31-38-9 6-14 18-15 38Z" fill="#6aa8ff"/><path d="M362 84c8-10 30-13 48-13s36 4 41 14c-20 5-70 6-89-1Z" fill="#0d49c9"/><path d="M379 72c20-4 41-4 59 1v6c-19-4-40-4-60 0Z" fill="#fff"/></g>
+</g>
+<path d="M350 208v36" stroke="#2456b4" stroke-width="23" stroke-linecap="round"/><path d="M338 240h24v20c0 6-3 9-9 9h-33c-7 0-8-10 0-13l18-6Z" fill="#123a86"/><path d="M338 240h24v6h-24Z" fill="#dfe9f8"/><path d="M414 206H350" stroke="#2456b4" stroke-width="25" stroke-linecap="round"/>
+<g class="arm"><path class="damp" d="M350 146c-6-8 6-12 0-21M359 146c-6-8 6-12 0-21" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/><path d="M344 152h22v22a6 6 0 0 1-6 6h-10a6 6 0 0 1-6-6Z" fill="url(#gm)"/><path d="M344 157c-10-1-10 15 0 14" fill="none" stroke="#8fa3bf" stroke-width="3.500"/><path d="M414 152 398 186 368 172" fill="none" stroke="#e59a14" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path d="M412 150 396 182 370 169" fill="none" stroke="#ffcf4a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="363" cy="169" r="10.500" fill="#f6c3a0"/></g>
+</g>
+<!-- rodpod met twee hengels -->
+<g fill="none" stroke-linecap="round"><path d="M250 214 234 246M250 214l12 26M328 214l-12 24M328 214l14 25" stroke="#4f6690" stroke-width="4.500"/><path d="M246 214h86" stroke="url(#gm)" stroke-width="6"/><path d="M246 214h86" stroke="#8fa3bf" stroke-width="5"/><path d="M250 214v-30M328 214v-14" stroke="#dfe9f8" stroke-width="5"/><path d="M258 186 238 168M334 204 314 186" stroke="#6f86a8" stroke-width="5"/></g>
+<g class="hengel h2"><path d="M66 112Q37 205 14 270" fill="none" stroke="#fff" stroke-width="1.7" opacity=".9"/>
+ <path d="M340 186 288 173" stroke="#1a2b4d" stroke-width="7.5" stroke-linecap="round"/><path d="M300 176C240 161 150 136 66 112" fill="none" stroke="#22365c" stroke-width="4.6" stroke-linecap="round"/><path d="M300 176C240 161 150 136 66 112" fill="none" stroke="#dfe9f8" stroke-width="1.4" opacity=".9"/>
+ <g fill="none" stroke="#dfe9f8" stroke-width="1.6"><circle cx="196" cy="154" r="3.4"/><circle cx="152" cy="142" r="2.8"/><circle cx="112" cy="132" r="2.2"/></g>
+ <path d="M306 180v9" stroke="#6f86a8" stroke-width="4"/><circle cx="306" cy="192" r="9.500" fill="url(#gm)" stroke="#5a7196" stroke-width="1.8"/><circle cx="306" cy="192" r="3" fill="#0a5cff"/><path d="M306 192l9 6" stroke="#5a7196" stroke-width="2.4" stroke-linecap="round"/></g>
+<g><path d="M233 160h11v13h-11Z" fill="#0b2350"/><circle cx="238.500" cy="169" r="2.600" fill="#5dff8b"/></g>
+<g class="hengel h1"><path d="M88 133Q64 218 46 276" fill="none" stroke="#fff" stroke-width="1.7" opacity=".9"/>
+ <path d="M356 206 304 193" stroke="#1a2b4d" stroke-width="7.5" stroke-linecap="round"/><path d="M316 196C240 177 150 152 88 133" fill="none" stroke="#22365c" stroke-width="4.6" stroke-linecap="round"/><path d="M316 196C240 177 150 152 88 133" fill="none" stroke="#dfe9f8" stroke-width="1.4" opacity=".9"/>
+ <g fill="none" stroke="#dfe9f8" stroke-width="1.6"><circle cx="196" cy="170" r="3.4"/><circle cx="152" cy="158" r="2.8"/><circle cx="112" cy="148" r="2.2"/></g>
+ <path d="M306 196v9" stroke="#6f86a8" stroke-width="4"/><circle cx="306" cy="208" r="9.500" fill="url(#gm)" stroke="#5a7196" stroke-width="1.8"/><circle cx="306" cy="208" r="3" fill="#0a5cff"/><path d="M306 208l9 6" stroke="#5a7196" stroke-width="2.4" stroke-linecap="round"/></g>
+<g><path d="M250 179h12v14h-12Z" fill="#0b2350"/><circle class="led" cx="256" cy="188" r="3" fill="#ff4b3a"/></g>
+<g class="kring" fill="none" stroke="#fff" stroke-width="2"><ellipse cx="14" cy="270" rx="15" ry="3.500"/><ellipse cx="14" cy="270" rx="15" ry="3.500"/></g><g class="kring" fill="none" stroke="#fff" stroke-width="2"><ellipse cx="46" cy="276" rx="17" ry="4"/><ellipse cx="46" cy="276" rx="17" ry="4"/></g>
+</svg>
+<div class="water voor"></div>
+<div class="num say wrap" id="say"></div></div>
+
+<main class="wrap">
+<div id="poort" hidden><h2 id="p-titel">Inloggen</h2><p id="p-msg" role="status"></p>
+  <form id="login" hidden novalidate><div><label for="l-mail">E-mailadres</label><input id="l-mail" type="email" autocomplete="username"></div><div><label for="l-ww">Wachtwoord</label><input id="l-ww" type="password" autocomplete="current-password"></div><p id="l-fout" class="err" role="alert" style="margin:0"></p><button class="main" type="submit">Inloggen</button><button type="button" class="plain" id="l-reset">Wachtwoord vergeten of nog niet gekozen</button></form>
+  <p id="p-uit" hidden><button id="p-uitlog">Uitloggen</button></p>
+</div>
+<div id="v-start">
+  <button class="main" data-go="nieuw"><span><span class="num">Nieuwe vangst toevoegen</span></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 7v26M7 20h26"/></svg></button>
+  <button data-go="voorspelling" id="s-voor"><span><span class="num">Voorspelling</span></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 25a7 7 0 0 1 1-14 10 10 0 0 1 19 3 6 6 0 0 1-1 11Z"/><path d="M13 32v.1M20 31v3M27 32v.1"/></svg></button>
+  <button data-go="lijst"><span><span class="num">Vangsten</span></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 20c6-9 17-10 25-2l9-6c-2 5-2 11 0 16l-9-6c-8 8-19 7-25-2Z"/><path d="M11 18v.1"/></svg></button>
+  <button data-go="vrienden"><span><span class="num">Vrienden</span></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="13" r="6"/><path d="M4 33c0-8 5-11 11-11s11 3 11 11M26 7.5a6 6 0 0 1 0 11M30 23c4 1 6 5 6 10"/></svg></button>
+  <button data-go="beheer" id="s-beheer" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 33 9v10c0 9-6 14-13 17C13 33 7 28 7 19V9Z"/><path d="m14 20 4 4 8-9"/></svg><span><span class="num">Gebruikers beheren</span></span></button>
+</div>
+
+<div id="v-lijst">
+  <div class="keuze" id="wie" role="group" aria-label="Wiens vangsten"><button data-wie="alles">Alles</button><button data-wie="ik">Mijn vangsten</button><button data-wie="vriend">Van vrienden</button></div>
+  <div class="tools" id="tools">
+    <input id="q" type="search" placeholder="Zoek op soort, plek, aas of voer" aria-label="Zoeken">
+    <button type="button" id="fknop" aria-expanded="false" aria-controls="filters">Filter</button>
+    <select id="sort" aria-label="Sorteren"><option value="nieuw">Nieuwste eerst</option><option value="oud">Oudste eerst</option><option value="visser">Op visser</option><option value="zwaar">Zwaarste eerst</option><option value="licht">Lichtste eerst</option><option value="lang">Langste eerst</option></select>
+  </div>
+  <div class="filters" id="filters" hidden>
+    <div class="wide"><label for="fsoort">Type karper</label><select id="fsoort"></select></div>
+    <div class="wide"><label for="floc">Locatie</label><select id="floc"></select></div>
+    <div><label for="fjaar">Jaar</label><select id="fjaar"></select></div>
+    <div><label for="fmaand">Maand</label><select id="fmaand"></select></div>
+    <div class="wide"><label for="fdatum">Datum</label><input id="fdatum" type="date"></div>
+  </div>
+  <p id="ftel" role="status" hidden><span></span><button type="button" class="plain" id="fwis">Filters wissen</button></p>
+  <p id="naarcijfers" style="margin:10px 0 0"><button data-go="cijfers" style="width:100%;background:var(--card)">Bekijk inzichten en records</button></p>
+  <h2 id="lijstkop"></h2>
+  <div id="list"></div>
+</div>
+
+<form id="v-nieuw" hidden novalidate autocomplete="off">
+  <section class="part"><h2 id="ftitle">Nieuwe vangst</h2>
+    <div class="foto"><img id="f-beeld" alt="Foto van je vangst" hidden>
+      <div class="row"><label class="knop"><input type="file" id="f-file" accept="image/*"><span id="f-tekst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3.5L9 5h6l1.5 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.500a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.6"/></svg><b>Foto toevoegen</b></span></label><button type="button" class="plain" id="f-weg" hidden>Foto verwijderen</button></div>
+      <p id="f-fout" class="err" role="alert"></p></div>
+    <div class="grid">
+      <div class="wide"><label for="soort">Soort karper</label><select id="soort"></select></div>
+      <div class="wide maten"><div><label for="lengte">Lengte (cm)</label><input id="lengte" inputmode="decimal"></div>
+      <div><label for="gewicht">Gewicht</label><div class="duo"><input id="gewicht" inputmode="decimal"><select id="eenheid" aria-label="Eenheid gewicht"><option value="kg">Kilo</option><option value="pond">Pond</option><option value="g">Gram</option></select></div><div class="dim" id="pondnoot" hidden></div></div></div>
+      <div class="vol"><label for="aas">Type aas</label><select id="aas"></select><div id="aasanders" hidden style="margin-top:10px"><label for="aas2">Naam van het aas</label><input id="aas2" maxlength="80"></div></div>
+      <div class="vol"><label for="voer">Voer</label><input id="voer" list="dl-voer"><datalist id="dl-voer"></datalist></div>
+      <div class="wide"><label for="montage">Montage</label><select id="montage"></select><div class="dim" id="montageinfo" style="margin-top:6px"></div></div>
+    </div>
+  </section>
+  <section class="part"><h2>Waar en wanneer</h2>
+    <div class="grid">
+      <div class="wide"><label for="tijd">Datum en tijd van de vangst</label><input id="tijd" type="datetime-local"></div>
+      <fieldset class="wide pillen"><legend class="lab">Gevangen vanaf</legend><div class="row"><label><input type="radio" name="vanaf" id="v-kant" value="kant"><span>De kant</span></label><label><input type="radio" name="vanaf" id="v-boot" value="boot"><span>Een boot</span></label></div></fieldset>
+      <fieldset class="wide pillen" id="sleepvak" hidden><legend class="lab">Slepend gevangen?</legend><div class="row"><label><input type="radio" name="sleep" id="s-ja" value="ja"><span>Ja, slepend</span></label><label><input type="radio" name="sleep" id="s-nee" value="nee"><span>Nee, niet slepend</span></label></div></fieldset>
+      <div class="wide"><label for="diepte">Diepte (meter)</label><input id="diepte" inputmode="decimal" placeholder="Bijvoorbeeld 2,5"></div>
+      <div class="wide"><label for="watertemp">Watertemperatuur (°C)</label><input id="watertemp" inputmode="decimal" placeholder="Bijvoorbeeld 14,5"></div>
+      <div class="wide"><span class="lab">Locatie</span>
+        <div class="row"><button type="button" id="gps">Mijn locatie</button><button type="button" id="openmap" aria-expanded="false">Kies op kaart</button></div>
+        <div id="spots" class="row"></div>
+        <div id="map" hidden></div>
+        <p id="locnow" role="status">Nog geen locatie gekozen</p>
+        <label for="plaats">Of zoek een plaats</label>
+        <div class="row" style="flex-wrap:nowrap"><input id="plaats" type="search"><button type="button" id="zoek">Zoek</button></div><div id="hits"></div>
+      </div>
+      <div class="wide"><label for="stek">Naam van de locatie</label><input id="stek" placeholder="Bijvoorbeeld Bodegraven"></div>
+      <div class="wide"><label for="steknr">Stek</label><input id="steknr" maxlength="40" placeholder="Nummer of naam"></div>
+    </div>
+  </section>
+  <section class="part" id="weather"><h2>Weer tijdens de vangst</h2>
+    <p id="wxmsg" role="status"></p>
+    <div class="grid">
+      <div><label for="w_temp">Temperatuur (°C)</label><input id="w_temp" inputmode="text"></div>
+      <div><label for="w_rain">Neerslag (mm/uur)</label><input id="w_rain" inputmode="decimal"></div>
+      <div><label for="w_dir">Windrichting</label><select id="w_dir"></select></div>
+      <div><label for="w_bft">Windkracht (Bft)</label><input id="w_bft" inputmode="numeric"></div>
+      <div><label for="w_pres">Luchtdruk (hPa)</label><input id="w_pres" inputmode="decimal"></div>
+      <div><label for="w_uv">UV-index</label><input id="w_uv" inputmode="decimal"></div>
+    </div>
+    <p style="margin:14px 0 0"><button type="button" id="refetch">Weer opnieuw ophalen</button></p>
+  </section>
+  <section class="part"><label for="zicht">Wie mag deze vangst zien?</label><select id="zicht" style="margin-bottom:16px"><option value="0">Privé, alleen voor mij</option><option value="1">Openbaar, zichtbaar voor vrienden</option></select><label for="notitie">Notitie</label><textarea id="notitie"></textarea>
+    <p id="ferr" class="err" role="alert"></p>
+    <div class="actions"><button class="main" type="submit">Vangst opslaan</button><button type="button" id="cancel">Annuleren</button><button type="button" class="plain" id="del">Verwijderen</button></div>
+  </section>
+</form>
+
+<div id="v-cijfers" hidden></div>
+
+<div id="v-vrienden" hidden>
+  <section class="part"><h2>Vrienden</h2>
+    <p>Vrienden toevoegen kan nog niet. Je kunt nu al instellen wat je vrienden straks van je vangsten zien.</p>
+    <p id="deelkort"></p><button data-go="delen">Instellingen om te delen</button>
+  </section>
+</div>
+
+<div id="v-voorspelling" hidden>
+  <section class="part"><h2>Voorspelling</h2><div class="grid"><div><label for="w-vis">Vissen op</label><select id="w-vis"></select></div><div><label for="w-loc">Locatie</label><select id="w-loc"></select></div></div><p id="w-msg" role="status" class="dim" style="margin:10px 0 0"></p></section>
+  <div id="w-overzicht" hidden>
+    <div id="w-dagen" role="group" aria-label="Kies een dag"></div>
+    <div id="w-dag"></div>
+    <section class="part"><h2>Hele week, per soort karper</h2><p class="dim" style="margin:-8px 0 12px">Tik op een getal om die soort en dag te bekijken.</p><table id="w-tabel"><thead></thead><tbody></tbody></table><div class="schaal" id="w-schaal"></div></section>
+  </div>
+  <section class="part"><h2>Hoe werkt de score?</h2><p style="margin-top:0">De score loopt van 0 (kans op vis is zeer klein) tot 100 (kans is zeer groot). De app schat de watertemperatuur uit de luchttemperatuur van de afgelopen twee weken. Die telt het zwaarst. Daarna volgen luchtdruk, wind, licht en neerslag.</p>
+  <p>Eerdere vangsten tellen mee vanaf drie vismomenten per soort. De app vergelijkt het verwachte weer en het dagdeel met de omstandigheden waarin er toen is gevangen. Hoe meer vismomenten, hoe zwaarder dat weegt, tot 40%. Meer vissen in hetzelfde dagdeel tellen als één moment. De app weet niet wanneer je niets ving, dus vis je vooral in de avond, dan scoort de avond ook sneller hoger.</p>
+  <p id="w-vriendtekst"></p>
+  <p style="margin-bottom:0">Het is een vuistregel, geen garantie. Diepte, stroming, seizoen, stek en visdruk tellen niet mee. Hoe verder vooruit, hoe onzekerder. De maantijden tellen niet mee in de score: ze zijn een aanwijzing die veel vissers gebruiken, maar het bewijs is beperkt. Zon- en maantijden zijn een benadering. Karper staat voor schub-, spiegel-, rijen-, leder- en koikarper en andere varianten van dezelfde vis. De overige soorten houden van warmer water en krijgen een eigen score.</p></section>
+</div>
+
+<div id="v-profiel" hidden>
+  <section class="part"><h2>Mijn profiel</h2>
+    <div class="pfoto"><span class="ava" id="p-ava"></span><div><div class="row"><label class="knop"><input type="file" id="p-file" accept="image/*"><span><b id="p-ftekst">Profielfoto toevoegen</b></span></label><button type="button" class="plain" id="p-fweg" hidden>Verwijderen</button></div><p id="p-ffout" class="err" role="alert" style="margin:6px 0 0"></p></div></div>
+    <label class="aan" id="p-openrij" hidden style="margin-bottom:16px"><span>Profielfoto openbaar<small id="p-openuitleg"></small></span><input type="checkbox" id="p-open"></label>
+    <div class="grid">
+    <div class="vol"><label for="p-voornaam">Voornaam</label><input id="p-voornaam" autocomplete="given-name" maxlength="40"></div>
+    <div class="vol"><label for="p-achternaam">Achternaam</label><input id="p-achternaam" autocomplete="family-name" maxlength="60"></div>
+    <div><label for="p-leeftijd">Leeftijd</label><input id="p-leeftijd" inputmode="numeric" maxlength="3" autocomplete="off"></div>
+    <div><label for="p-geslacht">Geslacht</label><select id="p-geslacht"><option value="">Kies</option><option value="man">Man</option><option value="vrouw">Vrouw</option></select></div>
+    <div class="wide"><label for="p-woonplaats">Woonplaats</label><input id="p-woonplaats" autocomplete="address-level2" maxlength="60"></div>
+  </div><p id="p-fout" class="err" role="alert" style="margin:10px 0 0"></p><p class="dim" style="margin-bottom:0">Wijzigingen worden meteen opgeslagen. Vrienden zien straks alleen je naam, niet je leeftijd, geslacht of woonplaats.</p></section>
+  <section class="part" id="acc" hidden><h2>Account</h2><p id="acc-wie"></p><div class="row"><button id="acc-ww">Wachtwoord wijzigen</button><button id="acc-uit">Uitloggen</button></div></section>
+</div>
+
+<div id="v-meldingen" hidden>
+  <section class="part"><h2>Meldingen</h2>
+    <label class="aan"><span>Meldingen ontvangen<small>Je krijgt een melding als een vriend een openbare vangst toevoegt</small></span><input type="checkbox" id="meld"></label>
+    <p id="meldnu" role="status"></p>
+    <p class="dim" style="margin-bottom:0">Je vrienden krijgen alleen een melding van vangsten die jij op openbaar zet. Ieder kiest zelf of meldingen aan of uit staan.</p>
+  </section>
+</div>
+<div id="v-delen" hidden>
+  <section class="part"><h2>Delen met vrienden</h2>
+    <p>Alleen vangsten die op openbaar staan, zijn straks zichtbaar voor je vrienden. Zolang vrienden toevoegen nog niet kan, ziet niemand ze.</p>
+    <label for="std">Nieuwe vangsten zijn standaard</label><select id="std"><option value="0">Privé, alleen voor mij</option><option value="1">Openbaar, zichtbaar voor vrienden</option></select>
+    <p id="deelnu"></p>
+    <div class="row"><button id="allesop">Alles openbaar maken</button><button id="allesprive">Alles privé maken</button></div>
+  </section>
+  <section class="part"><h2>Wat zien vrienden bij een openbare vangst?</h2>
+    <p>Soort, lengte, gewicht, datum, weer en kant of boot zijn altijd te zien.</p>
+    <label class="aan"><span>Stek en locatie<small>Staat dit uit, dan zien vrienden niet waar je ving</small></span><input type="checkbox" id="d-stek"></label>
+    <label class="aan"><span>Foto</span><input type="checkbox" id="d-foto"></label>
+    <label class="aan"><span>Aas, voer en montage</span><input type="checkbox" id="d-aas"></label>
+    <label class="aan"><span>Notitie</span><input type="checkbox" id="d-notitie"></label>
+  </section>
+</div>
+
+<div id="v-locaties" hidden>
+  <section class="part"><h2 id="k-titel">Locatie toevoegen</h2>
+    <form id="k-form" style="max-width:none" novalidate autocomplete="off">
+      <label for="k-naam">Naam</label><input id="k-naam" maxlength="80" placeholder="Bijvoorbeeld Bodegraven">
+      <span class="lab" style="margin-top:16px">Plek</span><div class="row"><button type="button" id="k-gps">Mijn locatie</button><button type="button" id="k-open" aria-expanded="false">Kies op kaart</button></div>
+      <div id="k-map" class="kaart" hidden></div>
+      <p id="k-nu" role="status" style="font-weight:700;color:var(--act)">Nog geen plek gekozen</p>
+      <label for="k-plaats">Of zoek een plaats</label><div class="row" style="flex-wrap:nowrap"><input id="k-plaats" type="search"><button type="button" id="k-zoek">Zoek</button></div><div id="k-hits" style="display:grid;gap:6px;margin-top:8px"></div>
+      <div style="margin-top:16px"><label for="k-stek">Stek</label><input id="k-stek" maxlength="40" placeholder="Nummer of naam"></div>
+      <p id="k-fout" class="err" role="alert"></p>
+      <div class="row"><button class="main" type="submit" id="k-bewaar">Locatie opslaan</button><button type="button" id="k-stop" hidden>Annuleren</button></div>
+    </form>
+  </section>
+  <section class="part"><h2>Mijn locaties</h2><div id="k-lijst"></div></section>
+</div>
+
+<div id="v-montages" hidden>
+  <section class="part"><h2 id="o-titel">Montage toevoegen</h2>
+    <form id="o-form" class="grid" style="max-width:none" novalidate autocomplete="off">
+      <div class="wide"><label for="o-naam">Naam</label><input id="o-naam" maxlength="80" placeholder="Leeg? Dan Type Rig als naam"></div>
+      <div class="wide"><label for="o-systeem">Systeem</label><select id="o-systeem"></select></div>
+      <div class="wide grid" id="o-statisch" hidden>
+      <div class="vol"><label for="o-type">Type Rig</label><select id="o-type"></select></div>
+      <div class="vol"><label for="o-haaktype">Type haak</label><input id="o-haaktype" list="dl-haaktype" maxlength="80"></div>
+      <div><label for="o-haak">Haakmaat</label><select id="o-haak"><option value="">Kies</option><option>10/0</option><option>9/0</option><option>8/0</option><option>7/0</option><option>6/0</option><option>5/0</option><option>4/0</option><option>3/0</option><option>2/0</option><option>1/0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option></select></div>
+      <div><label for="o-lengte">Lengte Rig (cm)</label><input id="o-lengte" inputmode="decimal"></div>
+      <div class="vol"><label for="o-loodtype">Type lood</label><select id="o-loodtype"></select></div>
+      <div class="vol"><label for="o-lood">Loodgewicht (gram)</label><input id="o-lood" inputmode="decimal"></div>
+      <div class="wide"><label for="o-notitie">Notitie</label><textarea id="o-notitie" maxlength="1000" placeholder="Bijvoorbeeld hoofdlijn, wartel of lengte van de hair"></textarea></div>
+      </div>
+      <div class="wide"><p id="o-fout" class="err" role="alert" style="margin:0 0 10px"></p><div class="row"><button class="main" type="submit" id="o-bewaar">Montage opslaan</button><button type="button" id="o-stop" hidden>Annuleren</button></div></div>
+      <datalist id="dl-haaktype"></datalist>
+    </form>
+  </section>
+  <section class="part"><h2>Mijn montages</h2><div id="o-lijst"></div></section>
+</div>
+
+<div id="v-aas" hidden>
+  <section class="part"><h2 id="a-titel">Aas toevoegen</h2>
+    <form id="a-form" style="max-width:none" novalidate autocomplete="off">
+      <label for="a-naam">Naam van het aas</label><input id="a-naam" maxlength="80" placeholder="Bijvoorbeeld Boilie krill 15 mm">
+      <p id="a-fout" class="err" role="alert"></p>
+      <div class="row"><button class="main" type="submit" id="a-bewaar">Aas opslaan</button><button type="button" id="a-stop" hidden>Annuleren</button></div>
+    </form>
+  </section>
+  <section class="part"><h2>Mijn aas</h2><div id="a-lijst"></div></section>
+</div>
+
+<div id="v-beheer" hidden>
+  <section class="part"><h2>Nieuwe gebruiker aanmaken</h2>
+    <p>Alleen mensen die jij hier aanmaakt, kunnen de app gebruiken. Ze krijgen een e-mail om zelf een wachtwoord te kiezen.</p>
+    <form id="nieuwgebr" class="grid" style="max-width:none" novalidate autocomplete="off">
+      <div><label for="g-naam">Naam</label><input id="g-naam"></div>
+      <div><label for="g-mail">E-mailadres</label><input id="g-mail" type="email"></div>
+      <div class="wide"><p id="g-fout" class="err" role="alert" style="margin:0 0 10px"></p><button class="main" id="g-maak" type="submit">Gebruiker aanmaken</button></div>
+    </form>
+    <div id="g-klaar" hidden style="margin-top:16px"><p id="g-tekst" role="status"></p><button id="g-kopie">Uitnodiging kopiëren</button></div>
+  </section>
+  <section class="part"><h2>Gebruikers</h2><div id="g-lijst"></div><p class="dim">Trek je de toegang in, dan kan iemand niet meer bij zijn vangsten zodra zijn toestel online is. Ze blijven bewaard. Je ziet hier niet wat anderen vangen.</p></section>
+</div>
+</main>
+
+<footer class="wrap"><div id="foot"><p id="f-waar">Je vangsten staan alleen in deze browser op dit apparaat. Maak af en toe een back-up.</p>
+<div class="row"><button id="bk">Back-up opslaan</button><button id="rs">Back-up terugzetten</button><button id="csv">Exporteren naar Excel (csv)</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<p>Weergegevens: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Kaart: Kadaster/PDOK en OpenStreetMap.</p></div></footer>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="k-schub" width="9" height="8" patternUnits="userSpaceOnUse"><path d="M0 0a4.5 4.5 0 0 0 9 0M-4.5 4a4.5 4.5 0 0 0 9 0M4.5 4a4.5 4.5 0 0 0 9 0" fill="none" stroke="#2c1d05" stroke-opacity=".45" stroke-width=".9"/></pattern><pattern id="k-grof" width="16" height="13" patternUnits="userSpaceOnUse"><path d="M0 0a8 7 0 0 0 16 0M-8 6.5a8 7 0 0 0 16 0M8 6.5a8 7 0 0 0 16 0" fill="#f0cf8633" stroke="#4d330d" stroke-opacity=".55" stroke-width="1"/></pattern></defs></svg>
+<dialog id="snel" aria-label="Toevoegen"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='visvangsten.v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const s=String(v??'').trim().replace(/\s/g,'').replace(',','.');return s===''?null:/^[-+]?\d*\.?\d+$/.test(s)?+s:NaN};
+const nl=(n,d=1)=>n==null?'':n.toLocaleString('nl-NL',{maximumFractionDigits:d});
+const inp=n=>n==null?'':String(n).replace('.',',');
+const kg=g=>g==null?'':g<1000?nl(g,0)+' g':nl(g/1000,2)+' kg';
+const UNIT={kg:1000,g:1,pond:500};
+const gew=c=>c.gewicht!=null&&c.eenheid==='pond'?nl(c.gewicht/500,2)+' pond':kg(c.gewicht);
+const pad=n=>String(n).padStart(2,'0');
+const local=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const when=t=>new Date(t).toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+/* ---------- soorten: hoogte/lengte-verhouding en kleur voor de tekening ---------- */
+/* alleen karper: [hoogte/lengte, kleur rug, tekening] */
+const EIGEN='Karper',VERWANT='Andere karpersoorten';
+const SOORTEN=[[EIGEN,{Schubkarper:[.36,'#9a7224','schub'],Spiegelkarper:[.4,'#94652a','spiegel'],Volschubspiegelkarper:[.39,'#94652a','grof'],Rijenkarper:[.38,'#8f6428','rij'],Lederkarper:[.39,'#875a2b','glad'],'Wilde karper':[.29,'#86692c','schub'],Koikarper:[.34,'#f4efe6','koi'],Ghostkarper:[.36,'#b9b39d','schub'],'Karper (variant onbekend)':[.36,'#93702a','schub']}],
+ [VERWANT,{Graskarper:[.26,'#7f8450','schub'],Zilverkarper:[.31,'#93a3ab','fijn'],Grootkopkarper:[.32,'#6f746a','vlek'],Kroeskarper:[.47,'#a57a22','schub'],'Karperkruising (hybride)':[.4,'#96752d','schub']}]];
+const FISH=Object.assign({},...SOORTEN.map(x=>x[1])),VIND=s=>{const k=String(s||'').trim().toLowerCase();return k==='karper'?'Karper (variant onbekend)':Object.keys(FISH).find(n=>n.toLowerCase()===k)};
+const soortOpts=c=>{const o=n=>`<option value="${esc(n)}">${esc(n)}</option>`,oud=c?.soort&&!FISH[c.soort]?`<optgroup label="Eerder ingevoerd">${o(c.soort)}</optgroup>`:'';
+ return'<option value="">Kies een soort</option>'+SOORTEN.map(([l,x])=>`<optgroup label="${l}">${Object.keys(x).map(o).join('')}</optgroup>`).join('')+oud};
+const soortVal=()=>$('soort').value;
+const AAS=['Boilie','Pop-up','Wafter','Pellet','Mais','Imitatiemais','Tijgernoot','Hennep','Kikkererwt','Partikels','Deeg','Brood','Maden','Worm'];
+const VOER=['Geen','Boilies','Pellets','Mais','Hennep','Tijgernoten','Partikelmix','Spodmix','PVA-stick','Lokvoer','Brood'];
+const DIRS=['N','NNO','NO','ONO','O','OZO','ZO','ZZO','Z','ZZW','ZW','WZW','W','WNW','NW','NNW'];
+const LIJF='M5 46C10 36 28 20 58 12c34-8 72 0 104 21l32-21c-6 16-6 34 2 52l-36-20c-22 17-58 25-92 22C40 63 14 58 5 46Z';
+const fish=(soort,w,h)=>{const[,c,t]=FISH[VIND(soort)]||[0,'#7a8088','glad'],vin=t==='koi'?'#f6d9c4':c,stip=a=>a.map(([x,y,g])=>`<ellipse cx="${x}" cy="${y}" rx="${g}" ry="${g*.8}"/>`).join('');
+ const huid={schub:`<path d="${LIJF}" fill="url(#k-schub)"/>`,fijn:`<path d="${LIJF}" fill="url(#k-schub)" opacity=".5"/>`,grof:`<path d="${LIJF}" fill="url(#k-grof)"/>`,glad:'',
+  spiegel:`<g fill="#f0cf86" stroke="#5e3f14" stroke-width=".9">${stip([[66,19,5],[80,16,5.5],[95,16,5.5],[110,18,5],[125,22,4.5],[139,28,4],[70,58,4.5],[86,60,4.5],[128,48,4.5],[142,42,4],[150,37,3.500],[52,30,4]])}</g>`,
+  rij:`<g fill="#f0cf86" stroke="#5e3f14" stroke-width=".9">${stip([52,64,76,88,100,112,124,135,145,154].map((x,i)=>[x,40-(i>6?0:0),5.500-i*.25]))}</g>`,
+  koi:`<g fill="#e2541c"><path d="M20 32C30 20 46 15 56 15c4 10-2 22-14 24-9 2-16-1-22-7Z"/><path d="M78 9c14-2 30 0 42 5 0 14-10 24-22 24S74 24 78 9Z"/><path d="M134 24c10 3 20 8 26 13-6 8-18 8-24 2-3-4-4-10-2-15Z"/></g><g fill="#1d2433"><circle cx="70" cy="46" r="4"/><circle cx="126" cy="44" r="3"/></g>`,
+  vlek:`<g fill="#3f463f" opacity=".55">${stip([[60,24,6],[82,34,7],[104,22,6],[122,38,6],[140,32,4],[74,50,5]])}</g>`}[t];
+ return`<svg class="fish" aria-hidden="true" viewBox="0 -4 200 82" preserveAspectRatio="none" style="width:${w};height:${h}"><path d="M64 12C70-1 84-3 98 0c20 4 38 12 50 24l-10 4ZM80 64c2 10 14 14 24 9l-2-12ZM124 57c5 11 17 13 25 6l-8-13Z" fill="${vin}" stroke="#0003" stroke-width=".8"/><path d="${LIJF}" fill="${c}"/>${huid}<path d="M5 46c9 12 35 17 63 20 34 3 70-5 92-22-40 12-104 16-155 2Z" fill="#fff" opacity=".3"/><path d="M40 21c9 12 9 27 0 39" fill="none" stroke="#1d1a08" stroke-width="1.800" opacity=".5"/><path d="M46 52c10 1 20 7 24 16-10 3-20-3-24-16Z" fill="${vin}" stroke="#0004" stroke-width=".8"/><path d="M8 49c-1 5-3 8-6 10M13 52c0 4-1 7-3 10" fill="none" stroke="${t==='koi'?'#c98':'#6b4a1b'}" stroke-width="1.600" stroke-linecap="round"/><circle cx="24" cy="36" r="4" fill="#f3d38a"/><circle cx="24" cy="36" r="2.200" fill="#111"/></svg>`.replace(/(\d\.\d)00/g,'$1')};
+const ratio=s=>(FISH[VIND(s)]||[.3])[0];
+
+/* ---------- opslag ---------- */
+/* de weergavenaam volgt uit voor- en achternaam; een naam van vroeger wordt gesplitst na het eerste woord */
+const splitNaam=n=>{const m=String(n||'').trim().match(/^(\S+)\s*(.*)$/s);return m?[m[1],m[2]]:['','']};
+const profielVelden=p=>{const t=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',[a,b]=typeof p.voornaam==='string'||typeof p.achternaam==='string'?[p.voornaam,p.achternaam]:splitNaam(typeof p.naam==='string'?p.naam:''),vn=t(a,40),an=t(b,60);return{voornaam:vn,achternaam:an,naam:[vn,an].filter(Boolean).join(' '),leeftijd:Number.isInteger(p.leeftijd)&&p.leeftijd>0&&p.leeftijd<=120?p.leeftijd:null,geslacht:['man','vrouw'].includes(p.geslacht)?p.geslacht:'',woonplaats:t(p.woonplaats,60)}};
+const schoonInst=x=>{x=x&&typeof x==='object'?x:{};const p=x.profiel||{},d=x.deel||{},t=(v,n=80)=>typeof v==='string'?v.slice(0,n):'';return{stdOpen:x.stdOpen===true,meldingen:x.meldingen!==false,profiel:{...profielVelden(p),foto:t(p.foto,60),fotoOpenbaar:p.fotoOpenbaar===true},deel:{stek:d.stek===true,foto:d.foto!==false,aas:d.aas!==false,notitie:d.notitie===true},locaties:(Array.isArray(x.locaties)?x.locaties:[]).filter(l=>l&&l.id&&t(l.naam)&&isFinite(l.lat)&&isFinite(l.lon)).map(l=>({id:t(String(l.id),60),naam:t(l.naam),lat:+l.lat,lon:+l.lon,place:t(l.place),stek:t(l.stek,40)||(l.van&&!l.tot?String(l.van).slice(0,3):'')})),montages:(Array.isArray(x.montages)?x.montages:[]).filter(m=>m&&m.id&&t(m.naam)).map(m=>{const g=v=>typeof v==='number'&&isFinite(v)?v:null;return{id:t(String(m.id),60),naam:t(m.naam),systeem:t(m.systeem,40),type:t(m.type),haaktype:t(m.haaktype),haak:t(m.haak,6),lengte:g(m.lengte),lijn:t(m.lijn),dikte:g(m.dikte),loodtype:t(m.loodtype),lood:g(m.lood),dobber:t(m.dobber),dobbergewicht:g(m.dobbergewicht),kunstaas:t(m.kunstaas),notitie:t(m.notitie,1000)}}),aas:(Array.isArray(x.aas)?x.aas:[]).filter(a=>a&&a.id&&t(a.naam)).map(a=>({id:t(String(a.id),60),naam:t(a.naam)}))}};
+let view='start', inst=schoonInst(), data=[], storeOk=true;
+const CLOUD=!!window.FB;let last=new Map(),lastInst='',CL=null;
+if(!CLOUD)try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(Array.isArray(s.catches))data=s.catches;inst=schoonInst(s.inst||{stdOpen:s.stdOpen})}catch(e){storeOk=false}
+const save=()=>{if(CLOUD)return CL?CL():false;try{localStorage.setItem(KEY,JSON.stringify({catches:data,inst}));return true}catch(e){toast('Opslaan lukt niet in deze browser. Zet privémodus uit of maak ruimte vrij.');return false}};
+const S=(v,n=300)=>typeof v==='string'?v.slice(0,n):'', N=v=>typeof v==='number'&&isFinite(v)?v:null;
+const goed=c=>c&&c.id&&S(c.soort)&&!isNaN(new Date(c.tijd));
+const schoon=c=>({id:S(String(c.id),60),foto:S(c.foto,60),steknr:S(c.steknr,40),montage:S(c.montage,80),montageInfo:S(c.montageInfo,600),vanaf:['kant','boot'].includes(c.vanaf)?c.vanaf:'',slepend:c.vanaf==='boot'&&['ja','nee'].includes(c.slepend)?c.slepend:'',soort:S(c.soort),diepte:N(c.diepte),watertemp:N(c.watertemp),lengte:N(c.lengte),gewicht:N(c.gewicht),eenheid:UNIT[c.eenheid]?c.eenheid:'',aas:S(c.aas),voer:S(c.voer),tijd:S(c.tijd),loc:c.loc&&N(c.loc.lat)!=null&&N(c.loc.lon)!=null?{lat:c.loc.lat,lon:c.loc.lon,place:S(c.loc.place)}:null,stek:S(c.stek),notitie:S(c.notitie,5000),weer:c.weer?{temp:N(c.weer.temp),rain:N(c.weer.rain),dir:DIRS.includes(c.weer.dir)?c.weer.dir:'',bft:N(c.weer.bft),pres:N(c.weer.pres),uv:N(c.weer.uv),trend:N(c.weer.trend)}:null,wacht:!!c.wacht,openbaar:c.openbaar===true});
+let tt;const toast=(m,label,fn)=>{const t=$('toast');clearTimeout(tt);t.textContent=m;if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{t.hidden=true;fn()};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,7000)};
+
+/* ---------- tekst in het bovenbeeld ---------- */
+const board=()=>{const t=view==='start'&&!document.body.classList.contains('dicht')?data.filter(c=>c.lengte).sort((a,b)=>b.lengte-a.lengte)[0]:null;$('say').innerHTML=t?`<small>Langste vangst</small>${esc(t.soort)}, ${nl(t.lengte)} cm`:'';$('board').classList.toggle('groot',view==='start'||document.body.classList.contains('dicht'))};
+
+/* ---------- foto's: apart bewaard, op dit apparaat in IndexedDB of in je account ---------- */
+let fotoDoc=null;const fotoCache=new Map();
+const idb=()=>idb.p||=new Promise((ok,no)=>{const q=indexedDB.open('visvangsten',1);q.onupgradeneeded=()=>q.result.createObjectStore('fotos');q.onsuccess=()=>ok(q.result);q.onerror=()=>{idb.p=null;no(q.error)}});
+const idbDo=async(m,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('fotos',m),q=f(t.objectStore('fotos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const isBeeld=v=>typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<1e6;
+const fotoGet=async(id,klein)=>{const k=id+(klein?'-k':'');if(fotoCache.has(k))return fotoCache.get(k);const v=CLOUD?(await fotoDoc(k).get()).data()?.beeld:await idbDo('readonly',o=>o.get(k));if(!isBeeld(v))return'';if(klein)fotoCache.set(k,v);return v};
+/* in de cloud niet op de server wachten: zonder internet staat de foto al op dit toestel klaar */
+const fotoPut=async(id,f)=>{fotoCache.set(id+'-k',f.klein);if(CLOUD){const fout=()=>toast('De foto is niet in je account opgeslagen. Probeer het opnieuw.');fotoDoc(id).set({beeld:f.groot}).catch(fout);fotoDoc(id+'-k').set({beeld:f.klein}).catch(fout)}else await idbDo('readwrite',o=>{o.put(f.groot,id);return o.put(f.klein,id+'-k')})};
+const fotoDel=async id=>{for(const k of[id,id+'-k']){fotoCache.delete(k);if(CLOUD)await fotoDoc(k).delete();else await idbDo('readwrite',o=>o.delete(k))}};
+/* foto's van verwijderde vangsten pas echt wissen als ongedaan maken niet meer kan */
+const WIS='visvangsten.wis',wisLijst=()=>{try{const a=JSON.parse(localStorage.getItem(WIS)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}},wisZet=a=>{try{localStorage.setItem(WIS,JSON.stringify(a))}catch(e){}};
+const wis=async()=>{for(const id of wisLijst()){if(inst.profiel.foto!==id&&!data.some(c=>c.foto===id))try{await fotoDel(id)}catch(e){continue}wisZet(wisLijst().filter(x=>x!==id))}};
+const fotoLos=id=>{if(!id)return;wisZet([...new Set([...wisLijst(),id])]);setTimeout(wis,9000)};
+const verklein=async(file,vierkant)=>{const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();if(vierkant){const z=Math.min(im.naturalWidth,im.naturalHeight),v=(n,q)=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n,n);x.drawImage(im,(im.naturalWidth-z)/2,(im.naturalHeight-z)/2,z,z,0,0,n,n);return c.toDataURL('image/jpeg',q)};return{groot:v(512,.85),klein:v(160,.8)}}const maak=(max,q)=>{const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
+ let m=1600,q=.82,groot=maak(m,q);while(groot.length>9e5&&m>500){m*=.85;q=Math.max(.6,q-.05);groot=maak(m,q)}return{groot,klein:maak(640,.7)}}finally{URL.revokeObjectURL(u)}};
+let foto={id:'',nieuw:null},fTok=0;
+const fotoToon=async()=>{const t=++fTok,h=!!(foto.id||foto.nieuw),b=$('f-beeld');$('f-weg').hidden=!h;$('f-tekst').querySelector('b').textContent=h?'Andere foto kiezen':'Foto toevoegen';if(!h){b.hidden=true;b.removeAttribute('src');return}
+ let v=foto.nieuw?.groot;if(!v)try{v=await fotoGet(foto.id)||await fotoGet(foto.id,true)}catch(e){}if(t!==fTok)return;b.hidden=!v;if(v)b.src=v;else $('f-fout').textContent='De foto is nu niet beschikbaar. Controleer je verbinding.'};
+$('f-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=++fTok;$('f-fout').textContent='';$('f-tekst').querySelector('b').textContent='Foto verwerken…';
+ try{const n=await verklein(f);if(t!==fTok)return;foto={id:'',nieuw:n};dirty=true}catch(x){if(t!==fTok)return;$('f-fout').textContent='Dit bestand kan niet als foto worden geopend. Kies een JPG- of PNG-foto.'}fotoToon()};
+$('f-weg').onclick=()=>{foto={id:'',nieuw:null};dirty=true;$('f-fout').textContent='';fotoToon()};
+const lui=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;const b=e.target;lui.unobserve(b);try{const v=await fotoGet(b.dataset.foto,true);if(v)b.src=v}catch(x){}}),{rootMargin:'400px'});
+
+/* ---------- weer ---------- */
+const VARS='temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,pressure_msl';
+const day=ms=>new Date(ms).toISOString().slice(0,10); // bewust UTC: de API-aanvraag is in GMT
+const getJSON=async(u,ms=12000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}};
+const bft=ms=>[.3,1.6,3.4,5.5,8,10.8,13.9,17.2,20.8,24.5,28.5,32.7].filter(x=>ms>=x).length;
+const getWeather=async(lat,lon,tijd)=>{
+ const t=new Date(tijd).getTime(), age=(Date.now()-t)/864e5;
+ const q=`latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&start_date=${day(t-4*36e5)}&end_date=${day(t+36e5)}&timezone=GMT&timeformat=unixtime`;
+ const F=`https://api.open-meteo.com/v1/forecast?${q}&wind_speed_unit=ms&hourly=${VARS},uv_index`;
+ const H=`https://historical-forecast-api.open-meteo.com/v1/forecast?${q}&wind_speed_unit=ms&hourly=${VARS},uv_index`;
+ const A=`https://archive-api.open-meteo.com/v1/archive?${q}&wind_speed_unit=ms&hourly=${VARS}`;
+ const urls=age<80?[F,H]:t>=Date.UTC(2022,0,2)?[H,A]:[A];
+ for(const u of urls){try{
+  const h=(await getJSON(u)).hourly, s=t/1000;
+  const at=(k,x)=>{const i=h.time.indexOf(x);return i<0||!h[k]?null:h[k][i]??null};
+  const near=Math.round(s/3600)*3600, end=Math.ceil(s/3600)*3600; // neerslag geldt voor het uur dat op 'end' eindigt
+  const T=at('temperature_2m',near); if(T==null)continue;
+  const p=at('pressure_msl',near),p3=at('pressure_msl',near-10800),d=at('wind_direction_10m',near),v=at('wind_speed_10m',near),uv=at('uv_index',near);
+  return{temp:Math.round(T*10)/10,rain:at('precipitation',end),dir:d==null?'':DIRS[Math.round(d/22.5)%16],bft:v==null?null:bft(v),pres:p==null?null:Math.round(p),uv:uv==null?null:Math.round(uv*10)/10,trend:p!=null&&p3!=null?Math.round((p-p3)*10)/10:null};
+ }catch(e){}}
+ throw Error('weer')};
+const trend=t=>t==null?'':t>=1?', stijgend':t<=-1?', dalend':', stabiel';
+const wxText=w=>w?[w.temp!=null&&nl(w.temp)+' °C',w.rain!=null&&(w.rain?nl(w.rain)+' mm neerslag':'droog'),(w.dir||w.bft!=null)&&`wind ${w.dir||''} ${w.bft!=null?w.bft+' Bft':''}`,w.pres!=null&&Math.round(w.pres)+' hPa'+trend(w.trend),w.uv!=null&&'UV '+nl(w.uv)].filter(Boolean):[];
+
+/* ---------- formulier ---------- */
+const WF=['temp','rain','dir','bft','pres','uv'];
+let cur=null, loc=null, timeTouched=false, opened=0, wxTok=0, locTok=0, wxState='', wxTrend=null, manual=new Set(), dirty=false;
+$('w_dir').innerHTML='<option value="">Onbekend</option>'+DIRS.map(d=>`<option>${d}</option>`).join('');
+const uniq=(k,base)=>{const seen=new Map();[...data.map(c=>c[k]),...base].forEach(v=>v&&!seen.has(v.toLowerCase())&&seen.set(v.toLowerCase(),v));return[...seen.values()].map(v=>`<option value="${esc(v)}">`).join('')};
+const plek=c=>c.stek||c.loc?.place||(c.loc?`${nl(c.loc.lat,4)} / ${nl(c.loc.lon,4)}`:'');
+const stekTekst=v=>!v?'':/^\d/.test(v)?'stek '+v:v;
+const place=c=>[plek(c),stekTekst(c.steknr)].filter(Boolean).join(', ');
+const dist=(a,b)=>Math.hypot((a.lat-b.lat)*111e3,(a.lon-b.lon)*111e3*Math.cos(a.lat*Math.PI/180));
+const spotsOf=()=>{const m=new Map(),k=(n,q)=>[n,stekTekst(q)].filter(Boolean).join(', ');inst.locaties.forEach(l=>m.set(k(l.naam,l.stek),{lat:l.lat,lon:l.lon,place:l.place,naam:l.naam,stek:l.stek}));let n=0;[...data].sort((a,b)=>b.tijd.localeCompare(a.tijd)).forEach(c=>{const l=k(c.stek,c.steknr);if(c.stek&&c.loc&&!m.has(l)&&n<6){m.set(l,{...c.loc,naam:c.stek,stek:c.steknr});n++}});return[...m]};
+const setWx=w=>{WF.forEach(k=>{if(!manual.has(k))$('w_'+k).value=k==='dir'?w?.dir||'':inp(w?.[k])});wxTrend=manual.has('pres')?null:w?.trend??null};
+const msg=(m,err)=>{$('wxmsg').textContent=m;$('wxmsg').className=err?'err':'dim'};
+const loadWx=async()=>{const tok=++wxTok,t=$('tijd').value;
+ if(!loc){wxState='';msg('Kies een locatie, dan wordt het weer automatisch ingevuld.');return}
+ if(!t){wxState='';msg('Vul datum en tijd in om het weer op te halen.');return}
+ if(new Date(t)>Date.now()+6e5){wxState='';setWx(null);msg('Deze datum ligt in de toekomst. Pas de tijd aan.',1);return}
+ wxState='busy';setWx(null);msg('Weer ophalen…');
+ try{const w=await getWeather(loc.lat,loc.lon,t);if(tok!==wxTok)return;setWx(w);wxState='ok';
+  msg(`Automatisch ingevuld voor ${when(t)}${w.trend!=null?'. Luchtdruk'+trend(w.trend).replace(',',''):''}. Je kunt alles aanpassen.${w.uv==null?' UV is voor deze datum niet beschikbaar.':''}`)}
+ catch(e){if(tok!==wxTok)return;wxState='fail';msg('Het weer kon niet worden opgehaald. Sla de vangst gerust op: de app vult het weer aan zodra er verbinding is.',1)}};
+const plaatsBij=async l=>(await getJSON(`https://api.pdok.nl/bzk/locatieserver/search/v3_1/reverse?lat=${l.lat}&lon=${l.lon}&type=woonplaats&rows=1&distance=5000`,6000)).response?.docs?.[0]?.weergavenaam?.split(',')[0]||'';
+const setLoc=async(l,opt={})=>{locTok++;const mine=locTok;loc=l?{lat:+l.lat.toFixed(5),lon:+l.lon.toFixed(5),place:l.place||''}:null;const show=()=>$('locnow').textContent=loc?`Gekozen: ${loc.place?loc.place+' ':''}(${nl(loc.lat,4)} / ${nl(loc.lon,4)})`:'Nog geen locatie gekozen';show();
+ if(!loc)return loadWx();dirty=true;mark();
+ const zet=q=>{const e=$('steknr');if(q||!e.value||e.dataset.auto){e.value=q||'';e.dataset.auto='1'}};
+ if(opt.spot){$('stek').value=opt.spot.naam;zet(opt.spot.stek)}else if(!$('stek').value||$('stek').dataset.auto){const b=spotsOf().map(x=>x[1]).filter(p=>dist(p,loc)<150);$('stek').value=b[0]?.naam||'';zet(b.length===1?b[0].stek:'')}
+ $('stek').dataset.auto=$('stek').value?'1':'';
+ loadWx();
+ if(!loc.place)try{const n=await plaatsBij(loc);if(n&&mine===locTok){loc.place=n;if(view==='nieuw')show();else{save();draw()}}}catch(e){}};
+const gps=()=>{const tok=++locTok;if(!navigator.geolocation){$('locnow').textContent='Deze browser geeft geen locatie door. Kies de plek op de kaart.';return}
+ $('locnow').textContent='Locatie bepalen…';
+ navigator.geolocation.getCurrentPosition(p=>{if(tok===locTok&&!$('v-nieuw').hidden)setLoc({lat:p.coords.latitude,lon:p.coords.longitude})},e=>{if(tok===locTok)$('locnow').textContent=e.code===1?'Geen toestemming voor je locatie. Kies de plek op de kaart of zoek een plaats.':'Je locatie is niet gevonden. Kies de plek op de kaart of zoek een plaats.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
+const maakKaart=(id,cb)=>{const map=L.map(id).setView([52.15,5.3],7);
+  const nlk=L.tileLayer('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png',{minZoom:6,maxZoom:19,attribution:'© Kadaster / PDOK'}).addTo(map);
+  const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+  L.control.layers({'Nederland':nlk,'Buitenland':osm}).addTo(map);
+  map.on('click',e=>{const p=e.latlng.wrap();cb({lat:p.lat,lon:p.lng})});return map};
+let map,pin;const mark=()=>{if(!map||!loc)return;const p=[loc.lat,loc.lon];pin?pin.setLatLng(p):pin=L.circleMarker(p,{radius:10,color:'#fff',weight:3,fillColor:'#0a5cff',fillOpacity:1}).addTo(map);map.setView(p,Math.max(map.getZoom(),13))};
+const loadLeaflet=()=>window.L?Promise.resolve():new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(c);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+$('openmap').onclick=async()=>{const open=$('map').hidden;$('map').hidden=!open;$('openmap').setAttribute('aria-expanded',open);$('openmap').textContent=open?'Kaart sluiten':'Kies op kaart';if(!open)return;
+ try{await loadLeaflet()}catch(e){$('map').hidden=true;$('openmap').textContent='Kies op kaart';toast('De kaart kan nu niet laden. Controleer je verbinding.');return}
+ if(!map){map=maakKaart('map',setLoc)}
+ map.invalidateSize();mark()};
+$('gps').onclick=gps;
+const zoeker=(inv,knop,uit,cb)=>{const search=async()=>{const v=$(inv).value.trim(),H=$(uit);if(v.length<2)return;H.textContent='Zoeken…';
+ try{const r=(await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=6&language=nl`)).results||[];
+  H.textContent=r.length?'':'Geen plaats gevonden. Probeer een andere naam of kies op de kaart.';
+  r.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=[p.name,p.admin2,p.admin1,p.country].filter(Boolean).join(', ');b.onclick=()=>{H.textContent='';$(inv).value='';cb({lat:p.latitude,lon:p.longitude,place:p.name})};H.append(b)})}
+ catch(e){H.textContent='Zoeken lukt nu niet. Controleer je verbinding.'}};
+ $(knop).onclick=search;$(inv).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}}};
+zoeker('plaats','zoek','hits',l=>setLoc(l));
+$('refetch').onclick=()=>{manual.clear();loadWx()};
+$('tijd').onchange=()=>{timeTouched=true;loadWx()};
+WF.forEach(k=>$('w_'+k).addEventListener('input',()=>{manual.add(k);if(k==='pres')wxTrend=null}));
+$('stek').oninput=()=>$('stek').dataset.auto='';$('steknr').oninput=()=>$('steknr').dataset.auto='';
+$('v-nieuw').addEventListener('input',()=>{dirty=true;drawForm()});
+const mTekst=m=>[m.systeem,m.type,m.haak&&'haak '+m.haak+(m.haaktype?' '+m.haaktype:'')||m.haaktype&&'haak '+m.haaktype,m.lengte!=null&&'lengte '+nl(m.lengte)+' cm',(m.lood!=null||m.loodtype)&&[m.loodtype||'lood',m.lood!=null&&nl(m.lood)+' g'].filter(Boolean).join(' '),m.kunstaas].filter(x=>x&&x!==m.naam).join(', ');
+/* een vangst bewaart de montage zoals die toen was; later aanpassen verandert oude vangsten niet */
+const montageKeuze=()=>{const n=$('montage').value;if(!n)return{montage:'',montageInfo:''};if(cur&&cur.montage===n)return{montage:n,montageInfo:cur.montageInfo||''};const m=inst.montages.find(x=>x.naam===n);return{montage:n,montageInfo:m?mTekst(m):''}};
+const alf=(x,y)=>x.localeCompare(y,'nl');
+const montageOpts=(c,houd=$('montage').value)=>{const a=inst.montages.map(m=>m.naam).sort(alf);if(c?.montage&&!a.includes(c.montage))a.unshift(c.montage);
+ $('montage').innerHTML='<option value="">Geen montage</option><option value="+">+ Nieuwe montage toevoegen</option>'+a.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');$('montage').value=a.includes(houd)?houd:''};
+$('montage').addEventListener('input',e=>{if(e.target.value==='+')snel('o')});
+const aasVal=()=>($('aas').value==='*'?$('aas2').value:$('aas').value).trim();
+const aasOpts=(c,houd=$('aas').value)=>{const laag=a=>new Set(a.map(x=>x.toLowerCase())),o=n=>`<option value="${esc(n)}">${esc(n)}</option>`,g=(l,a)=>a.length?`<optgroup label="${l}">${a.map(o).join('')}</optgroup>`:'';
+ const mijn=inst.aas.map(a=>a.naam).sort(alf);
+ const m=laag(mijn),st=AAS.filter(x=>!m.has(x.toLowerCase())),sl=laag(st),eer=[...new Map(data.map(d=>d.aas).filter(x=>x&&!m.has(x.toLowerCase())&&!sl.has(x.toLowerCase())).map(x=>[x.toLowerCase(),x])).values()].sort(alf);
+ $('aas').innerHTML='<option value="">Geen aas gekozen</option><option value="+">+ Nieuw aas toevoegen</option>'+g('Mijn aas',mijn)+g('Eerder gebruikt',eer)+g('Algemeen',st)+'<optgroup label="Niet gevonden?"><option value="*">Eenmalig ander aas intypen</option></optgroup>';
+ const t=[...$('aas').options].find(x=>x.value===houd)||[...$('aas').options].find(x=>houd&&x.value.toLowerCase()===houd.toLowerCase());$('aas').value=t?t.value:''};
+$('aas').addEventListener('input',e=>{if(e.target.value==='+')snel('a')});
+
+const vanafTekst=c=>c.vanaf==='kant'?'Vanaf de kant':c.vanaf==='boot'?'Vanuit een boot'+(c.slepend==='ja'?', slepend':c.slepend==='nee'?', niet slepend':''):'';
+const drawForm=()=>{for(const k of['aas','montage'])if($(k).value!=='+')$(k).dataset.vorig=$(k).value;$('aasanders').hidden=$('aas').value!=='*';$('sleepvak').hidden=!$('v-boot').checked;$('montageinfo').textContent=montageKeuze().montageInfo;const pg=num($('gewicht').value);$('pondnoot').hidden=$('eenheid').value!=='pond';$('pondnoot').textContent='1 pond = 500 gram'+(pg>0?`, dus ${kg(pg*500)}`:'');board()};
+const fresh=()=>{if(!cur&&!timeTouched&&!$('v-nieuw').hidden&&Date.now()-opened>9e5){opened=Date.now();$('tijd').value=local(new Date());return loadWx()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
+
+const openForm=c=>{cur=c||null;manual=new Set();timeTouched=!!c;opened=Date.now();wxTok++;locTok++;wxTrend=null;
+ $('soort').innerHTML=soortOpts(c);$('dl-voer').innerHTML=uniq('voer',VOER);
+ $('ftitle').textContent=c?'Vangst aanpassen':'Nieuwe vangst';$('del').hidden=!c;$('ferr').textContent='';$('hits').textContent='';$('plaats').value='';
+ ['soort','voer','stek','notitie'].forEach(k=>$(k).value=c?.[k]||'');foto={id:c?.foto||'',nieuw:null};$('f-fout').textContent='';fotoToon();montageOpts(c,c?.montage||'');$('aas2').value='';aasOpts(c,c?.aas||'');$('diepte').value=nl(c?.diepte,2);$('watertemp').value=nl(c?.watertemp);$('v-kant').checked=c?.vanaf==='kant';$('v-boot').checked=c?.vanaf==='boot';$('s-ja').checked=c?.slepend==='ja';$('s-nee').checked=c?.slepend==='nee';$('stek').dataset.auto='';$('steknr').value=c?.steknr||'';$('steknr').dataset.auto='';$('zicht').value=(c?c.openbaar:inst.stdOpen)?'1':'0';
+ $('lengte').value=inp(c?.lengte);const u=c?.gewicht!=null?(UNIT[c.eenheid]?c.eenheid:c.gewicht<1000?'g':'kg'):'kg';$('eenheid').value=u;$('gewicht').value=c?.gewicht==null?'':inp(c.gewicht/UNIT[u]);
+ $('tijd').value=c?c.tijd:local(new Date());$('tijd').max=local(new Date(Date.now()+864e5));
+ $('spots').innerHTML='';spotsOf().forEach(([n,p])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>setLoc(p,{spot:p});$('spots').append(b)});
+ if(!$('map').hidden)$('openmap').click();if(pin){pin.remove();pin=null}
+ loc=c?.loc?{...c.loc}:null;$('locnow').textContent=loc?`Gekozen: ${loc.place?loc.place+' ':''}(${nl(loc.lat,4)} / ${nl(loc.lon,4)})`:'Nog geen locatie gekozen';
+ setWx(c?.weer||null);wxState=c?.weer?'ok':'';
+ if(c){if(c.wacht){WF.forEach(k=>c.weer?.[k]!=null&&c.weer[k]!==''&&manual.add(k));loadWx()}else msg(c.weer?'Opgeslagen weer. Verander je tijd of locatie, dan wordt het opnieuw opgehaald.':'Kies een locatie, dan wordt het weer automatisch ingevuld.')}else{loadWx();gps()}
+ dirty=false;drawForm()};
+
+$('v-nieuw').onsubmit=async e=>{e.preventDefault();const bad=(id,m)=>{$('ferr').textContent=m;$(id).focus()};$('ferr').textContent='';
+ await fresh();
+ const soort=soortVal(),L1=num($('lengte').value),G=num($('gewicht').value),t=$('tijd').value;
+ if(!soort)return bad('soort','Kies de soort karper.');
+ if(L1!==null&&!(L1>0&&L1<=500))return bad('lengte','Vul de lengte in als getal in centimeters, bijvoorbeeld 82,5.');
+ const g=G===null?null:Math.round(G*UNIT[$('eenheid').value]);
+ if(g!==null&&(!(g>0&&g<=150000)||$('eenheid').value==='g'&&G%1))return bad('gewicht','Controleer het gewicht en of kilo, pond of gram goed staat.');
+ const D=num($('diepte').value);if(D!==null&&!(D>=0&&D<=60))return bad('diepte','Vul de diepte in als getal in meters, bijvoorbeeld 2,5.');
+ const WT=num($('watertemp').value);if(WT!==null&&!(WT>=0&&WT<=40))return bad('watertemp','Vul de watertemperatuur in als getal in graden Celsius, bijvoorbeeld 14,5.');
+ if(!t||new Date(t)>Date.now()+6e5)return bad('tijd','Vul een datum en tijd in die niet in de toekomst liggen.');
+ const w={};for(const k of WF){const v=k==='dir'?$('w_dir').value:num($('w_'+k).value);if(Number.isNaN(v))return bad('w_'+k,'Vul hier een getal in of laat het veld leeg.');w[k]=v}w.trend=wxTrend;
+ const has=WF.some(k=>w[k]!==null&&w[k]!==''), wacht=!!loc&&(wxState==='busy'||wxState==='fail');
+ let fid=foto.id;if(foto.nieuw){fid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{await fotoPut(fid,foto.nieuw)}catch(x){$('ferr').textContent='De foto kon niet worden opgeslagen. Maak ruimte vrij op je toestel of sla de vangst op zonder foto.';return}foto={id:fid,nieuw:null}}
+ const oudeFoto=cur?.foto&&cur.foto!==fid?cur.foto:'';
+ const o={foto:fid,diepte:D,watertemp:WT,id:cur?.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7),soort,lengte:L1,gewicht:g,eenheid:$('eenheid').value,aas:aasVal(),voer:$('voer').value.trim(),...montageKeuze(),vanaf:$('v-kant').checked?'kant':$('v-boot').checked?'boot':'',slepend:!$('v-boot').checked?'':$('s-ja').checked?'ja':$('s-nee').checked?'nee':'',tijd:t,loc,stek:$('stek').value.trim(),steknr:$('steknr').value.trim(),notitie:$('notitie').value.trim(),weer:has?w:null,wacht,openbaar:$('zicht').value==='1'};
+ const before=data;data=data.some(c=>c.id===o.id)?data.map(c=>c.id===o.id?o:c):[...data,o];
+ if(!save()){data=before;return}
+ fotoLos(oudeFoto);dirty=false;navigator.storage?.persist?.().catch(()=>{});if(!cur){filterWis();if(wie==='vriend')wie='alles'}go('lijst');toast(wacht?'Opgeslagen. Het weer wordt nog aangevuld.':'Vangst opgeslagen.');if(wacht)fill()};
+let back='start';
+const leave=(to,pop)=>{const c=cur;if(!dirty)return go(to,null,pop);dirty=false;const f=[...$('v-nieuw').querySelectorAll('input:not([type=file]),select,textarea')].map(e=>[e,e.value,e.checked]),ft=foto,l=loc,m=manual,tt0=timeTouched,ws=wxState,tr=wxTrend;go(to,null,pop);toast('Wijzigingen niet opgeslagen.','Terughalen',()=>{go('nieuw',c);foto=ft;fotoToon();locTok++;wxTok++;f.forEach(([e,v,k])=>{e.value=v;if(e.type==='radio')e.checked=k});loc=l;manual=m;timeTouched=tt0;wxState=ws;wxTrend=tr;dirty=true;$('locnow').textContent=loc?`Gekozen: ${loc.place||''} (${nl(loc.lat,4)} / ${nl(loc.lon,4)})`:'Nog geen locatie gekozen';msg('');drawForm();if(ws==='busy')loadWx()})};
+$('cancel').onclick=()=>leave(back);
+$('del').onclick=()=>{const c=cur;data=data.filter(x=>x.id!==c.id);save();fotoLos(c.foto);dirty=false;go('lijst');toast(`${c.soort} verwijderd.`,'Ongedaan maken',()=>{data.push(c);save();draw()})};
+
+/* ontbrekend weer later aanvullen */
+let filling=false;const fill=async()=>{if(filling)return;filling=true;let n=0;try{for(const c of data.filter(c=>c.wacht&&c.loc)){let w;try{w=await getWeather(c.loc.lat,c.loc.lon,c.tijd)}catch(e){break}
+ const x=data.find(d=>d.id===c.id);if(!x||!x.wacht||x.tijd!==c.tijd||x.loc?.lat!==c.loc.lat||x.loc?.lon!==c.loc.lon)continue;const old=x.weer||{};WF.forEach(k=>{if(old[k]!=null&&old[k]!==''){if(k==='pres')w.trend=null;w[k]=old[k]}});x.weer=w;x.wacht=false;n++}}finally{filling=false}
+ if(n){save();if($('v-nieuw').hidden)draw();toast(n===1?'Weer aangevuld bij 1 vangst.':`Weer aangevuld bij ${n} vangsten.`)}};
+addEventListener('online',fill);
+
+/* ---------- lijst ---------- */
+/* vriendVangsten: openbare vangsten van gekoppelde vrienden, elk met van (id) en vanNaam; leeg zolang er geen koppeling is */
+let vriendVangsten=[],wie='alles';
+const geleden=t=>{const a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);const d=Math.round((b-a)/864e5);return d<=0?'vandaag':d===1?'gisteren':d<7?`${d} dagen geleden`:''};
+const locNaam=c=>(c.stek||c.loc?.naam||c.loc?.place||'').trim(),MND=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'].map((m,i)=>[String(i+1).padStart(2,'0'),m[0].toUpperCase()+m.slice(1)]);
+const FIL=['fsoort','floc','fjaar','fmaand','fdatum'],KOP={nieuw:'Meest recent',oud:'Oudste vangsten',visser:'Per visser',zwaar:'Zwaarste vangsten',licht:'Lichtste vangsten',lang:'Langste vangsten'};
+const filterWis=()=>{FIL.forEach(i=>$(i).value='');$('q').value=''};
+/* Meldingen: welke vangsten van vrienden zijn nieuw sinds je laatste bezoek aan de lijst? Per toestel bijgehouden. */
+const GEZIEN='visvangsten.gezien'+(CLOUD?'.':''),gzKey=()=>CLOUD?GEZIEN+(au?.currentUser?.uid||''):GEZIEN;
+const gezien=()=>{try{const v=JSON.parse(localStorage.getItem(gzKey()));return Array.isArray(v)?new Set(v):null}catch(e){return null}};
+const vId=c=>c.van+'/'+c.id,vOpen=()=>vriendVangsten.filter(c=>c.openbaar);
+const allesGezien=()=>{try{localStorage.setItem(gzKey(),JSON.stringify(vOpen().map(vId)))}catch(e){}stip()};
+const nieuwe=()=>{const g=gezien();return g&&inst.meldingen?vOpen().filter(c=>!g.has(vId(c))):[]};
+const stip=()=>{const n=nieuwe().length;document.querySelectorAll('nav [data-go=lijst],#v-start [data-go=lijst]').forEach(b=>{if(n){b.dataset.nieuw=n>99?'99+':n;b.setAttribute('aria-label',`Vangsten, ${n} nieuw van vrienden`)}else{delete b.dataset.nieuw;b.removeAttribute('aria-label')}})};
+/* aanroepen zodra de vangsten van gekoppelde vrienden binnenkomen of wijzigen */
+const vriendenBij=lijst=>{const oud=new Set(vOpen().map(vId));vriendVangsten=lijst;if(!gezien()||!inst.meldingen)allesGezien();
+ const n=nieuwe().filter(c=>!oud.has(vId(c))),kijk=()=>{wie='vriend';filterWis();$('sort').value='nieuw';view==='lijst'?draw():view==='nieuw'?leave('lijst'):go('lijst')};
+ if(['lijst','start'].includes(view))draw();
+ if(n.length===1)toast(`${n[0].vanNaam||'Een vriend'} heeft een vangst toegevoegd: ${n[0].soort}${n[0].gewicht?', '+gew(n[0]):''}.`,'Bekijk',kijk);
+ else if(n.length)toast(`${n.length} nieuwe vangsten van vrienden.`,'Bekijk',kijk);stip()};
+const drawMeldingen=()=>{board();$('meld').checked=inst.meldingen;$('meldnu').textContent=!inst.meldingen?'Meldingen staan uit.':vriendVangsten.length?'Meldingen staan aan.':'Meldingen staan aan. Je krijgt ze zodra je met vrienden gekoppeld bent.'};
+const drawList=()=>{const vr=vriendVangsten.filter(c=>c.openbaar),bron=[...(wie==='vriend'?[]:data),...(wie==='ik'?[]:vr)];
+ const vul=(id,alles,op)=>{const e=$(id),f=e.value;e.innerHTML=`<option value="">${alles}</option>`+op.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');e.value=op.some(o=>o[0]===f)?f:''},uniek=(fn,cmp)=>[...new Set(bron.map(fn).filter(Boolean))].sort(cmp||((a,b)=>a.localeCompare(b,'nl'))).map(v=>[v,v]);
+ vul('fsoort','Alle typen',uniek(c=>c.soort));vul('floc','Alle locaties',uniek(locNaam));vul('fjaar','Alle jaren',uniek(c=>c.tijd.slice(0,4),(a,b)=>b-a));vul('fmaand','Alle maanden',MND);
+ board();document.querySelectorAll('#wie button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wie===wie));
+ $('tools').hidden=$('lijstkop').hidden=!bron.length;const nf=FIL.filter(i=>$(i).value).length;$('fknop').textContent=nf?`Filter (${nf})`:'Filter';$('fknop').toggleAttribute('data-aan',!!nf);$('filters').hidden=!bron.length||$('fknop').getAttribute('aria-expanded')!=='true';$('ftel').hidden=true;$('naarcijfers').hidden=!data.length;if(wie!=='ik'&&vr.length)allesGezien();
+ if(!bron.length){$('list').innerHTML=wie==='vriend'?`<div class="empty"><h2>Nog geen vangsten van vrienden</h2><p>${vriendVangsten.length?'Je vrienden hebben nog geen openbare vangsten.':'Zodra je met vrienden gekoppeld bent, zie je hier hun openbare vangsten.'}</p><button data-go="vrienden">Naar Vrienden</button></div>`:'<div class="empty"><h2>Nog geen vangsten</h2><p>Voeg je eerste vangst toe. Het weer wordt ingevuld op basis van je locatie en het tijdstip.</p><button class="main" data-go="nieuw">Eerste vangst toevoegen</button></div>';return}
+ const q=$('q').value.trim().toLowerCase(),s=$('sort').value,[k,pl,jr,mn,dg]=FIL.map(i=>$(i).value);$('lijstkop').textContent=KOP[s];
+ const nw=(a,b)=>b.tijd.localeCompare(a.tijd),op=(v,m)=>(a,b)=>(a[v]?0:1)-(b[v]?0:1)||m*((a[v]||0)-(b[v]||0))||nw(a,b);
+ const orde={nieuw:nw,oud:(a,b)=>-nw(a,b),visser:(a,b)=>(a.van?1:0)-(b.van?1:0)||(a.vanNaam||'').localeCompare(b.vanNaam||'','nl')||String(a.van||'').localeCompare(String(b.van||''))||nw(a,b),zwaar:op('gewicht',-1),licht:op('gewicht',1),lang:op('lengte',-1)}[s];
+ const r=bron.filter(c=>(!k||c.soort===k)&&(!pl||locNaam(c)===pl)&&(!jr||c.tijd.slice(0,4)===jr)&&(!mn||c.tijd.slice(5,7)===mn)&&(!dg||c.tijd.slice(0,10)===dg)&&(!q||[c.soort,c.stek,c.loc?.place,c.aas,c.voer,c.montage,c.montageInfo,vanafTekst(c),stekTekst(c.steknr),c.vanNaam,c.notitie].join(' ').toLowerCase().includes(q))).sort(orde);
+ $('ftel').hidden=!(nf||q);$('ftel').firstElementChild.textContent=`${r.length} van ${bron.length} ${bron.length===1?'vangst':'vangsten'}`;let vorig;
+ const max=Math.max(...bron.map(c=>c.lengte||0),1);
+ $('list').innerHTML=r.map(c=>{const w=c.lengte?Math.max(c.lengte/max*97,6):0;const v=!!c.van,nm=v?c.vanNaam||'Vriend':'Jij',eig=(inst.profiel.naam||accNaam||'J').trim();const kop=s==='visser'&&vorig!==(c.van||'ik')?`<h3 class="wie-kop">${esc(v?nm:'Jij')}</h3>`:'';vorig=c.van||'ik';return `${kop}<${v?'div':'button'} class="catch"${v?'':` data-id="${esc(c.id)}"`}><div class="van"><span class="ava"${v?'':' data-eigen'}>${esc([...(v?nm:eig)][0].toUpperCase())}</span>${esc(nm)}<span class="dim">${geleden(c.tijd)}</span></div><div class="top"><h3>${esc(c.soort)}</h3><span class="num">${[c.lengte&&nl(c.lengte)+' cm',gew(c)].filter(Boolean).join(', ')}</span></div>${c.foto&&!v?`<img class="plaat" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Foto: ${esc(c.soort)}" data-foto="${esc(c.foto)}">`:w?`<div class="strip">${fish(c.soort,`min(100%,${Math.round(c.lengte/max*205)}px)`,Math.round(c.lengte/max*205*ratio(c.soort))+'px')}</div>`:''}<div>${esc([when(c.tijd),place(c)].filter(Boolean).join(', '))}</div>${c.vanaf||c.diepte!=null||c.watertemp!=null?`<div>${[vanafTekst(c),c.diepte!=null&&'Diepte: '+nl(c.diepte,2)+' m',c.watertemp!=null&&'Water: '+nl(c.watertemp)+' °C'].filter(Boolean).join('. ')}</div>`:''}${c.aas||c.voer?`<div>${[c.aas&&'Aas: '+esc(c.aas),c.voer&&'Voer: '+esc(c.voer)].filter(Boolean).join('. ')}</div>`:''}${c.montage?`<div>Montage: ${esc(c.montage)}${c.montageInfo?`<span class="dim"> (${esc(c.montageInfo)})</span>`:''}</div>`:''}<div class="wx dim">${c.wacht?'<span>Weer wordt aangevuld zodra er verbinding is</span>':wxText(c.weer).map(x=>`<span>${esc(x)}</span>`).join('')}${v?'':`<span><b>${c.openbaar?'Openbaar':'Privé'}</b></span>`}</div>${c.notitie?`<div class="dim">${esc(c.notitie)}</div>`:''}</${v?'div':'button'}>`}).join('')||'<p>Geen vangsten gevonden. Pas je filters of zoekwoord aan.</p>';lui.disconnect();$('list').querySelectorAll('[data-foto]').forEach(b=>lui.observe(b));if(inst.profiel.foto){const f=inst.profiel.foto;fotoGet(f,true).then(v=>{if(v&&inst.profiel.foto===f)$('list').querySelectorAll('[data-eigen]').forEach(e=>{const m=document.createElement('img');m.alt='';m.src=v;e.replaceChildren(m)})}).catch(()=>{})}};
+$('wie').onclick=e=>{const b=e.target.closest('[data-wie]');if(b){wie=b.dataset.wie;drawList()}};
+['q','sort',...FIL].forEach(i=>$(i).addEventListener('input',()=>{if(i==='fdatum'&&$(i).value)$('fjaar').value=$('fmaand').value='';if(i==='fjaar'||i==='fmaand')$('fdatum').value='';drawList()}));
+$('fknop').onclick=()=>{$('fknop').setAttribute('aria-expanded',$('fknop').getAttribute('aria-expanded')!=='true');drawList()};
+$('fwis').onclick=()=>{filterWis();drawList();$('fknop').focus()};
+$('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)go('nieuw',data.find(c=>c.id===b.dataset.id))};
+
+/* ---------- inzichten ---------- */
+const drawStats=()=>{const el=$('v-cijfers');board();
+ if(!data.length){el.innerHTML='<div class="empty"><h2>Nog geen inzichten</h2><p>Zodra je vangsten toevoegt, zie je hier je records en bij welk aas en weer je het meeste vangt.</p><button class="main" data-go="nieuw">Vangst toevoegen</button></div>';return}
+ const big=k=>data.filter(c=>c[k]).sort((a,b)=>b[k]-a[k])[0],bl=big('lengte'),bg=big('gewicht');
+ const count=fn=>{const m=new Map();data.forEach(c=>{const v=fn(c);if(v)m.set(v,(m.get(v)||0)+1)});return[...m]};
+ const bars=(t,rows,sort=true)=>{if(!rows.length)return'';if(sort)rows.sort((a,b)=>b[1]-a[1]);rows=rows.slice(0,8);const m=Math.max(...rows.map(r=>r[1]));return `<div><h3 style="font-size:17px;margin-bottom:8px">${t}</h3>${rows.map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><i style="width:${v/m*100}%"></i><b>${v}</b></div>`).join('')}</div>`};
+ const band=(k,steps,u)=>{const r=steps.map(([,n])=>[n+u,0]);data.forEach(c=>{const v=c.weer?.[k];if(v==null)return;r[steps.findIndex(([m])=>v<m)][1]++});return r.filter(x=>x[1])};
+ const I=Infinity,kinds=count(c=>c.soort).sort((a,b)=>b[1]-a[1]);
+ el.innerHTML=`<div class="figs"><div><div class="num">${data.length}</div>${data.length===1?'vangst':'vangsten'}</div><div><div class="num">${kinds.length}</div>${kinds.length===1?'soort':'soorten'}</div>${bl?`<div><div class="num">${nl(bl.lengte)} cm</div>langste: ${esc(bl.soort)}</div>`:''}${bg?`<div><div class="num">${kg(bg.gewicht)}</div>zwaarste: ${esc(bg.soort)}</div>`:''}</div>
+ <section class="part"><h2>Records per soort</h2><table><thead><tr><th>Soort</th><th>Aantal</th><th>Langste</th><th>Zwaarste</th></tr></thead><tbody>${kinds.map(([s,n])=>{const x=data.filter(c=>c.soort===s),l=Math.max(...x.map(c=>c.lengte||0)),g=Math.max(...x.map(c=>c.gewicht||0));return `<tr><td>${esc(s)}</td><td>${n}</td><td>${l?nl(l)+' cm':'–'}</td><td>${g?kg(g):'–'}</td></tr>`}).join('')}</tbody></table></section>
+ <h2 style="margin:26px 0 12px">Aantal vangsten per categorie</h2><div class="cols">${bars('Aas',count(c=>c.aas))}${bars('Voer',count(c=>c.voer))}${bars('Montage',count(c=>c.montage))}${bars('Kant of boot',count(c=>vanafTekst(c)))}${bars('Diepte',count(c=>c.diepte==null?'':c.diepte<1?'Minder dan 1 m':c.diepte<2?'1 tot 2 m':c.diepte<3?'2 tot 3 m':c.diepte<5?'3 tot 5 m':'5 m of dieper'))}${bars('Watertemperatuur',count(c=>c.watertemp==null?'':c.watertemp<5?'Onder 5 °C':c.watertemp<10?'5 tot 10 °C':c.watertemp<15?'10 tot 15 °C':c.watertemp<20?'15 tot 20 °C':'20 °C en hoger'))}${bars('Locatie',count(c=>c.stek||c.loc?.place))}${bars('Stek',count(c=>c.steknr&&place(c)))}${bars('Windrichting',count(c=>c.weer?.dir))}${bars('Windkracht',band('bft',[[2,'0 tot 1'],[4,'2 tot 3'],[6,'4 tot 5'],[I,'6 of meer']],' Bft'),false)}${bars('Luchtdruk',band('pres',[[1000,'Onder 1000'],[1010,'1000 tot 1010'],[1020,'1010 tot 1020'],[I,'1020 en hoger']],' hPa'),false)}${bars('Temperatuur',band('temp',[[5,'Onder 5'],[10,'5 tot 10'],[15,'10 tot 15'],[20,'15 tot 20'],[I,'20 en hoger']],' °C'),false)}${bars('Neerslag',count(c=>c.weer?.rain==null?'':c.weer.rain>0?'Neerslag':'Droog'))}${bars('UV-index',band('uv',[[1,'0 tot 1'],[3,'1 tot 3'],[6,'3 tot 6'],[I,'6 en hoger']],''),false)}</div>`};
+
+/* ---------- back-up ---------- */
+const dl=(name,txt,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+const today=()=>local(new Date()).slice(0,10);
+$('bk').onclick=async()=>{const b=$('bk');b.disabled=true;const fotos={};let mis=0;for(const c of[...data,inst.profiel])if(c.foto)try{const groot=await fotoGet(c.foto),klein=await fotoGet(c.foto,true);if(groot)fotos[c.foto]={groot,klein};else mis++}catch(e){mis++}b.disabled=false;
+ dl(`carpdash-backup-${today()}.json`,JSON.stringify({app:'visvangsten',versie:3,catches:data,inst,fotos}),'application/json');if(mis)toast(`Back-up gemaakt, maar ${mis===1?'1 foto ontbreekt':mis+' foto\'s ontbreken'}. Controleer je verbinding en maak hem opnieuw.`)};
+$('csv').onclick=()=>{const q=v=>{let s=typeof v==='number'?inp(v):String(v??'');if(typeof v!=='number'&&/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+ const rows=[['Datum en tijd','Soort','Lengte (cm)','Gewicht (gram)','Aas','Voer','Montage','Montage details','Kant of boot','Slepend','Diepte (m)','Watertemperatuur (°C)','Foto','Locatie','Stek','Plaats','Breedtegraad','Lengtegraad','Temperatuur (°C)','Neerslag (mm/uur)','Windrichting','Windkracht (Bft)','Luchtdruk (hPa)','UV-index','Notitie'],...[...data].sort((a,b)=>a.tijd.localeCompare(b.tijd)).map(c=>[c.tijd.replace('T',' '),c.soort,c.lengte,c.gewicht,c.aas,c.voer,c.montage,c.montageInfo,c.vanaf,c.slepend,c.diepte,c.watertemp,c.foto?'ja':'nee',c.stek,c.steknr,c.loc?.place,c.loc?.lat,c.loc?.lon,c.weer?.temp,c.weer?.rain,c.weer?.dir,c.weer?.bft,c.weer?.pres,c.weer?.uv,c.notitie])];
+ dl(`carpdash-vangsten-${today()}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')};
+$('rs').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let r,bi,bf={};
+ try{const j=JSON.parse(await f.text());r=j.catches.filter(goed).map(schoon);bi=schoonInst(j.inst);bf=j.fotos||{}}
+
+ catch(x){return toast('Dit bestand is geen back-up van deze app.')}
+ const oudInst=inst,lk=l=>(l.naam+'|'+l.stek).toLowerCase(),namen=new Set(inst.locaties.map(lk)),old=data,ids=new Set(data.map(c=>c.id)),add=r.filter(c=>!ids.has(c.id));for(const c of add)if(c.foto){const f=Object.hasOwn(bf,c.foto)?bf[c.foto]:null;try{if(!f||!isBeeld(f.groot)||!isBeeld(f.klein))throw 0;await fotoPut(c.foto,f)}catch(x){c.foto=''}}let pf='';if(!inst.profiel.foto&&bi.profiel.foto){const f=Object.hasOwn(bf,bi.profiel.foto)?bf[bi.profiel.foto]:null;if(f&&isBeeld(f.groot)&&isBeeld(f.klein))try{await fotoPut(bi.profiel.foto,f);pf=bi.profiel.foto}catch(x){}}
+ data=[...data,...add];inst={...inst,profiel:{...inst.profiel,...(pf?{foto:pf,fotoOpenbaar:bi.profiel.fotoOpenbaar}:{}),...(inst.profiel.naam?{}:{voornaam:bi.profiel.voornaam,achternaam:bi.profiel.achternaam,naam:bi.profiel.naam}),leeftijd:inst.profiel.leeftijd??bi.profiel.leeftijd,geslacht:inst.profiel.geslacht||bi.profiel.geslacht,woonplaats:inst.profiel.woonplaats||bi.profiel.woonplaats},locaties:[...inst.locaties,...bi.locaties.filter(l=>!namen.has(lk(l)))],montages:[...inst.montages,...bi.montages.filter(m=>!inst.montages.some(x=>x.naam.toLowerCase()===m.naam.toLowerCase()))],aas:[...inst.aas,...bi.aas.filter(m=>!inst.aas.some(x=>x.naam.toLowerCase()===m.naam.toLowerCase()))]};save();draw();toast(`${add.length} ${add.length===1?'vangst':'vangsten'} toegevoegd, ${r.length-add.length} stonden er al.`,add.length?'Ongedaan maken':'',()=>{data=old;inst=oudInst;save();draw()})};
+
+/* ---------- start en vrienden ---------- */
+const topBoard=board;
+const aantal=n=>n===1?'1 vangst':`${n} vangsten`;
+const drawStart=topBoard;
+const drawVrienden=()=>{topBoard();const n=data.filter(c=>c.openbaar).length;$('deelkort').textContent=data.length?`${n} van je ${aantal(data.length)} ${n===1?'staat':'staan'} op openbaar.`:''};
+const bewaarInst=(x,t='Opgeslagen.')=>{const old=inst;inst=schoonInst({...inst,...x});if(!save()){inst=old;draw();return false}toast(t);return true};
+const drawDelen=()=>{board();const n=data.filter(c=>c.openbaar).length;$('std').value=inst.stdOpen?'1':'0';$('deelnu').textContent=data.length?`${n} van je ${aantal(data.length)} ${n===1?'staat':'staan'} op openbaar.`:'Je hebt nog geen vangsten.';$('allesop').disabled=n===data.length;$('allesprive').disabled=!n;for(const k of['stek','foto','aas','notitie'])$('d-'+k).checked=inst.deel[k]};
+$('std').onchange=()=>bewaarInst({stdOpen:$('std').value==='1'});
+$('meld').onchange=e=>{const aan=e.target.checked;if(aan)allesGezien();if(bewaarInst({meldingen:aan},aan?'Meldingen staan aan.':'Meldingen staan uit.')){drawMeldingen();stip()}};
+for(const k of['stek','foto','aas','notitie'])$('d-'+k).onchange=e=>bewaarInst({deel:{...inst.deel,[k]:e.target.checked}});
+let accNaam='';
+/* rond plaatje: foto, anders de eerste letter van je naam */
+const ava=async(id,klein)=>{const el=$(id),n=(inst.profiel.naam||accNaam).trim(),f=inst.profiel.foto,leeg=()=>{el.innerHTML=n?esc([...n][0].toUpperCase()):'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>'};if(!f)return leeg();
+ try{const v=await fotoGet(f,klein);if(inst.profiel.foto!==f)return;if(!v)return leeg();const b=document.createElement('img');b.alt='Profielfoto';b.src=v;el.replaceChildren(b)}catch(e){leeg()}};
+const pfToon=()=>{const p=inst.profiel,h=!!p.foto;ava('p-ava');$('p-ftekst').textContent=h?'Andere foto kiezen':'Profielfoto toevoegen';$('p-fweg').hidden=$('p-openrij').hidden=!h;$('p-open').checked=p.fotoOpenbaar;$('p-openuitleg').textContent=p.fotoOpenbaar?'Andere gebruikers van de app zien straks je foto':'Alleen jij ziet je foto'};
+const pfZet=(x,t)=>{const oud=inst.profiel;if(!bewaarInst({profiel:{...oud,...x}},t))return false;pfToon();return oud};
+$('p-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('p-ffout').textContent='';$('p-ftekst').textContent='Foto verwerken…';
+ let n;try{n=await verklein(f,true)}catch(x){pfToon();$('p-ffout').textContent='Dit bestand kan niet als foto worden geopend. Kies een JPG- of PNG-foto.';return}
+ const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{await fotoPut(id,n)}catch(x){pfToon();$('p-ffout').textContent='De foto kon niet worden opgeslagen. Maak ruimte vrij op je toestel en probeer het opnieuw.';return}
+ const oud=pfZet({foto:id},'Profielfoto opgeslagen.');fotoLos(oud?oud.foto:id)};
+$('p-fweg').onclick=()=>{const oud=pfZet({foto:'',fotoOpenbaar:false},'');if(!oud)return;fotoLos(oud.foto);toast('Profielfoto verwijderd.','Ongedaan maken',()=>{inst=schoonInst({...inst,profiel:{...inst.profiel,foto:oud.foto,fotoOpenbaar:oud.fotoOpenbaar}});save();if(view==='profiel')pfToon()})};
+$('p-open').onchange=e=>pfZet({fotoOpenbaar:e.target.checked},e.target.checked?'Je profielfoto is openbaar.':'Je profielfoto is privé.');
+const drawProfiel=()=>{board();$('p-ffout').textContent='';pfToon();$('acc').hidden=!CLOUD;const p=inst.profiel,[a,b]=p.naam?[p.voornaam,p.achternaam]:splitNaam(accNaam);$('p-voornaam').value=a;$('p-achternaam').value=b;$('p-leeftijd').value=p.leeftijd??'';$('p-geslacht').value=p.geslacht;$('p-woonplaats').value=p.woonplaats;$('p-fout').textContent=''};
+['voornaam','achternaam','leeftijd','geslacht','woonplaats'].forEach(k=>$('p-'+k).onchange=()=>{const L=num($('p-leeftijd').value),ok=L===null||Number.isInteger(L)&&L>0&&L<=120;$('p-fout').textContent=ok?'':'Vul je leeftijd in als heel getal, bijvoorbeeld 42.';
+ if(k==='leeftijd'&&!ok)return;
+ bewaarInst({profiel:{...inst.profiel,voornaam:$('p-voornaam').value,achternaam:$('p-achternaam').value,leeftijd:ok?L:inst.profiel.leeftijd,geslacht:$('p-geslacht').value,woonplaats:$('p-woonplaats').value}});pfToon()});
+
+/* locaties beheren */
+let kLoc=null,kId=null,kMap,kPin,kTok=0;
+const kToon=()=>{$('k-nu').textContent=kLoc?`Gekozen: ${kLoc.place?kLoc.place+' ':''}(${nl(kLoc.lat,4)} / ${nl(kLoc.lon,4)})`:'Nog geen plek gekozen';if(kMap){if(kPin){kPin.remove();kPin=null}if(kLoc){const q=[kLoc.lat,kLoc.lon];kPin=L.circleMarker(q,{radius:10,color:'#fff',weight:3,fillColor:'#0a5cff',fillOpacity:1}).addTo(kMap);kMap.setView(q,Math.max(kMap.getZoom(),13))}}};
+const kZet=async l=>{const t=++kTok;kLoc={lat:+l.lat.toFixed(5),lon:+l.lon.toFixed(5),place:l.place||''};$('k-fout').textContent='';kToon();if(!kLoc.place)try{const n=await plaatsBij(kLoc);if(n&&t===kTok){kLoc.place=n;kToon()}}catch(e){}};
+const kLeeg=()=>{kTok++;kLoc=null;kId=null;$('k-naam').value=$('k-stek').value='';$('k-fout').textContent='';$('k-hits').textContent='';$('k-plaats').value='';$('k-titel').textContent='Locatie toevoegen';$('k-bewaar').textContent='Locatie opslaan';$('k-stop').hidden=true;kToon()};
+const drawLocaties=()=>{board();$('k-lijst').innerHTML=inst.locaties.length?[...inst.locaties].sort((a,b)=>a.naam.localeCompare(b.naam,'nl')).map(l=>`<div class="user"><div><b>${esc([l.naam,stekTekst(l.stek)].filter(Boolean).join(', '))}</b><br><span class="dim">${esc(l.place?l.place+', ':'')}${nl(l.lat,4)} / ${nl(l.lon,4)}</span></div><div class="row"><button data-wijzig="${esc(l.id)}">Aanpassen</button><button data-weg="${esc(l.id)}">Verwijderen</button></div></div>`).join(''):'<p style="margin:0">Je hebt nog geen locaties opgeslagen. Opgeslagen locaties kun je kiezen bij een nieuwe vangst.</p>'};
+zoeker('k-plaats','k-zoek','k-hits',kZet);
+$('k-gps').onclick=()=>{const t=++kTok;if(!navigator.geolocation)return $('k-nu').textContent='Deze browser geeft geen locatie door. Kies de plek op de kaart.';$('k-nu').textContent='Locatie bepalen…';navigator.geolocation.getCurrentPosition(q=>{if(t===kTok)kZet({lat:q.coords.latitude,lon:q.coords.longitude})},()=>{if(t===kTok)$('k-nu').textContent='Je locatie is niet beschikbaar. Kies de plek op de kaart of zoek een plaats.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};
+const kKaart=async open=>{$('k-map').hidden=!open;$('k-open').setAttribute('aria-expanded',open);$('k-open').textContent=open?'Kaart sluiten':'Kies op kaart';if(!open)return;try{await loadLeaflet()}catch(e){kKaart(false);return toast('De kaart kan nu niet laden. Controleer je verbinding.')}if(!kMap)kMap=maakKaart('k-map',kZet);kMap.invalidateSize();kToon()};
+$('k-open').onclick=()=>kKaart($('k-map').hidden);
+$('k-stop').onclick=kLeeg;
+$('k-form').onsubmit=e=>{e.preventDefault();const naam=$('k-naam').value.trim(),f=t=>$('k-fout').textContent=t;if(!naam){f('Vul een naam in.');return $('k-naam').focus()}if(!kLoc)return f('Kies eerst een plek: met je locatie, op de kaart of door een plaats te zoeken.');
+ const stek=$('k-stek').value.trim();if(inst.locaties.some(l=>l.id!==kId&&l.naam.toLowerCase()===naam.toLowerCase()&&l.stek.toLowerCase()===stek.toLowerCase()))return f(stek?'Je hebt deze stek al opgeslagen.':'Je hebt al een locatie met deze naam. Vul een stek in om hem apart op te slaan.');
+ const l={id:kId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),naam,...kLoc,stek},nieuw=!kId;if(bewaarInst({locaties:nieuw?[...inst.locaties,l]:inst.locaties.map(x=>x.id===kId?l:x)},nieuw?`${naam} is opgeslagen.`:`${naam} is aangepast.`)){kLeeg();kKaart(false);drawLocaties()}};
+$('k-lijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=inst.locaties.find(x=>x.id===(b.dataset.wijzig||b.dataset.weg));if(!l)return;
+ if(b.dataset.weg){if(kId===l.id)kLeeg();inst=schoonInst({...inst,locaties:inst.locaties.filter(x=>x.id!==l.id)});save();drawLocaties();toast(`${l.naam} verwijderd. Je vangsten blijven bewaard.`,'Ongedaan maken',()=>{inst=schoonInst({...inst,locaties:[...inst.locaties,l]});save();if(view==='locaties')drawLocaties()})}
+ else{kLeeg();kId=l.id;kLoc={lat:l.lat,lon:l.lon,place:l.place};$('k-naam').value=l.naam;$('k-stek').value=l.stek;$('k-titel').textContent='Locatie aanpassen';$('k-bewaar').textContent='Wijziging opslaan';$('k-stop').hidden=false;kToon();scrollTo(0,0)}};
+
+/* montages beheren */
+const RIGS=['Standaard Hair Rig (Knotless Knot)','Combi Rig','Blowback Rig','KD Rig','German Stiff Rig','Ronnie Rig (Spinner Rig)','Chod Rig','Hinged Stiff Rig','Withy Pool Rig','D-Rig','Multi Rig','Bow Rig','Zig Rig'];
+const LOOD=['Inline lood','Lead Clip','Helicopter','Running Rig'];
+/* wat eerder is ingetypt en niet in de lijst staat, blijft bij aanpassen kiesbaar */
+const lijstOpts=(id,lijst,leeg,oud='')=>{const b=lijst.find(x=>x.toLowerCase()===oud.toLowerCase());$(id).innerHTML=`<option value="">${leeg}</option>`+[...lijst,...(oud&&!b?[oud]:[])].map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');$(id).value=b||oud};
+const rigOpts=(m={})=>{lijstOpts('o-type',RIGS,'Kies een rig',m.type);lijstOpts('o-loodtype',LOOD,'Kies een type lood',m.loodtype)};
+const MT={haaktype:['Wide gape','Curve shank','Long shank','Chod haak','Krank haak','Beaked point','Weerhaakloos']};
+const OT=['type','haaktype','haak','loodtype','notitie'],ON={lengte:['Lengte Rig',1000],lood:['Loodgewicht',1000]};
+const STATISCH='Systeem (statisch)',SYSTEMEN=[STATISCH,'Method Feeder','Pen','Korst'];
+$('o-systeem').innerHTML='<option value="">Kies een systeem</option>'+SYSTEMEN.map(x=>`<option>${x}</option>`).join('');
+const sysToon=()=>$('o-statisch').hidden=$('o-systeem').value!==STATISCH;
+$('o-systeem').onchange=()=>{$('o-fout').textContent='';sysToon()};
+/* zonder eigen naam: het type rig, of anders het systeem; bij een dubbele naam komt er een nummer achter */
+const vrijeNaam=n=>{const b=x=>inst.montages.some(m=>m.id!==oId&&m.naam.toLowerCase()===x.toLowerCase());let i=2,u=n;while(b(u))u=`${n} ${i++}`;return u};
+let oId=null;
+const oLeeg=()=>{oId=null;rigOpts();$('o-systeem').value='';sysToon();for(const k of['naam',...OT,...Object.keys(ON)])$('o-'+k).value='';$('o-fout').textContent='';$('o-titel').textContent='Montage toevoegen';$('o-bewaar').textContent='Montage opslaan';$('o-stop').hidden=true};
+const drawMontages=()=>{board();for(const k in MT){const z=new Map();[...inst.montages.map(m=>m[k]),...MT[k]].forEach(v=>v&&!z.has(v.toLowerCase())&&z.set(v.toLowerCase(),v));$('dl-'+k).innerHTML=[...z.values()].map(v=>`<option value="${esc(v)}">`).join('')}
+ const lijst=[...inst.montages].sort((a,b)=>alf(a.naam,b.naam));
+ $('o-lijst').innerHTML=lijst.length?lijst.map(m=>`<div class="user"><div><b>${esc(m.naam)}</b><br><span class="dim">${esc(mTekst(m))}</span>${m.notitie?`<br><span class="dim">${esc(m.notitie)}</span>`:''}</div><div class="row"><button data-wijzig="${esc(m.id)}">Aanpassen</button><button data-weg="${esc(m.id)}">Verwijderen</button></div></div>`).join(''):'<p style="margin:0">Je hebt nog geen montages opgeslagen. Opgeslagen montages kun je kiezen bij een nieuwe vangst.</p>'};
+$('o-stop').onclick=()=>snelSoort?$('snel').close():oLeeg();
+$('o-form').onsubmit=e=>{e.preventDefault();const bad=(k,t)=>{$('o-fout').textContent=t;$('o-'+k).focus()},sys=$('o-systeem').value,stat=sys===STATISCH;let naam=$('o-naam').value.trim();$('o-fout').textContent='';
+ if(!sys)return bad('systeem','Kies een systeem.');if(/^[*+]+$/.test(naam))return bad('naam','Vul een andere naam in.');
+ if(!naam){const v=stat?$('o-type').value:sys;if(!v)return bad('type','Kies een Type Rig of vul zelf een naam in.');naam=vrijeNaam(v)}
+ else if(inst.montages.some(m=>m.id!==oId&&m.naam.toLowerCase()===naam.toLowerCase()))return bad('naam','Je hebt al een montage met deze naam.');
+ const m={...inst.montages.find(x=>x.id===oId),id:oId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),naam,systeem:sys};for(const k of OT)m[k]=stat?$('o-'+k).value.trim():'';
+ for(const k in ON){const v=stat?num($('o-'+k).value):null;if(v!==null&&!(v>0&&v<=ON[k][1]))return bad(k,`${ON[k][0]}: vul een getal in tussen 0 en ${ON[k][1]}, of laat het veld leeg.`);m[k]=v}
+ if(!stat)m.kunstaas='';
+ const nieuw=!oId;if(bewaarInst({montages:nieuw?[...inst.montages,m]:inst.montages.map(x=>x.id===oId?m:x)},nieuw?`${naam} is opgeslagen.`:`${naam} is aangepast.`)){if(snelSoort)return snelKlaar(naam);oLeeg();drawMontages()}};
+$('o-lijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=inst.montages.find(x=>x.id===(b.dataset.wijzig||b.dataset.weg));if(!m)return;
+ if(b.dataset.weg){if(oId===m.id)oLeeg();inst=schoonInst({...inst,montages:inst.montages.filter(x=>x.id!==m.id)});save();drawMontages();toast(`${m.naam} verwijderd. Je vangsten blijven bewaard.`,'Ongedaan maken',()=>{inst=schoonInst({...inst,montages:[...inst.montages,m]});save();if(view==='montages')drawMontages()})}
+ else{oLeeg();oId=m.id;$('o-naam').value=m.naam;for(const k of OT)$('o-'+k).value=m[k];rigOpts(m);$('o-systeem').value=SYSTEMEN.includes(m.systeem)?m.systeem:STATISCH;sysToon();for(const k in ON)$('o-'+k).value=inp(m[k]);$('o-titel').textContent='Montage aanpassen';$('o-bewaar').textContent='Wijziging opslaan';$('o-stop').hidden=false;scrollTo(0,0)}};
+
+/* aas beheren */
+let aId=null;
+const aLeeg=()=>{aId=null;$('a-naam').value='';$('a-fout').textContent='';$('a-titel').textContent='Aas toevoegen';$('a-bewaar').textContent='Aas opslaan';$('a-stop').hidden=true};
+const drawAas=()=>{board();$('a-lijst').innerHTML=inst.aas.length?[...inst.aas].sort((a,b)=>a.naam.localeCompare(b.naam,'nl')).map(a=>`<div class="user"><div><b>${esc(a.naam)}</b></div><div class="row"><button data-wijzig="${esc(a.id)}">Aanpassen</button><button data-weg="${esc(a.id)}">Verwijderen</button></div></div>`).join(''):'<p style="margin:0">Je hebt nog geen aas opgeslagen. Opgeslagen aas staat bovenaan de keuzelijst bij een nieuwe vangst.</p>'};
+$('a-stop').onclick=()=>snelSoort?$('snel').close():aLeeg();
+$('a-form').onsubmit=e=>{e.preventDefault();const naam=$('a-naam').value.trim(),f=t=>{$('a-fout').textContent=t;$('a-naam').focus()};$('a-fout').textContent='';if(!naam||/^[*+]+$/.test(naam))return f('Vul de naam van het aas in.');
+ if(inst.aas.some(a=>a.id!==aId&&a.naam.toLowerCase()===naam.toLowerCase()))return f('Dit aas staat al in je lijst.');
+ const a={id:aId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),naam},nieuw=!aId;if(bewaarInst({aas:nieuw?[...inst.aas,a]:inst.aas.map(x=>x.id===aId?a:x)},nieuw?`${naam} is opgeslagen.`:`${naam} is aangepast.`)){if(snelSoort)return snelKlaar(naam);aLeeg();drawAas()}};
+$('a-lijst').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=inst.aas.find(x=>x.id===(b.dataset.wijzig||b.dataset.weg));if(!a)return;
+ if(b.dataset.weg){if(aId===a.id)aLeeg();inst=schoonInst({...inst,aas:inst.aas.filter(x=>x.id!==a.id)});save();drawAas();toast(`${a.naam} verwijderd. Je vangsten blijven bewaard.`,'Ongedaan maken',()=>{inst=schoonInst({...inst,aas:[...inst.aas,a]});save();if(view==='aas')drawAas()})}
+ else{aLeeg();aId=a.id;$('a-naam').value=a.naam;$('a-titel').textContent='Aas aanpassen';$('a-bewaar').textContent='Wijziging opslaan';$('a-stop').hidden=false;scrollTo(0,0)}};
+
+/* aas of montage toevoegen terwijl je een vangst invoert: hetzelfde formulier, in een venster boven de vangst */
+let snelSoort='';
+const snel=k=>{const sec=$(k+'-form').closest('section'),veld=$(k==='a'?'aas':'montage');veld.value=veld.dataset.vorig||'';snelSoort=k;
+ if(k==='a')aLeeg();else{oLeeg();drawMontages()}
+ $(k+'-stop').hidden=false;sec.dataset.thuis='v-'+(k==='a'?'aas':'montages');$('snel').append(sec);$('snel').showModal();$(k+'-naam').focus()};
+const snelTerug=()=>{const sec=$('snel').firstElementChild;if(sec){$(sec.dataset.thuis).prepend(sec);snelSoort==='a'?aLeeg():oLeeg()}snelSoort=''};
+$('snel').addEventListener('close',()=>{const k=snelSoort;snelTerug();if(k&&view==='nieuw'){drawForm();$(k==='a'?'aas':'montage').focus()}});
+const snelKlaar=naam=>{const k=snelSoort;if(!k)return;if(k==='a')aasOpts(cur,naam);else montageOpts(cur,naam);dirty=true;$('snel').close()};
+
+/* zon en maan: formules volgens SunCalc (c) 2011-2015 Vladimir Agafonkin, BSD-licentie */
+const RAD=Math.PI/180,SCHEEF=RAD*23.4397,JD=t=>t/864e5+2440587.5-2451545;
+const rechte=(l,b)=>Math.atan2(Math.sin(l)*Math.cos(SCHEEF)-Math.tan(b)*Math.sin(SCHEEF),Math.cos(l)),declin=(l,b)=>Math.asin(Math.sin(b)*Math.cos(SCHEEF)+Math.cos(b)*Math.sin(SCHEEF)*Math.sin(l));
+const zonCo=d=>{const M=RAD*(357.5291+.98560028*d),l=M+RAD*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M))+RAD*102.9372+Math.PI;return{ra:rechte(l,0),dec:declin(l,0)}};
+const maanCo=d=>{const L=RAD*(218.316+13.176396*d),M=RAD*(134.963+13.064993*d),F=RAD*(93.272+13.22935*d),l=L+RAD*6.289*Math.sin(M),b=RAD*5.128*Math.sin(F);return{ra:rechte(l,b),dec:declin(l,b),dist:385001-20905*Math.cos(M)}};
+const hoogte=(co,t,lat,lon)=>{const d=JD(t),c=co(d),H=RAD*(280.16+360.9856235*d)+RAD*lon-c.ra;return Math.asin(Math.sin(RAD*lat)*Math.sin(c.dec)+Math.cos(RAD*lat)*Math.cos(c.dec)*Math.cos(H))/RAD};
+/* opkomst, ondergang en hoogste/laagste stand binnen een lokale dag */
+const banen=(co,dag,lat,lon,h0)=>{const a=dag.getTime(),b=new Date(dag.getFullYear(),dag.getMonth(),dag.getDate()+1).getTime(),st=3e5,uit={op:[],onder:[],hoog:[],laag:[]},f=t=>hoogte(co,t,lat,lon);let y0=f(a-st),y1=f(a);
+ for(let t=a;t<b;t+=st){const y2=f(t+st);if((y1-h0)*(y2-h0)<0)uit[y2>y1?'op':'onder'].push(t+st*(h0-y1)/(y2-y1));const n=y0-2*y1+y2,s=n?st*(y0-y2)/(2*n):0;if(y1>=y0&&y1>y2)uit.hoog.push(t+s);if(y1<=y0&&y1<y2)uit.laag.push(t+s);y0=y1;y1=y2}return uit};
+const maanFase=t=>{const d=JD(t),s=zonCo(d),m=maanCo(d),D=149598000,phi=Math.acos(Math.sin(s.dec)*Math.sin(m.dec)+Math.cos(s.dec)*Math.cos(m.dec)*Math.cos(s.ra-m.ra)),inc=Math.atan2(D*Math.sin(phi),m.dist-D*Math.cos(phi)),hoek=Math.atan2(Math.cos(s.dec)*Math.sin(s.ra-m.ra),Math.sin(s.dec)*Math.cos(m.dec)-Math.cos(s.dec)*Math.sin(m.dec)*Math.cos(s.ra-m.ra));return{deel:(1+Math.cos(inc))/2,wassend:hoek<0}};
+
+/* ---------- voorspelling ----------
+   water: [te koud, ideaal vanaf, ideaal tot, te warm] in graden; licht: [zon, bewolkt, schemer, nacht] van 0 tot 1. Vuistregels, geen meetwaarden. */
+const VM={Karper:[[4,16,23,30],[.5,.8,1,.85]],Kroeskarper:[[6,16,24,31],[.5,.8,1,.6]],Graskarper:[[8,18,26,32],[.8,.75,1,.4]],Zilverkarper:[[8,19,27,33],[.85,.7,.9,.35]]};
+/* welke score hoort bij een vangst? zilver- en grootkopkarper delen er een; andere vissen van vroeger tellen niet mee */
+const modelVan=n=>{const k=VIND(n);return!k?'':k==='Grootkopkarper'?'Zilverkarper':VM[k]?k:'Karper'},VMN={Zilverkarper:'Zilver- en grootkopkarper'};
+const klem=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const DEEL=['Nacht','Ochtend','Middag','Avond'];
+const gem=a=>a.reduce((x,y)=>x+y,0)/a.length;
+/* h: uurgegevens met tijd in seconden (UTC). Geeft per lokale dag en per dagdeel van 6 uur het weer terug. */
+const weerDelen=(h,nu=Date.now())=>{const n=h.time.length,wt=[];let w=null;const start=h.temperature_2m.filter(v=>v!=null).slice(0,72);w=start.length?gem(start):0;
+ for(let i=0;i<n;i++){const t=h.temperature_2m[i];if(t!=null)w+=(t-w)/120;const m=new Date(h.time[i]*1e3).getMonth();wt.push(Math.max(1,w+(m>3&&m<9?1.5:0)))}
+ const dagWeer=dag=>{const a=dag.getTime()/1e3,b=new Date(dag.getFullYear(),dag.getMonth(),dag.getDate()+1).getTime()/1e3,ix=[];h.time.forEach((t,i)=>{if(t>=a&&t<b&&h.temperature_2m[i]!=null&&h.wind_speed_10m[i]!=null)ix.push(i)});if(ix.length<12)return null;
+  const v=k=>ix.map(i=>h[k][i]).filter(q=>q!=null),t=v('temperature_2m'),dr=v('pressure_msl'),licht=ix.filter(i=>h.is_day[i]);let x=0,y=0;ix.forEach(i=>{const a=(h.wind_direction_10m[i]||0)*Math.PI/180,f=h.wind_speed_10m[i];x+=f*Math.sin(a);y+=f*Math.cos(a)});
+  const top=k=>{const a=h[k]?v(k):[];return a.length?Math.max(...a):null},vo=h.relative_humidity_2m?v('relative_humidity_2m'):[],nuI=h.time.indexOf(Math.round(nu/36e5)*3600);
+  return{nu:nu>=a*1e3&&nu<b*1e3&&nuI>=0?h.temperature_2m[nuI]:null,kans:top('precipitation_probability'),uv:top('uv_index'),vocht:vo.length?gem(vo):null,min:Math.min(...t),max:Math.max(...t),wind:gem(v('wind_speed_10m')),piek:Math.max(...v('wind_speed_10m')),ri:(Math.atan2(x,y)*180/Math.PI+360)%360,regen:v('precipitation').reduce((p,q)=>p+q,0),druk:dr.length?gem(dr):null,ddruk:dr.length>1?dr[dr.length-1]-dr[0]:0,wolk:gem((licht.length?licht:ix).map(i=>h.cloud_cover[i]??50))}};
+ const nul=new Date(nu);nul.setHours(0,0,0,0);const dagen=[];
+ for(let d=0;d<7;d++){const dag=new Date(nul.getFullYear(),nul.getMonth(),nul.getDate()+d),delen=[];for(let k=0;k<4;k++){const van=new Date(dag.getFullYear(),dag.getMonth(),dag.getDate(),k*6).getTime()/1e3,tot=new Date(dag.getFullYear(),dag.getMonth(),dag.getDate(),k*6+6).getTime()/1e3;const ix=[];h.time.forEach((t,i)=>{if(t>=van&&t<tot&&h.temperature_2m[i]!=null&&h.pressure_msl[i]!=null&&h.wind_speed_10m[i]!=null)ix.push(i)});
+   if(ix.length<4){delen.push(null);continue}
+   const g=x=>gem(ix.map(i=>h[x][i]??0)),m=ix[Math.floor(ix.length/2)],p0=h.pressure_msl[m-24],p3=h.pressure_msl[m-3],l=[0,0,0,0];let x=0,y=0;
+   ix.forEach(i=>{const dn=h.is_day[i],s=[-1,1].some(q=>h.is_day[i+q]!=null&&h.is_day[i+q]!==dn);l[s?2:!dn?3:(h.cloud_cover[i]??50)>60?1:0]++;const a=h.wind_direction_10m[i]*Math.PI/180;x+=Math.sin(a);y+=Math.cos(a)});
+   const ri=(Math.atan2(x,y)*180/Math.PI+360)%360;
+   delen.push({voorbij:tot*1e3<=nu,water:wt[m],dwater:m>=48?wt[m]-wt[m-48]:0,lucht:g('temperature_2m'),druk:g('pressure_msl'),ddruk:p0==null?0:h.pressure_msl[m]-p0,d3:p3==null?null:h.pressure_msl[m]-p3,uur:new Date(h.time[m]*1e3).getHours(),wind:g('wind_speed_10m'),max:Math.max(...ix.map(i=>h.wind_speed_10m[i])),ri,regen:g('precipitation'),licht:l.map(v=>v/ix.length)})}
+  dagen.push({dag,delen,weer:dagWeer(dag)})}return dagen};
+const deelScore=(vis,w)=>{const[[a,b,c,d],li]=VM[vis];let T=w.water<b?klem((w.water-a)/(b-a)):w.water>c?klem((d-w.water)/(d-c)):1;const r=w.water<b?1:w.water>c?-1:0;T=klem(T+(T>0?klem(r*w.dwater*.06,-.12,.12):0));
+ const P=klem(.6-w.ddruk*.045+(1015-w.druk)*.008,.1,1),B=bft(w.wind),z=[.35,.5,.8,1,1,.7,.35,.1,0,0,0,0,0][B],W=klem(z-(w.ri<90||w.ri>330?.2:0)),L=w.licht.reduce((s,v,i)=>s+v*li[i],0),R=w.regen<.05?.6:w.regen<=1?1:w.regen<=3?.6:.2;
+ return{s:Math.round(100*(.1+.9*T)*(.28+.72*(.38*P+.27*W+.21*L+.14*R))),T,P,W,L,R}};
+/* Eerdere vangsten. vriendVangsten wordt gevuld zodra je met vrienden verbonden bent, en bevat alleen hun openbare vangsten.
+   Per soort en dagdeel telt één moment per persoon, zodat één goede sessie niet alles overheerst. Een vriend telt half mee. */
+let bMemo=null;
+const bewijs=()=>{if(bMemo&&bMemo.d===data&&bMemo.v===vriendVangsten)return bMemo.uit;const uit={};
+ const doe=(a,g,wie)=>a.forEach(c=>{const w=c.weer;if(!w||w.temp==null&&w.pres==null)return;const u=+c.tijd.slice(11,13);[modelVan(c.soort)].filter(Boolean).forEach(v=>{const m=uit[v]||=new Map(),k=wie(c)+c.tijd.slice(0,10)+Math.floor(u/6);if(!m.has(k)||(c.lengte||0)>(m.get(k).c.lengte||0))m.set(k,{c,g,u,w})})});
+ doe(data,1,()=>'ik');doe(vriendVangsten.filter(c=>c.openbaar),.5,c=>'v'+(c.van||''));for(const v in uit)uit[v]=[...uit[v].values()];bMemo={d:data,v:vriendVangsten,uit};return uit};
+const lijkt=(f,b)=>{const q=[],w=b.w,z=(x,sd,g=1)=>q.push([Math.min(9,(x/sd)**2),g]);if(w.temp!=null)z(w.temp-f.lucht,4,1.5);if(w.pres!=null)z(w.pres-f.druk,9);if(w.trend!=null&&f.d3!=null)z(w.trend-f.d3,1.5,.7);if(w.bft!=null)z(w.bft-bft(f.wind),1.3);
+ if(w.dir){const a=Math.abs(DIRS.indexOf(w.dir)*22.5-f.ri)%360;z(Math.min(a,360-a),55,.7)}if(w.rain!=null)z((w.rain>.05)-(f.regen>.05),1.2,.6);const u=Math.abs(b.u-f.uur);z(Math.min(u,24-u),4);return Math.exp(-q.reduce((s,[x,g])=>s+x*g,0)/q.reduce((s,[,g])=>s+g,0)/2)};
+const uitVangsten=(vis,f)=>{const b=bewijs()[vis]||[];if(b.length<3)return null;const n=b.reduce((s,x)=>s+x.g,0),a=b.map(x=>({...x,l:lijkt(f,x)})).sort((x,y)=>y.l-x.l),k=Math.max(3,Math.ceil(b.length*.3)),top=a.slice(0,k),g=top.reduce((s,x)=>s+x.g,0);return{p:100*top.reduce((s,x)=>s+x.l*x.g,0)/g,weeg:.4*n/(n+10),n:b.length,top:a}};
+const volScore=(vis,w)=>{const m=deelScore(vis,w),v=uitVangsten(vis,w);return v?{...m,basis:m.s,v,s:Math.round(m.s*(1-v.weeg)+v.p*v.weeg)}:{...m,basis:m.s,v:null}};
+/* dagscore: gemiddelde van de twee beste dagdelen die nog komen */
+const dagScore=(vis,dag)=>{const a=dag.delen.map((w,i)=>w&&!w.voorbij?{i,w,...volScore(vis,w)}:null),ok=a.filter(Boolean).sort((x,y)=>y.s-x.s);return ok.length?{s:Math.round(gem(ok.slice(0,2).map(x=>x.s))),basis:Math.round(gem(ok.slice(0,2).map(x=>x.basis))),best:ok[0],delen:a}:null};
+const NIVEAU=[[20,'Zeer kleine kans','#eef4ff','#24406f'],[40,'Kleine kans','#c6dbff','#12305f'],[60,'Redelijke kans','#86b4ff','#06204d'],[80,'Goede kans','#1f6dff','#fff'],[101,'Zeer goede kans','#0436a8','#fff']];
+const niveau=s=>NIVEAU.find(n=>s<n[0]),kleur=s=>{const n=niveau(s);return`--k:${n[2]};--t:${n[3]}`};
+const WV='visvangsten.vvis',WL='visvangsten.vloc',WC='visvangsten.voorspelling';
+const lees=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},schrijf=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let wLoc=null,wDagen=null,wKies=null,wTok2=0;
+const wLocs=()=>spotsOf().map(([naam,l])=>({naam,lat:l.lat,lon:l.lon}));
+const wStandaard=()=>{const l=lees(WL),ok=x=>x&&isFinite(x.lat)&&isFinite(x.lon)&&typeof x.naam==='string';return ok(l)?l:wLocs()[0]||null};
+const haalVoorspelling=async l=>{const sl=l.lat.toFixed(2)+','+l.lon.toFixed(2),c=lees(WC);if(c&&c.sl===sl&&Date.now()-c.t<108e5&&c.h?.time&&c.h.uv_index)return c.h;
+ const q=`latitude=${l.lat.toFixed(2)}&longitude=${l.lon.toFixed(2)}&start_date=${day(Date.now()-14*864e5)}&end_date=${day(Date.now()+7*864e5)}&timezone=GMT&timeformat=unixtime&wind_speed_unit=ms&hourly=${VARS},cloud_cover,is_day,relative_humidity_2m,uv_index`;
+ for(const host of['api','historical-forecast-api'])try{const h=(await getJSON(`https://${host}.open-meteo.com/v1/forecast?${q}${host==='api'?',precipitation_probability':''}`)).hourly;if(!h?.time?.length)continue;schrijf(WC,{sl,t:Date.now(),h});return h}catch(e){}
+ throw Error('weer')};
+const wVis=()=>{const v=lees(WV);return VM[v]?v:'Karper'};
+const wSoorten=()=>Object.keys(VM);
+const dagNaam=(d,i,lang)=>i===0?'Vandaag':i===1&&lang?'Morgen':d.toLocaleDateString('nl-NL',lang?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short'}).replace('.','');
+const WI={zon:['zonnig','<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'],half:['half bewolkt','<path d="M8.5 4v1.5M3.5 9H5M5 5.5l1 1M12 5.5l-1 1M5.8 11a3 3 0 0 1 5.6-2.2"/><path d="M8 19.5a3.8 3.8 0 0 1 .4-7.6 5 5 0 0 1 9.6 1.2 3.2 3.2 0 0 1-.5 6.4Z"/>'],wolk:['bewolkt','<path d="M7 18.5a4.5 4.5 0 0 1 .5-9 6 6 0 0 1 11.5 1.5 3.8 3.8 0 0 1-.5 7.5Z"/>'],regen:['regen','<path d="M7 14.5a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.5 1.3 3.4 3.4 0 0 1-.5 6.7Z"/><path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3"/>'],sneeuw:['winterse neerslag','<path d="M7 14.5a4 4 0 0 1 .5-8 5.5 5.5 0 0 1 10.5 1.3 3.4 3.4 0 0 1-.5 6.7Z"/><path d="M8 18v.1M12 20v.1M16 18v.1M10 21.5v.1M14 17.5v.1"/>']};
+const weerSoort=w=>w.regen>=1?(w.max<1.5?'sneeuw':'regen'):w.wolk>70?'wolk':w.wolk>30?'half':'zon';
+const weerRijen=()=>{const rij=(n,f)=>`<tr class="wr"><th scope="row">${n}</th>${wDagen.map(d=>`<td>${d.weer?f(d.weer):'–'}</td>`).join('')}</tr>`;
+ return rij('Weer',w=>{const[t,p]=WI[weerSoort(w)];return`<svg viewBox="0 0 24 24" role="img" aria-label="${t}">${p}</svg>`})+rij('Max / min',w=>`${Math.round(w.max)}°<br>${Math.round(w.min)}°`)+rij('Wind (Bft)',w=>`${DIRS[Math.round(w.ri/45)%8*2]}<br>${bft(w.wind)}`)+rij('Neerslag (mm)',w=>w.regen<.1?'0':nl(w.regen,w.regen<10?1:0))+rij('Luchtdruk',w=>w.druk==null?'–':`${Math.round(w.druk)}<br>${w.ddruk>=2?'<span aria-label="stijgend">↑</span>':w.ddruk<=-2?'<span aria-label="dalend">↓</span>':'<span aria-label="stabiel">→</span>'}`)};
+const vangstUitleg=(vis,x)=>{const v=x.best.v,b=bewijs()[vis]||[],eigen=b.filter(q=>q.g===1).length,vr=b.length-eigen,wie=[eigen&&`${eigen} van jou`,vr&&`${vr} van vrienden`].filter(Boolean).join(' en ');
+ if(!v)return`<div class="effect"><b>Eerdere vangsten tellen nog niet mee</b>${b.length?`Er ${b.length===1?'is 1 vismoment':`zijn ${b.length} vismomenten`} voor deze soort. Vanaf 3 weegt de app ze mee.`:'Er zijn nog geen vangsten met weergegevens voor deze soort.'}</div>`;
+ const e=x.s-x.basis,top=v.top.filter(q=>q.l>.35).slice(0,2);return`<div class="effect"><b>Eerdere vangsten: ${e>0?`${e} ${e===1?'punt':'punten'} erbij`:e<0?`${-e} ${e===-1?'punt':'punten'} eraf`:'geen verschil'}</b>Op basis van ${v.n} vismomenten (${wie}). Zonder vangsten was de score ${x.basis}.${top.length?`<ul>${top.map(q=>`<li>Lijkt op ${esc(new Date(q.c.tijd).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}))}: ${esc(q.c.soort.toLowerCase())}${q.c.lengte?` van ${nl(q.c.lengte)} cm`:''}${q.g<1?' (vriend)':''}</li>`).join('')}</ul>`:' Geen eerdere vangst lijkt sterk op deze omstandigheden.'}</div>`};
+const tekenTabel=()=>{$('w-vriendtekst').textContent=vriendVangsten.length?'Openbare vangsten van vrienden tellen half zo zwaar mee als die van jou.':'Vangsten van vrienden tellen mee zodra je met vrienden verbonden bent. Alleen hun openbare vangsten worden gebruikt, half zo zwaar als die van jou.';const S=wSoorten();wKies||={vis:wVis(),i:0};
+ tekenDagen();
+ $('w-tabel').tHead.innerHTML='<tr><th></th>'+wDagen.map((d,i)=>`<th scope="col">${i===0?'Nu':esc(dagNaam(d.dag,i))}<br>${d.dag.getDate()}</th>`).join('')+'</tr>'+weerRijen()+'<tr class="kop"><th>Kans</th><th colspan="7"></th></tr>';
+ $('w-tabel').tBodies[0].innerHTML=S.map(vis=>`<tr><th scope="row">${esc(vis)}</th>${wDagen.map((d,i)=>{const x=dagScore(vis,d);return`<td>${x?`<button style="${kleur(x.s)}" data-vis="${vis}" data-i="${i}" aria-pressed="${wKies?.vis===vis&&wKies.i===i}" aria-label="${vis}, ${dagNaam(d.dag,i,true)}: ${x.s} van 100">${x.s}</button>`:'–'}</td>`}).join('')}</tr>`).join('');
+ $('w-schaal').innerHTML=NIVEAU.map((n,i)=>`<span><i style="--k:${n[2]}"></i>${i*20} tot ${i<4?i*20+19:100}</span>`).join('');
+ tekenDetail()};
+const oordeel=v=>v>=.7?['goed','gunstig']:v>=.4?['matig','matig']:['slecht','ongunstig'];
+const uurT=t=>new Date(t).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+const tekenDagen=()=>{$('w-dagen').innerHTML=wDagen.map((d,i)=>{const x=dagScore(wKies.vis,d);return`<button data-i="${i}" aria-pressed="${i===wKies.i}" aria-label="${esc(dagNaam(d.dag,i,true))}${x?`, ${x.s} van 100`:''}"><b>${d.dag.getDate()}</b><span>${i===0?'vandaag':esc(dagNaam(d.dag,i))}</span><i style="${x?kleur(x.s):''}">${x?x.s:'–'}</i></button>`}).join('');const a=$('w-dagen').querySelector('[aria-pressed=true]');if(a)$('w-dagen').scrollLeft=a.offsetLeft-$('w-dagen').offsetLeft-($('w-dagen').clientWidth-a.offsetWidth)/2};
+const ring=s=>{const o=2*Math.PI*50;return`<svg viewBox="0 0 130 130" role="img" aria-label="Score ${s} van 100"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6db0ff"/><stop offset=".5" stop-color="#0a5cff"/><stop offset="1" stop-color="#0638a8"/></linearGradient><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bccbe2"/><stop offset="1" stop-color="#eaf1fb"/></linearGradient></defs><circle cx="65" cy="65" r="50" fill="#fff" stroke="url(#rb)" stroke-width="13"/><circle cx="65" cy="65" r="50" fill="none" stroke="url(#rg)" stroke-width="13" stroke-linecap="${s>2?'round':'butt'}" stroke-dasharray="${o*s/100} ${o}" transform="rotate(-90 65 65)"/><circle cx="65" cy="65" r="38" fill="none" stroke="#7fb0ff" stroke-width="2.4" stroke-dasharray="1 4.426"/><text x="65" y="77" text-anchor="middle" font-size="34" font-weight="800" fill="#071b3d" letter-spacing="-1">${s}</text></svg>`};
+/* maantijden: groot rond de hoogste en laagste stand (2,5 uur), klein rond opkomst en ondergang (1 uur en 40 minuten) */
+const maanTijden=(dag,l)=>{const a=dag.getTime(),b=new Date(dag.getFullYear(),dag.getMonth(),dag.getDate()+1).getTime(),D=[-1,0,1].map(q=>banen(maanCo,new Date(dag.getFullYear(),dag.getMonth(),dag.getDate()+q),l.lat,l.lon,.133)),f=(k,h)=>D.flatMap(d=>k.flatMap(x=>d[x])).filter(t=>Math.min(t+h,b)-Math.max(t-h,a)>=18e5).sort((x,y)=>x-y).map(t=>`${uurT(t-h)} – ${uurT(t+h)}`);return{groot:f(['hoog','laag'],45e5),klein:f(['op','onder'],3e6),op:D[1].op[0],onder:D[1].onder[0]}};
+const maanSvg=(k,was)=>{const R=46,rx=R*Math.abs(1-2*k);return`<svg viewBox="-60 -52 120 104" role="img" aria-label="Maan, ${Math.round(k*100)} procent verlicht"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9c7dc"/></linearGradient></defs><circle r="${R}" fill="#1b2c4d"/><path transform="scale(${was?1:-1} 1)" d="M0 ${-R}A${R} ${R} 0 0 1 0 ${R}A${rx} ${R} 0 0 ${k<.5?0:1} 0 ${-R}Z" fill="url(#mg)"/><g fill="#8ea2c2" opacity=".35"><circle cx="${was?18:-18}" cy="-14" r="7"/><circle cx="${was?26:-26}" cy="10" r="5"/><circle cx="${was?12:-12}" cy="22" r="4"/></g></svg>`};
+const maanNaam=(k,w)=>k<.03?'Nieuwe maan':k>.97?'Volle maan':Math.abs(k-.5)<.06?(w?'Eerste kwartier':'Laatste kwartier'):w?'Wassende maan':'Afnemende maan';
+const zonSvg=p=>{const h=Math.PI*(1-p),x=80+62*Math.cos(h),y=84-62*Math.sin(h),op=p>=0&&p<=1;return`<svg viewBox="0 0 160 104" aria-hidden="true"><path d="M18 84a62 62 0 0 1 124 0" fill="none" stroke="#7fb0ff" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><path d="M6 84h148" stroke="#b9c8df" stroke-width="2"/><path d="M46 84a34 34 0 0 1 68 0Z" fill="#cfe1ff"/>${op?`<circle cx="${x}" cy="${y}" r="16" fill="#ffc42e" opacity=".3"/><circle cx="${x}" cy="${y}" r="10" fill="#ffb71b" stroke="#fff" stroke-width="2"/>`:''}</svg>`};
+const tekenDetail=()=>{const el=$('w-dag'),d=wDagen[wKies.i],x=d&&dagScore(wKies.vis,d),vis=wKies.vis;if(!x)return el.innerHTML='<section class="part"><p style="margin:0">Voor deze dag is nog geen voorspelling.</p></section>';const{w,T,P,W,L,R}=x.best,[,b0,c0]=VM[vis][0],li=w.licht,top=li.indexOf(Math.max(...li)),we=d.weer;
+ const rij=(n,t,v)=>{const[k,o]=oordeel(v);return`<div class="reden"><span><b>${n}</b><br>${t}</span><b class="${k}">${o}</b></div>`};
+ const storm=Math.max(...x.delen.filter(Boolean).map(q=>q.w.max)),mt=maanTijden(d.dag,wLoc),z=banen(zonCo,d.dag,wLoc.lat,wLoc.lon,-.833),zo=z.op[0],zn=z.onder[0],mf=maanFase(d.dag.getTime()+432e5),duur=zo&&zn?Math.round((zn-zo)/6e4):0,titel=dagNaam(d.dag,wKies.i,true),tijd=(n,a)=>`<div class="tijd"><span>${n}</span>${a.length?a.join('<br>'):'geen'}</div>`;
+ const waarde=(n,v)=>v==null?'':`<div><span>${n}</span><b>${v}</b></div>`;
+ el.innerHTML=`${bft(storm)>=7?`<p class="let">Er wordt harde wind verwacht (${bft(storm)} Bft). Ga niet met de boot het water op.</p>`:''}
+ <section class="part"><h2>Kans op ${esc((VMN[vis]||vis).toLowerCase())}</h2><div class="ring">${tijd('Grote tijden',mt.groot)}<div class="rond">${ring(x.s)}</div>${tijd('Kleine tijden',mt.klein)}</div>
+ <p class="oordeel">${niveau(x.s)[1]}<span>${esc(titel)}, beste moment: ${DEEL[x.best.i].toLowerCase()}</span></p>
+ <div class="delen4" style="margin:0">${x.delen.map((q,i)=>`<div style="${q?kleur(q.s):'--k:#eef1f6;--t:#5c6b84'}">${DEEL[i]}<b>${q?q.s:'–'}</b></div>`).join('')}</div></section>
+ ${we?`<section class="part"><h2>Weer</h2><div class="weerkop"><svg viewBox="0 0 24 24" aria-hidden="true">${WI[weerSoort(we)][1]}</svg><div><div class="num">${Math.round(we.nu??we.max)} °C</div><span class="dim">${we.nu!=null?'nu, ':''}${WI[weerSoort(we)][0]}</span></div><div class="mm">max ${Math.round(we.max)} °C<span>min ${Math.round(we.min)} °C</span></div></div>
+ <div class="waarden">${waarde('Wind',`${DIRS[Math.round(we.ri/22.5)%16]} ${bft(we.wind)} Bft`)}${waarde('Luchtdruk',we.druk==null?null:`${Math.round(we.druk)} hPa, ${we.ddruk>=2?'stijgend':we.ddruk<=-2?'dalend':'stabiel'}`)}${waarde('Neerslag',`${we.regen<.1?0:nl(we.regen)} mm`)}${waarde('Kans op neerslag',we.kans==null?null:Math.round(we.kans)+'%')}${waarde('Luchtvochtigheid',we.vocht==null?null:Math.round(we.vocht)+'%')}${waarde('UV-index',we.uv==null?null:nl(we.uv,0))}</div></section>`:''}
+ <div class="hemel"><section class="part"><h2>Zon</h2>${zonSvg(wKies.i===0&&zo?(Date.now()-zo)/(zn-zo):.5)}<dl><dt>Zonsopgang</dt><dd>${zo?uurT(zo):'geen'}</dd><dt>Zonsondergang</dt><dd>${zn?uurT(zn):'geen'}</dd><dt>Daglengte</dt><dd>${Math.floor(duur/60)} u ${duur%60} min</dd></dl></section>
+ <section class="part"><h2>Maan</h2>${maanSvg(mf.deel,mf.wassend)}<dl><dt>${maanNaam(mf.deel,mf.wassend)}</dt><dd>${Math.round(mf.deel*100)}%</dd><dt>Maanopkomst</dt><dd>${mt.op?uurT(mt.op):'geen'}</dd><dt>Maansondergang</dt><dd>${mt.onder?uurT(mt.onder):'geen'}</dd></dl></section></div>
+ <section class="part"><h2>Waarom deze score?</h2><p class="dim" style="margin:-8px 0 6px">Omstandigheden in de ${DEEL[x.best.i].toLowerCase()}, het beste moment</p>
+ ${rij('Watertemperatuur',`ongeveer ${nl(w.water,0)} °C (geschat)${w.water<b0?', aan de koude kant':w.water>c0?', aan de warme kant':', ideaal'}`,T)}${rij('Luchtdruk',`${Math.round(w.druk)} hPa, ${w.ddruk<=-2?'dalend':w.ddruk>=2?'stijgend':'stabiel'}`,P)}${rij('Wind',`${DIRS[Math.round(w.ri/22.5)%16]} ${bft(w.wind)} Bft`,W)}${rij('Licht',['zonnig','bewolkt','schemering','donker'][top],L)}${rij('Neerslag',w.regen<.05?'droog':`${nl(w.regen)||'0,1'} mm per uur`,R)}${vangstUitleg(vis,x)}</section>`};
+$('w-dagen').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;wKies={...wKies,i:+b.dataset.i};tekenTabel()};
+const wVisOpties=()=>{$('w-vis').innerHTML=Object.keys(VM).map(v=>`<option value="${v}">${VMN[v]||v}</option>`).join('');$('w-vis').value=wKies?.vis||wVis()};
+const wZetVis=(vis,i)=>{schrijf(WV,vis);wKies={vis,i};$('w-vis').value=vis;if(wDagen&&!$('w-overzicht').hidden)tekenTabel()};
+$('w-vis').onchange=e=>wZetVis(e.target.value,wKies?.i||0);
+$('w-tabel').onclick=e=>{const b=e.target.closest('[data-vis]');if(!b)return;wZetVis(b.dataset.vis,+b.dataset.i);$('w-dagen').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const laadVoorspelling=async()=>{const t=++wTok2;$('w-overzicht').hidden=true;if(!wLoc)return $('w-msg').textContent='Kies een locatie of gebruik je huidige locatie.';$('w-msg').textContent='Voorspelling ophalen…';
+ try{const h=await haalVoorspelling(wLoc);if(t!==wTok2)return;wDagen=weerDelen(h);$('w-msg').textContent='';$('w-overzicht').hidden=false;tekenTabel()}catch(e){if(t===wTok2)$('w-msg').textContent='De voorspelling kon niet worden opgehaald. Controleer je verbinding en kies de locatie opnieuw.'}};
+const wOpties=()=>{const a=wLocs(),k=l=>l.lat+','+l.lon;if(wLoc&&!a.some(l=>k(l)===k(wLoc)))a.unshift(wLoc);$('w-loc').innerHTML=(wLoc?'':'<option value="">Kies een locatie</option>')+a.map((l,i)=>`<option value="${i}">${esc(l.naam)}</option>`).join('')+'<option value="gps">Mijn huidige locatie</option><option value="nieuw">+ Locatie toevoegen</option>';$('w-loc').value=wLoc?String(a.findIndex(l=>k(l)===k(wLoc))):'';$('w-loc').lijst=a};
+const drawVoorspelling=()=>{board();wLoc=wStandaard();wKies=null;wVisOpties();wOpties();if(wLoc)laadVoorspelling();else wGps()};
+const wZet=l=>{const z=wLocs().find(x=>x.lat===l.lat&&x.lon===l.lon);wLoc={naam:z?z.naam:l.naam,lat:l.lat,lon:l.lon};schrijf(WL,wLoc);wOpties();laadVoorspelling()};
+$('w-loc').onchange=e=>{const v=e.target.value;if(v==='nieuw')return go('locaties');if(v!=='gps')return $('w-loc').lijst[v]&&wZet($('w-loc').lijst[v]);wGps()};
+const wGps=()=>{const t=++wTok2;$('w-overzicht').hidden=true;$('w-msg').textContent='Locatie bepalen…';const mis=()=>{if(t===wTok2){wOpties();if(wLoc)$('w-overzicht').hidden=!wDagen;$('w-msg').textContent='Je locatie is niet beschikbaar. Kies een opgeslagen locatie of voeg er een toe.'}};if(!navigator.geolocation)return mis();
+ navigator.geolocation.getCurrentPosition(async q=>{const l={lat:+q.coords.latitude.toFixed(3),lon:+q.coords.longitude.toFixed(3),naam:'Huidige locatie'};try{l.naam=await plaatsBij(l)||l.naam}catch(x){}if(t===wTok2&&view==='voorspelling')wZet(l)},mis,{timeout:15000,maximumAge:3e5})};
+/* menu rechtsboven */
+const menu=o=>{if(o){ava('m-ava',true);$('m-naam').textContent=inst.profiel.naam||accNaam||'Instellingen'}$('m-lijst').hidden=!o;$('m-knop').setAttribute('aria-expanded',o)};
+$('m-knop').onclick=e=>{e.stopPropagation();menu($('m-lijst').hidden)};
+document.addEventListener('click',e=>{if(!e.target.closest('#m-lijst')||e.target.closest('button'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('m-lijst').hidden){menu(false);$('m-knop').focus()}});
+const alles=v=>{const old=data;data=data.map(c=>({...c,openbaar:v}));if(!save()){data=old;return}draw();toast(v?'Alle vangsten staan op openbaar.':'Alle vangsten staan op privé.','Ongedaan maken',()=>{const m=new Map(old.map(c=>[c.id,c.openbaar]));data=data.map(c=>m.has(c.id)?{...c,openbaar:m.get(c.id)}:c);save();draw()})};
+$('allesop').onclick=()=>alles(true);$('allesprive').onclick=()=>alles(false);
+
+/* ---------- accounts, beheer en synchronisatie (alleen als config.js een Firebase-project bevat) ---------- */
+let admin=false, users=[], au=null, db=null, appUrl=location.origin+location.pathname;
+const poort=(stand,t='')=>{document.body.classList.toggle('dicht',stand!=='open');$('poort').hidden=stand==='open';$('login').hidden=stand!=='login';$('p-uit').hidden=stand!=='geen';$('p-titel').textContent={login:'Inloggen',geen:'Geen toegang',wacht:'Een moment'}[stand]||'';$('p-msg').textContent=t;board()};
+const FOUT={'auth/network-request-failed':'Geen verbinding met internet.','auth/too-many-requests':'Te vaak geprobeerd. Wacht een paar minuten.','auth/invalid-email':'Vul een geldig e-mailadres in.','auth/missing-email':'Vul een e-mailadres in.','auth/user-disabled':'Dit account is uitgeschakeld.','auth/email-already-in-use':'Er bestaat al een account met dit e-mailadres. Staat deze persoon niet in de lijst hieronder? Verwijder het account dan eerst in Firebase bij Authentication.','auth/operation-not-allowed':'Inloggen met e-mail staat nog uit in Firebase bij Authentication.','auth/admin-restricted-operation':'Accounts aanmaken staat uit in Firebase bij Authentication, Settings, User actions.','permission-denied':'Firebase weigert dit. Controleer of je beheerder bent en of de regels zijn gepubliceerd.',unavailable:'Geen verbinding met de database. Probeer het opnieuw.'};
+/* de knop in de mail brengt iemand terug naar de app; dat werkt alleen als het webadres in Firebase is toegestaan */
+const mailLink=async m=>{try{await au.sendPasswordResetEmail(m,{url:appUrl})}catch(e){if(!/continue-uri/.test(e.code||''))throw e;await au.sendPasswordResetEmail(m)}};
+const drawBeheer=()=>{$('g-lijst').innerHTML=users.length?users.map(u=>`<div class="user"><div><b>${esc(u.naam)}</b><br>${esc(u.email)}<br><span class="${u.actief?'dim':'err'}">${u.actief?'Heeft toegang':'Toegang ingetrokken'}</span></div><div class="row">${u.actief?`<button data-mail="${esc(u.id)}">Mail opnieuw sturen</button>`:''}<button data-toegang="${esc(u.id)}">${u.actief?'Toegang intrekken':'Toegang teruggeven'}</button></div></div>`).join(''):'<p>Je hebt nog niemand toegevoegd.</p>'};
+const uitnodiging=u=>`Hoi ${u.naam}, je kunt mijn karper-app CarpDash gebruiken. Je krijgt een e-mail op ${u.email} om een wachtwoord te kiezen (kijk ook bij ongewenste e-mail). Daarna log je hier in: ${appUrl}`;
+$('g-lijst').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const u=users.find(x=>x.id===(b.dataset.mail||b.dataset.toegang));if(!u)return;b.disabled=true;
+ try{if(b.dataset.mail){await mailLink(u.email);toast(`E-mail gestuurd naar ${u.email}.`)}
+  else{const zet=async v=>{await db.runTransaction(async t=>t.update(db.collection('gebruikers').doc(u.id),{actief:v}))};const v=!u.actief;await zet(v);toast(v?`${u.naam} heeft weer toegang.`:`Toegang van ${u.naam} is ingetrokken.`,'Ongedaan maken',()=>zet(!v).catch(()=>toast('Ongedaan maken is niet gelukt.')))}}
+ catch(x){toast(FOUT[x.code]||'Dat is niet gelukt. Controleer je verbinding en probeer het opnieuw.')}finally{b.disabled=false}};
+$('nieuwgebr').onsubmit=async e=>{e.preventDefault();const naam=$('g-naam').value.trim().slice(0,80),email=$('g-mail').value.trim().toLowerCase(),f=t=>$('g-fout').textContent=t;f('');$('g-klaar').hidden=true;
+ if(!naam){f('Vul een naam in.');return $('g-naam').focus()}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){f('Vul een geldig e-mailadres in.');return $('g-mail').focus()}
+ const k=$('g-maak');k.disabled=true;k.textContent='Bezig…';let app2,nieuw;
+ try{
+  /* een tweede, tijdelijke verbinding, zodat jij zelf ingelogd blijft; het willekeurige wachtwoord ziet niemand */
+  app2=firebase.initializeApp(window.FB,'aanmaken');const a2=app2.auth();window.FB_TEST?.(a2);await a2.setPersistence(firebase.auth.Auth.Persistence.NONE);
+  const ww=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(30))))+'aA1!';
+  nieuw=(await a2.createUserWithEmailAndPassword(email,ww)).user;
+  await db.runTransaction(async t=>t.set(db.collection('gebruikers').doc(nieuw.uid),{naam,email,actief:true,aangemaakt:new Date().toISOString()}));
+  nieuw=null;let gemaild=true;try{await mailLink(email)}catch(x){gemaild=false}
+  $('g-tekst').textContent=gemaild?`${naam} is aangemaakt. Er is een e-mail gestuurd naar ${email}. De link daarin is beperkt geldig; stuur zo nodig een nieuwe.`:`${naam} is aangemaakt, maar de e-mail is niet verstuurd. Kies hieronder 'Mail opnieuw sturen'.`;
+  $('g-kopie').onclick=async()=>{const t=uitnodiging({naam,email});try{await navigator.clipboard.writeText(t);toast('Uitnodiging gekopieerd. Plak hem in WhatsApp of e-mail.')}catch(x){$('g-tekst').textContent=t}};
+  $('g-klaar').hidden=false;$('g-naam').value=$('g-mail').value='';
+ }catch(x){if(nieuw)await nieuw.delete().catch(()=>{});f(FOUT[x.code]||'Aanmaken is niet gelukt. Probeer het opnieuw.')}
+ finally{if(app2)await app2.delete().catch(()=>{});k.disabled=false;k.textContent='Gebruiker aanmaken'}};
+
+const laad=u=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=no;document.head.append(x)});
+const cloud=async()=>{poort('wacht','De app wordt geladen…');
+ try{for(const n of['app','auth','firestore'])await laad(`lib/firebase-${n}-compat.js`);firebase.initializeApp(window.FB);au=firebase.auth();db=firebase.firestore();au.languageCode='nl';window.FB_TEST?.(au)}
+ catch(e){return poort('wacht','De app kon niet laden. Controleer je verbinding en open de app opnieuw.')}
+ const klaar=db.enablePersistence({synchronizeTabs:true}).catch(()=>{});let stops=[],sessie=0,wachtend=false;
+ const stop=()=>{stops.forEach(f=>f());stops=[];CL=null;admin=false;users=[];data=[];last=new Map();fotoCache.clear();inst=schoonInst();lastInst=JSON.stringify(inst);$('s-beheer').hidden=true};
+ const uitloggen=async()=>{if(wachtend)return toast('Er staan nog wijzigingen op dit toestel die niet zijn bijgewerkt. Maak eerst verbinding met internet.');stop();sessie++;try{localStorage.removeItem(WL);localStorage.removeItem(WV);localStorage.removeItem(WC)}catch(e){}await au.signOut();try{await db.terminate();await db.clearPersistence()}catch(e){}location.reload()};
+ $('acc-uit').onclick=$('p-uitlog').onclick=uitloggen;
+ $('acc-ww').onclick=async()=>{const m=au.currentUser?.email;try{await mailLink(m);toast(`Er is een e-mail gestuurd naar ${m} om een nieuw wachtwoord te kiezen.`)}catch(e){toast(FOUT[e.code]||'De e-mail is niet verstuurd. Probeer het later opnieuw.')}};
+ $('login').onsubmit=async e=>{e.preventDefault();const m=$('l-mail').value.trim(),w=$('l-ww').value;$('l-fout').textContent='';if(!m||!w)return $('l-fout').textContent='Vul je e-mailadres en wachtwoord in.';try{await au.signInWithEmailAndPassword(m,w);$('l-ww').value=''}catch(x){$('l-fout').textContent=FOUT[x.code]||'Het e-mailadres of wachtwoord klopt niet.'}};
+ $('l-reset').onclick=async()=>{const m=$('l-mail').value.trim(),t='Als dit adres bekend is, krijg je een e-mail om een wachtwoord te kiezen.';if(!m)return $('l-fout').textContent='Vul eerst je e-mailadres in.';$('l-fout').textContent='';try{await mailLink(m);$('p-msg').textContent=t}catch(x){x.code==='auth/user-not-found'?$('p-msg').textContent=t:$('l-fout').textContent=FOUT[x.code]||'De e-mail is niet verstuurd.'}};
+ $('f-waar').textContent='Je vangsten staan in je account en zijn te zien op elk toestel waarop je inlogt.';
+ au.onAuthStateChanged(async u=>{await klaar;const s=++sessie;stop();if(!u)return poort('login','Heb je nog geen account? Vraag de beheerder om een uitnodiging.');
+  poort('wacht','Je vangsten worden geladen…');$('acc-wie').textContent='Ingelogd als '+(u.email||'');
+  const mijn=db.collection('gebruikers').doc(u.uid),col=mijn.collection('vangsten'),instDoc=mijn.collection('instellingen').doc('app');fotoDoc=k=>mijn.collection('fotos').doc(k);
+  const fout=e=>toast(e.code==='permission-denied'?'Niet opgeslagen: je hebt geen toegang.':'Niet opgeslagen. Probeer het opnieuw.');
+  /* beheerder ben je als beheerders/<jouw id> bestaat; dat kan alleen in de Firebase-console worden aangemaakt */
+  let baas=false;try{baas=(await db.collection('beheerders').doc(u.uid).get()).exists}catch(e){}
+  if(s!==sessie)return;admin=baas;$('s-beheer').hidden=!baas;
+  let bezig=false;const start=()=>{if(bezig)return;bezig=true;
+   CL=()=>{const nu=new Map(data.map(c=>[c.id,JSON.stringify(schoon(c))]));nu.forEach((j,id)=>{if(last.get(id)!==j)col.doc(id).set(JSON.parse(j)).catch(fout)});last.forEach((j,id)=>{if(!nu.has(id))col.doc(id).delete().catch(fout)});last=nu;const ij=JSON.stringify(inst);if(ij!==lastInst){lastInst=ij;instDoc.set(JSON.parse(ij)).catch(fout)}return true};
+   let eerste=true;
+   stops.push(col.onSnapshot({includeMetadataChanges:true},q=>{if(s!==sessie)return;wachtend=q.metadata.hasPendingWrites;if(eerste&&q.metadata.fromCache&&!q.size&&navigator.onLine)return;
+     if(!eerste&&!q.docChanges().length)return;data=q.docs.map(d=>({...d.data(),id:d.id})).filter(goed).map(schoon);last=new Map(data.map(c=>[c.id,JSON.stringify(c)]));if(eerste){eerste=false;poort('open');go(view==='nieuw'?'start':view,null,true);fill();wis()}else if(view!=='nieuw')draw()},
+    e=>{if(s===sessie)poort('geen','Je vangsten zijn niet bereikbaar. Log opnieuw in of vraag de beheerder om hulp.')}));
+   stops.push(instDoc.onSnapshot(d=>{inst=schoonInst(d.data());lastInst=JSON.stringify(inst);if(['vrienden','profiel','delen','meldingen','locaties','montages','aas'].includes(view)&&!document.activeElement?.matches('input,select'))draw()},()=>{}));
+   if(baas)stops.push(db.collection('gebruikers').onSnapshot(q=>{users=q.docs.map(d=>({naam:S(d.data().naam),email:S(d.data().email),actief:d.data().actief===true,id:d.id})).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));if(view==='beheer')drawBeheer()},()=>{}))};
+  const weg=()=>{sessie++;stop();dirty=false;poort('geen','Dit account heeft geen toegang tot de app. Vraag de beheerder om je toe te voegen.')};
+  if(baas)start();else stops.push(mijn.onSnapshot(d=>{if(s!==sessie)return;if(d.exists&&d.data().actief===true){accNaam=S(d.data().naam);start()}else if(d.metadata.fromCache)poort('wacht','Wachten op verbinding met internet…');else weg()},()=>{if(s===sessie)weg()}))})};
+
+/* ---------- navigatie ---------- */
+const VIEWS={start:drawStart,lijst:drawList,nieuw:drawForm,cijfers:drawStats,vrienden:drawVrienden,profiel:drawProfiel,delen:drawDelen,meldingen:drawMeldingen,locaties:drawLocaties,montages:drawMontages,aas:drawAas,voorspelling:drawVoorspelling,beheer:()=>{topBoard();drawBeheer()}};
+const draw=()=>VIEWS[view]();
+const go=(v,c,pop)=>{if($('snel').open)$('snel').close();snelTerug();if(v==='beheer'&&!admin)v='start';if(v==='nieuw'&&view!=='nieuw')back=view;if(!pop&&v!==view)history.pushState({v},'');if(v==='locaties'&&view!=='locaties'){kLeeg();kKaart(false)}if(v==='montages'&&view!=='montages')oLeeg();if(v==='aas'&&view!=='aas')aLeeg();view=v;Object.keys(VIEWS).forEach(x=>$('v-'+x).hidden=x!==v);$('foot').hidden=v!=='lijst'&&v!=='cijfers';const n=v==='cijfers'?'lijst':v;document.querySelectorAll('nav button').forEach(b=>b.dataset.go===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('toast').hidden=true;v==='nieuw'?openForm(c):draw();scrollTo(0,0)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b||b.dataset.go===view)return;view==='nieuw'?leave(b.dataset.go):go(b.dataset.go)});
+history.replaceState({v:'start'},'');
+addEventListener('popstate',e=>{let v=e.state?.v;if(!VIEWS[v])v='start';if(v==='nieuw')v='lijst';view==='nieuw'?leave(v,true):go(v,null,true)});
+go('start');if(!storeOk)toast('Deze browser staat opslaan niet toe. Vangsten blijven dan niet bewaard.');
+if(CLOUD)cloud();else{fill();wis()}
+}
+</script>
+<script>if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
