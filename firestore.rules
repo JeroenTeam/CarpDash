@@ -116,6 +116,15 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Alleen het aantal vangsten per gebruiker, voor het totaal van de eigenaar en wie gebruikers beheert.
+    match /tellingen/{uid} {
+      allow read: if ingelogd() && request.auth.uid == uid && toegang() || beheerder() || uitnodiger();
+      allow create, update: if ingelogd() && request.auth.uid == uid && toegang()
+        && request.resource.data.keys().hasOnly(['aantal'])
+        && request.resource.data.aantal is int && request.resource.data.aantal >= 0 && request.resource.data.aantal <= 100000;
+      allow delete: if false;
+    }
+
     // Vriendschapsverzoek: alleen de afzender en de ontvanger zien het.
     match /verzoeken/{id} {
       allow read, delete: if toegang()

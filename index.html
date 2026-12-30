@@ -248,6 +248,14 @@ footer button,#naarcijfers button,.tools #fknop:not([data-aan]){background:linea
 .podium .p1 .blok{height:124px;font-size:48px;background:linear-gradient(100deg,#d99a06,#ffe58a 42%,#f3bd1d 60%,#c98703);color:#5a3b00}.podium .p3 .blok{height:60px;background:linear-gradient(100deg,#a8622c,#f0b98a 42%,#c98148 60%,#955021);color:#4a2204}
 .podium .leeg{color:var(--dim);font-size:14px}.podium+.rlijst{border-top:4px solid #b9c8df}
 .rlijst{display:grid;gap:14px;padding-top:16px}.rlijst .catch{cursor:default}.plek{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:800;font-size:15px;color:#24364f;background:linear-gradient(120deg,#a9b9cf,#eef3fa 50%,#93a5bf)}.plek.n1{color:#5a3b00;background:linear-gradient(120deg,#e0a30f,#ffe58a 50%,#d6950a)}.plek.n3{color:#4a2204;background:linear-gradient(120deg,#b5703a,#f0b98a 50%,#a8622c)}
+/* tellers en kans op de startpagina */
+#v-start button{position:relative}.tel{position:absolute;top:20px;right:16px;display:flex;gap:6px}.tel b,.tel i{font-style:normal;font-weight:800;font-size:17px;min-width:36px;height:34px;padding:0 9px;border-radius:11px;display:grid;place-items:center}
+.tel b{color:#fff;background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}.tel i{color:#0b3a94;background:linear-gradient(#e3efff,#c4dcff);box-shadow:inset 0 1px #fff,0 0 0 1px #9fc3f7}
+#v-start [data-nieuw]::after{top:auto;bottom:20px;right:16px;box-sizing:border-box}
+#v-start .vt{display:grid;gap:2px;min-width:0;flex:1}#t-niveau{margin-top:4px;font-size:16px}#t-niveau:empty,#t-moment:empty{display:none}#t-moment{font-size:14px;line-height:1.35}
+#t-ring{flex:none;width:104px;margin:-6px -4px -6px 0}#v-start #t-ring svg{display:block;width:100%;height:auto;padding:0;border-radius:0;background:none;box-shadow:none;stroke-width:0;order:0}
+@media(max-width:359px){.tel b,.tel i{font-size:14px;min-width:28px;height:28px;padding:0 6px;border-radius:9px}.tel{gap:4px;right:12px}#t-ring{width:88px}#v-start #s-voor>svg{display:none}}
+@media(min-width:760px){.tel{top:24px;right:20px}#v-start #t-ring{position:absolute;top:14px;right:14px;margin:0;width:100px}#v-start .vt{flex:none}#v-start button,#v-start button.main{min-height:222px}}
 /* instellingenmenu */
 #menu{position:relative}@media(min-width:760px){nav{margin-left:auto}}
 #m-knop{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:14px;color:#fff;background:linear-gradient(#ffffff59,#ffffff24 50%,#ffffff17 51%,#ffffff40);box-shadow:inset 0 1px #ffffff8c,0 0 0 1px #ffffff59}
@@ -350,9 +358,9 @@ body.dicht #menu{display:none}
 </div>
 <div id="v-start">
   <button class="main" data-go="nieuw"><span><span class="num">Nieuwe vangst toevoegen</span></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 7v26M7 20h26"/></svg></button>
-  <button data-go="voorspelling" id="s-voor"><span><span class="num">Voorspelling</span></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 25a7 7 0 0 1 1-14 10 10 0 0 1 19 3 6 6 0 0 1-1 11Z"/><path d="M13 32v.1M20 31v3M27 32v.1"/></svg></button>
-  <button data-go="lijst"><span><span class="num">Vangsten</span></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 20c6-9 17-10 25-2l9-6c-2 5-2 11 0 16l-9-6c-8 8-19 7-25-2Z"/><path d="M11 18v.1"/></svg></button>
-  <button data-go="vrienden"><span><span class="num">Vrienden</span></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="13" r="6"/><path d="M4 33c0-8 5-11 11-11s11 3 11 11M26 7.5a6 6 0 0 1 0 11M30 23c4 1 6 5 6 10"/></svg></button>
+  <button data-go="voorspelling" id="s-voor"><span class="vt"><span class="num">Voorspelling</span><b id="t-niveau"></b><span class="dim" id="t-moment"></span></span><span id="t-ring" hidden></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 25a7 7 0 0 1 1-14 10 10 0 0 1 19 3 6 6 0 0 1-1 11Z"/><path d="M13 32v.1M20 31v3M27 32v.1"/></svg></button>
+  <button data-go="lijst"><span><span class="num">Vangsten</span></span><span class="tel" id="t-vangst" aria-hidden="true"></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 20c6-9 17-10 25-2l9-6c-2 5-2 11 0 16l-9-6c-8 8-19 7-25-2Z"/><path d="M11 18v.1"/></svg></button>
+  <button data-go="vrienden"><span><span class="num">Vrienden</span></span><span class="tel" id="t-vriend" aria-hidden="true"></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="13" r="6"/><path d="M4 33c0-8 5-11 11-11s11 3 11 11M26 7.5a6 6 0 0 1 0 11M30 23c4 1 6 5 6 10"/></svg></button>
 </div>
 
 <div id="v-lijst">
@@ -812,7 +820,7 @@ const gezien=()=>{try{const v=JSON.parse(localStorage.getItem(gzKey()));return A
 const vId=c=>c.van+'/'+c.id,vOpen=()=>vriendVangsten.filter(c=>c.openbaar);
 const allesGezien=()=>{try{localStorage.setItem(gzKey(),JSON.stringify(vOpen().map(vId)))}catch(e){}stip()};
 const nieuwe=()=>{const g=gezien();return g&&inst.meldingen?vOpen().filter(c=>!g.has(vId(c))):[]};
-const stip=()=>{const n=nieuwe().length;document.querySelectorAll('nav [data-go=lijst],#v-start [data-go=lijst]').forEach(b=>{if(n){b.dataset.nieuw=n>99?'99+':n;b.setAttribute('aria-label',`Vangsten, ${n} nieuw van vrienden`)}else{delete b.dataset.nieuw;b.removeAttribute('aria-label')}})};
+const stip=()=>{const n=nieuwe().length;document.querySelectorAll('nav [data-go=lijst],#v-start [data-go=lijst]').forEach(b=>{if(n){b.dataset.nieuw=n>99?'99+':n;b.setAttribute('aria-label',`Vangsten, ${n} nieuw van vrienden`)}else{delete b.dataset.nieuw;b.removeAttribute('aria-label')}});tellers()};
 /* aanroepen zodra de vangsten van gekoppelde vrienden binnenkomen of wijzigen */
 const vriendenBij=lijst=>{const oud=new Set(vOpen().map(vId));vriendVangsten=lijst;if(!gezien()||!inst.meldingen)allesGezien();
  const n=nieuwe().filter(c=>!oud.has(vId(c))),kijk=()=>{wie='vriend';filterWis();$('sort').value='nieuw';view==='lijst'?draw():view==='nieuw'?leave('lijst'):go('lijst')};
@@ -885,7 +893,15 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 /* ---------- start en vrienden ---------- */
 const topBoard=board;
 const aantal=n=>n===1?'1 vangst':`${n} vangsten`;
-const drawStart=topBoard;
+/* ---------- startpagina: tellers en de kans van vandaag ---------- */
+let tellingen=new Map(),tTok=0;
+/* beheerders zien het totaal van alle gebruikers (alleen aantallen); anderen hun eigen vangsten plus de openbare van vrienden */
+const totaal=()=>{const vr=vOpen();if(!admin&&!nodigt)return data.length+vr.length;const ik=au?.currentUser?.uid;let n=data.length;tellingen.forEach((v,u)=>{if(u!==ik)n+=v});return n+vr.filter(c=>!tellingen.has(c.van)).length};
+const tellers=()=>{const n=data.length,t=totaal(),v=vrienden.length,nw=nieuwe().length,vz=verz.in.length;$('t-vangst').innerHTML=`<b>${n}</b><i>${t}</i>`;$('t-vriend').innerHTML=`<b>${v}</b>`;
+ document.querySelector('#v-start [data-go=lijst]').setAttribute('aria-label',`Vangsten, ${n} van jou, ${t} in totaal${nw?`, ${nw} nieuw van vrienden`:''}`);document.querySelector('#v-start [data-go=vrienden]').setAttribute('aria-label',`Vrienden, ${v} gekoppeld${vz?`, ${vz} ${vz===1?'verzoek':'verzoeken'}`:''}`)};
+const kansVandaag=async()=>{const t=++tTok,l=wStandaard(),zet=(x,n,m)=>{$('t-ring').hidden=!x;$('t-ring').innerHTML=x?ring(x.s,'s'):'';$('t-niveau').textContent=n;$('t-moment').textContent=m};if(!l)return zet(null,'','Kies een locatie om je kans van vandaag te zien');
+ try{const h=await haalVoorspelling(l);if(t!==tTok)return;const d=weerDelen(h)[0],x=d&&dagScore(wVis(),d);x?zet(x,niveau(x.s)[1],`Vandaag, beste moment: ${DEEL[x.best.i].toLowerCase()}`):zet(null,'','Nog geen voorspelling voor vandaag')}catch(e){if(t===tTok)zet(null,'','Geen verbinding voor de voorspelling')}};
+const drawStart=()=>{topBoard();tellers();kansVandaag()};
 const drawVrienden=()=>{topBoard();tekenVrienden();const n=data.filter(c=>c.openbaar).length;$('deelkort').textContent=data.length?`${n} van je ${aantal(data.length)} ${n===1?'staat':'staan'} op openbaar.`:''};
 /* ---------- vrienden: verzoeken, koppelingen en wat je deelt ---------- */
 const letter=n=>esc([...(n||'?').trim()][0]?.toUpperCase()||'?');
@@ -895,7 +911,7 @@ const tekenVrienden=()=>{const ok=CLOUD&&!vrFout;$('vr-lokaal').hidden=CLOUD;$('
  $('vr-lijst').innerHTML=vrienden.length?vrienden.map(f=>`<div class="user"><div class="vrij"><span class="ava" data-vava="${esc(f.uid)}">${letter(f.naam)}</span><div><b>${esc(f.naam)}</b><br><span class="dim">${f.vangsten.length} openbare ${f.vangsten.length===1?'vangst':'vangsten'}</span></div></div><div class="row">${f.vangsten.length?`<button data-kijk="${esc(f.uid)}">Bekijk vangsten</button>`:''}<button class="plain" data-los="${esc(f.uid)}">Ontkoppelen</button></div></div>`).join(''):'<p style="margin-bottom:0">Je bent nog met niemand gekoppeld.</p>';vrAva($('vr-lijst'));
  $('vr-uit').innerHTML=verz.uit.map(v=>`<div class="user"><div>${esc(v.naar)}<br><span class="dim">Wacht op antwoord</span></div><div class="row"><a class="knopje" target="_blank" rel="noopener noreferrer" href="${esc(waLink(VRWA()))}">Laat het weten via WhatsApp</a><button data-terug="${esc(v.id)}">Verzoek intrekken</button></div></div>`).join('');
  $('vr-dl').innerHTML=users.filter(u=>u.actief).map(u=>`<option value="${esc(u.email)}">${esc(u.naam)}</option>`).join('')};
-const stipV=()=>{const n=verz.in.length;document.querySelectorAll('nav [data-go=vrienden],#v-start [data-go=vrienden]').forEach(b=>{if(n){b.dataset.nieuw=n;b.setAttribute('aria-label',`Vrienden, ${n} ${n===1?'verzoek':'verzoeken'}`)}else{delete b.dataset.nieuw;b.removeAttribute('aria-label')}})};
+const stipV=()=>{const n=verz.in.length;document.querySelectorAll('nav [data-go=vrienden],#v-start [data-go=vrienden]').forEach(b=>{if(n){b.dataset.nieuw=n;b.setAttribute('aria-label',`Vrienden, ${n} ${n===1?'verzoek':'verzoeken'}`)}else{delete b.dataset.nieuw;b.removeAttribute('aria-label')}});tellers()};
 const VRF=e=>e?.code==='permission-denied'?'Dit is niet toegestaan. Ververs de app en probeer het opnieuw.':'Dat is niet gelukt. Controleer je verbinding en probeer het opnieuw.';
 const koppelId=(a,b)=>a<b?a+'_'+b:b+'_'+a;
 const zelfGedaan=new Set();
@@ -921,13 +937,14 @@ let pub=null;
 const deelSync=()=>{if(!pub)return;clearTimeout(pub.t);pub.t=setTimeout(deelNu,250)};
 const deelNu=async()=>{const p=pub;if(!p||!p.data||!p.inst||!p.last||p.prof===undefined)return;if(p.bezig){p.weer=true;return}p.bezig=true;
  const stil=()=>{},wil=new Map(data.filter(c=>c.openbaar).map(c=>[c.id,pubVan(c)])),fotos=new Set([...wil.values()].map(o=>o.foto).filter(Boolean));
+ if(p.tel!==data.length){p.tel=data.length;p.tdoc.set({aantal:p.tel}).catch(()=>{p.tel=-1})}
  try{for(const[id,o]of wil){const l=p.last.get(id);if(l&&vast(l)===vast(o))continue;if(o.foto&&l?.foto!==o.foto){const v=await fotoGet(o.foto,true).catch(()=>'');if(p!==pub)return;if(v)p.fotos.doc(o.foto).set({beeld:v}).catch(stil);else{delete o.foto;if(l&&vast(l)===vast(o))continue}}p.col.doc(id).set(o).catch(stil)}
   p.last.forEach((l,id)=>{if(!wil.has(id))p.col.doc(id).delete().catch(stil);if(l.foto&&!fotos.has(l.foto))p.fotos.doc(l.foto).delete().catch(stil)});
   const pf=inst.profiel,fid=pf.fotoOpenbaar?pf.foto:'',naam=mijnNaam();if(!p.prof||p.prof.naam!==naam||(p.prof.fotoId||'')!==fid){const v=fid?await fotoGet(fid,true).catch(()=>''):'';if(p!==pub)return;const n={naam,fotoId:v?fid:'',foto:v};p.prof=n;p.pdoc.set(n).catch(stil)}
  }finally{p.bezig=false;if(p.weer){p.weer=false;deelSync()}}};
 /* luisteren naar verzoeken, koppelingen en de gedeelde vangsten van vrienden */
 const vriendenStart=(uid,geldig)=>{const af=[],per=new Map(),mij=db.collection('gebruikers').doc(uid),BK='visvangsten.bekend.'+uid;
- pub={col:mij.collection('openbaar'),fotos:mij.collection('openbaarfotos'),pdoc:db.collection('profielen').doc(uid),prof:undefined,last:null,data:false,inst:false};const p=pub;
+ pub={col:mij.collection('openbaar'),fotos:mij.collection('openbaarfotos'),pdoc:db.collection('profielen').doc(uid),tdoc:db.collection('tellingen').doc(uid),tel:-1,prof:undefined,last:null,data:false,inst:false};const p=pub;
  /* bij een weigering zeggen welk onderdeel het is: alles geweigerd = regels nog niet gepubliceerd */
  const mist=new Set(),mis=k=>e=>{if(!geldig()||e?.code!=='permission-denied')return;mist.add(k);vrFout=!admin?'Vrienden koppelen is nog niet beschikbaar.':mist.size===4?'De nieuwe regels zijn nog niet actief in Firebase. Plak ze bij Firestore Database, tabblad Rules, en klik op Publish. Sluit daarna de app en open hem opnieuw.':`Firebase weigert een deel: ${[...mist].join(', ')}. Geef deze melding door.`;if(view==='vrienden')draw()};
  /* een melding pas tonen als de app open is; anders verdwijnt ze bij het openen */
@@ -946,7 +963,7 @@ const vriendenStart=(uid,geldig)=>{const af=[],per=new Map(),mij=db.collection('
   vrienden=a.map(([u,f])=>({uid:u,naam:f.p.naam||'Vriend',foto:f.p.foto,vangsten:f.v.map(c=>({...c,van:u,vanNaam:f.p.naam||'Vriend'}))})).sort((x,y)=>x.naam.localeCompare(y.naam,'nl'));
   /* vangsten die er al waren voor jullie gekoppeld werden, tellen niet als nieuw */
   let bk=[];try{bk=JSON.parse(localStorage.getItem(BK))||[]}catch(e){}const g=gezien(),n=vrienden.filter(f=>!bk.includes(f.uid));if(g&&n.length){n.forEach(f=>f.vangsten.forEach(c=>g.add(vId(c))));try{localStorage.setItem(gzKey(),JSON.stringify([...g]))}catch(e){}}try{localStorage.setItem(BK,JSON.stringify(vrienden.map(f=>f.uid)))}catch(e){}
-  const l=vrienden.flatMap(f=>f.vangsten);if(l.length||vriendVangsten.length)vriendenBij(l);if(view==='ranking')draw();const net=n.find(f=>Date.now()-new Date(per.get(f.uid).sinds)<2592e5&&!zelfGedaan.has(f.uid));if(net&&view!=='nieuw')toast(`Je bent nu gekoppeld met ${net.naam}.`);if(view==='vrienden')draw()};
+  const l=vrienden.flatMap(f=>f.vangsten);if(l.length||vriendVangsten.length)vriendenBij(l);if(view==='ranking')draw();const net=n.find(f=>Date.now()-new Date(per.get(f.uid).sinds)<2592e5&&!zelfGedaan.has(f.uid));if(net&&view!=='nieuw')toast(`Je bent nu gekoppeld met ${net.naam}.`);if(view==='vrienden')draw();tellers()};
  af.push(db.collection('koppels').where('leden','array-contains',uid).onSnapshot(q=>{if(!geldig()||leeg(q)&&!q.size)return;const sinds={},nu=new Set(q.docs.map(d=>{const u=(d.data().leden||[]).find(x=>x!==uid);sinds[u]=S(d.data().sinds);return u}).filter(Boolean));
    per.forEach((f,u)=>{if(!nu.has(u)){f.af.forEach(x=>x());per.delete(u)}});
    nu.forEach(u=>{if(per.has(u))return;const f={v:null,p:null,af:[],sinds:sinds[u]};per.set(u,f);
@@ -1129,7 +1146,7 @@ const tekenTabel=()=>{$('w-vriendtekst').textContent=vrienden.length?'Openbare v
 const oordeel=v=>v>=.7?['goed','gunstig']:v>=.4?['matig','matig']:['slecht','ongunstig'];
 const uurT=t=>new Date(t).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
 const tekenDagen=()=>{$('w-dagen').innerHTML=wDagen.map((d,i)=>{const x=dagScore(wKies.vis,d);return`<button data-i="${i}" aria-pressed="${i===wKies.i}" aria-label="${esc(dagNaam(d.dag,i,true))}${x?`, ${x.s} van 100`:''}"><b>${d.dag.getDate()}</b><span>${i===0?'vandaag':esc(dagNaam(d.dag,i))}</span><i style="${x?kleur(x.s):''}">${x?x.s:'–'}</i></button>`}).join('');const a=$('w-dagen').querySelector('[aria-pressed=true]');if(a)$('w-dagen').scrollLeft=a.offsetLeft-$('w-dagen').offsetLeft-($('w-dagen').clientWidth-a.offsetWidth)/2};
-const ring=s=>{const o=2*Math.PI*50;return`<svg viewBox="0 0 130 130" role="img" aria-label="Score ${s} van 100"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6db0ff"/><stop offset=".5" stop-color="#0a5cff"/><stop offset="1" stop-color="#0638a8"/></linearGradient><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bccbe2"/><stop offset="1" stop-color="#eaf1fb"/></linearGradient></defs><circle cx="65" cy="65" r="50" fill="#fff" stroke="url(#rb)" stroke-width="13"/><circle cx="65" cy="65" r="50" fill="none" stroke="url(#rg)" stroke-width="13" stroke-linecap="${s>2?'round':'butt'}" stroke-dasharray="${o*s/100} ${o}" transform="rotate(-90 65 65)"/><circle cx="65" cy="65" r="38" fill="none" stroke="#7fb0ff" stroke-width="2.4" stroke-dasharray="1 4.426"/><text x="65" y="77" text-anchor="middle" font-size="34" font-weight="800" fill="#071b3d" letter-spacing="-1">${s}</text></svg>`};
+const ring=(s,g='')=>{const o=2*Math.PI*50;return`<svg viewBox="0 0 130 130" role="img" aria-label="Score ${s} van 100"><defs><linearGradient id="rg${g}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6db0ff"/><stop offset=".5" stop-color="#0a5cff"/><stop offset="1" stop-color="#0638a8"/></linearGradient><linearGradient id="rb${g}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bccbe2"/><stop offset="1" stop-color="#eaf1fb"/></linearGradient></defs><circle cx="65" cy="65" r="50" fill="#fff" stroke="url(#rb${g})" stroke-width="13"/><circle cx="65" cy="65" r="50" fill="none" stroke="url(#rg${g})" stroke-width="13" stroke-linecap="${s>2?'round':'butt'}" stroke-dasharray="${o*s/100} ${o}" transform="rotate(-90 65 65)"/><circle cx="65" cy="65" r="38" fill="none" stroke="#7fb0ff" stroke-width="2.4" stroke-dasharray="1 4.426"/><text x="65" y="77" text-anchor="middle" font-size="34" font-weight="800" fill="#071b3d" letter-spacing="-1">${s}</text></svg>`};
 /* maantijden: groot rond de hoogste en laagste stand (2,5 uur), klein rond opkomst en ondergang (1 uur en 40 minuten) */
 const maanTijden=(dag,l)=>{const a=dag.getTime(),b=new Date(dag.getFullYear(),dag.getMonth(),dag.getDate()+1).getTime(),D=[-1,0,1].map(q=>banen(maanCo,new Date(dag.getFullYear(),dag.getMonth(),dag.getDate()+q),l.lat,l.lon,.133)),f=(k,h)=>D.flatMap(d=>k.flatMap(x=>d[x])).filter(t=>Math.min(t+h,b)-Math.max(t-h,a)>=18e5).sort((x,y)=>x-y).map(t=>`${uurT(t-h)} – ${uurT(t+h)}`);return{groot:f(['hoog','laag'],45e5),klein:f(['op','onder'],3e6),op:D[1].op[0],onder:D[1].onder[0]}};
 const maanSvg=(k,was)=>{const R=46,rx=R*Math.abs(1-2*k);return`<svg viewBox="-60 -52 120 104" role="img" aria-label="Maan, ${Math.round(k*100)} procent verlicht"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9c7dc"/></linearGradient></defs><circle r="${R}" fill="#1b2c4d"/><path transform="scale(${was?1:-1} 1)" d="M0 ${-R}A${R} ${R} 0 0 1 0 ${R}A${rx} ${R} 0 0 ${k<.5?0:1} 0 ${-R}Z" fill="url(#mg)"/><g fill="#8ea2c2" opacity=".35"><circle cx="${was?18:-18}" cy="-14" r="7"/><circle cx="${was?26:-26}" cy="10" r="5"/><circle cx="${was?12:-12}" cy="22" r="4"/></g></svg>`};
@@ -1233,7 +1250,7 @@ const cloud=async()=>{poort('wacht','De app wordt geladen…');
     catch(x){const c=x.code||'';if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)){$('l-mail').value=uitn.email;ander("Deze uitnodiging is al gebruikt of niet meer geldig. Log in met je eigen wachtwoord, of kies 'Wachtwoord vergeten'.")}else f(c==='auth/weak-password'?'Kies een sterker wachtwoord.':FOUT[c]||'Dat is niet gelukt. Probeer het opnieuw.')}
     finally{if(a)await a.delete().catch(()=>{});k.disabled=false}}})});
  const klaar=db.enablePersistence({synchronizeTabs:true}).catch(()=>{});let stops=[],sessie=0,wachtend=false;
- const stop=()=>{stops.forEach(f=>f());stops=[];CL=null;admin=nodigt=false;users=[];data=[];last=new Map();fotoCache.clear();inst=schoonInst();lastInst=JSON.stringify(inst);$('s-beheer').hidden=true;vriendVangsten=[];vrienden=[];verz={in:[],uit:[]};vrFout='';mijnMail='';accNaam='';stip();stipV()};
+ const stop=()=>{stops.forEach(f=>f());stops=[];CL=null;admin=nodigt=false;tellingen=new Map();users=[];data=[];last=new Map();fotoCache.clear();inst=schoonInst();lastInst=JSON.stringify(inst);$('s-beheer').hidden=true;vriendVangsten=[];vrienden=[];verz={in:[],uit:[]};vrFout='';mijnMail='';accNaam='';stip();stipV()};
  const uitloggen=async()=>{if(wachtend)return toast('Er staan nog wijzigingen op dit toestel die niet zijn bijgewerkt. Maak eerst verbinding met internet.');stop();sessie++;try{localStorage.removeItem(WL);localStorage.removeItem(WV);localStorage.removeItem(WC)}catch(e){}await au.signOut();try{await db.terminate();await db.clearPersistence()}catch(e){}location.reload()};
  $('acc-uit').onclick=$('p-uitlog').onclick=uitloggen;
  $('acc-ww').onclick=async()=>{const m=au.currentUser?.email;try{await mailLink(m);toast(`Er is een e-mail gestuurd naar ${m} om een nieuw wachtwoord te kiezen.`)}catch(e){toast(FOUT[e.code]||'De e-mail is niet verstuurd. Probeer het later opnieuw.')}};
@@ -1253,11 +1270,12 @@ const cloud=async()=>{poort('wacht','De app wordt geladen…');
    stops.push(col.onSnapshot({includeMetadataChanges:true},q=>{if(s!==sessie)return;wachtend=q.metadata.hasPendingWrites;if(eerste&&q.metadata.fromCache&&!q.size&&navigator.onLine)return;
      if(!eerste&&!q.docChanges().length)return;data=q.docs.map(d=>({...d.data(),id:d.id})).filter(goed).map(schoon);last=new Map(data.map(c=>[c.id,JSON.stringify(c)]));if(pub){pub.data=true;deelSync()}if(eerste){eerste=false;poort('open');go(view==='nieuw'?'start':view,null,true);fill();wis()}else if(view!=='nieuw')draw()},
     e=>{if(s===sessie)poort('geen','Je vangsten zijn niet bereikbaar. Log opnieuw in of vraag de beheerder om hulp.')}));
-   stops.push(instDoc.onSnapshot(d=>{inst=schoonInst(d.data());lastInst=JSON.stringify(inst);board();if(pub&&(d.exists||!d.metadata.fromCache)){pub.inst=true;deelSync()}if(['vrienden','profiel','delen','meldingen','locaties','montages','aas'].includes(view)&&!document.activeElement?.matches('input,select'))draw()},()=>{}));
-   if(baas)stops.push(gebruikersIn(db.collection('gebruikers')))};
+   stops.push(instDoc.onSnapshot(d=>{inst=schoonInst(d.data());lastInst=JSON.stringify(inst);board();if(pub&&(d.exists||!d.metadata.fromCache)){pub.inst=true;deelSync()}if(['start','vrienden','profiel','delen','meldingen','locaties','montages','aas'].includes(view)&&!document.activeElement?.matches('input,select'))draw()},()=>{}));
+   if(baas)stops.push(gebruikersIn(db.collection('gebruikers')),tellingIn())};
+  const tellingIn=()=>db.collection('tellingen').onSnapshot(q=>{if(s!==sessie)return;tellingen=new Map(q.docs.map(d=>[d.id,Math.max(0,Math.floor(+d.data().aantal||0))]));tellers()},()=>{});
   const gebruikersIn=bron=>bron.onSnapshot(q=>{if(s!==sessie)return;users=q.docs.map(d=>({naam:S(d.data().naam),email:S(d.data().email),actief:d.data().actief===true,rol:S(d.data().rol,20),door:S(d.data().door,60),slot:d.data().slot===true,id:d.id})).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));if(view==='beheer')drawBeheer()},()=>{});
   /* het recht om gebruikers te beheren kan de beheerder tussentijds geven of afnemen */
-  let nodigtAf=null;stops.push(()=>nodigtAf?.());const zetNodigt=v=>{if(v===nodigt)return;nodigt=v;$('s-beheer').hidden=!v;nodigtAf?.();nodigtAf=v?gebruikersIn(db.collection('gebruikers')):null;if(!v){users=[];if(view==='beheer')go('start')}};
+  let nodigtAf=null;stops.push(()=>nodigtAf?.());const zetNodigt=v=>{if(v===nodigt)return;nodigt=v;$('s-beheer').hidden=!v;nodigtAf?.();if(v){const a=gebruikersIn(db.collection('gebruikers')),b=tellingIn();nodigtAf=()=>{a();b()}}else nodigtAf=null;if(!v){users=[];tellingen=new Map();tellers();if(view==='beheer')go('start')}};
   const weg=()=>{sessie++;stop();dirty=false;poort('geen','Dit account heeft geen toegang tot de app. Vraag de beheerder om je toe te voegen.')};
   if(baas){mijnMail=(u.email||'').toLowerCase();accNaam=baasNaam;start()}else stops.push(mijn.onSnapshot(d=>{if(s!==sessie)return;if(d.exists&&d.data().actief===true){accNaam=S(d.data().naam);mijnMail=S(d.data().email);start();zetNodigt(d.data().rol==='uitnodiger')}else if(d.metadata.fromCache)poort('wacht','Wachten op verbinding met internet…');else weg()},()=>{if(s===sessie)weg()}))})};
 
