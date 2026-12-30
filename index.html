@@ -621,7 +621,7 @@ const FISH=Object.assign({},...SOORTEN.map(x=>x[1])),VIND=s=>{const k=String(s||
 const soortOpts=c=>{const o=n=>`<option value="${esc(n)}">${esc(n)}</option>`,oud=c?.soort&&!FISH[c.soort]?`<optgroup label="Eerder ingevoerd">${o(c.soort)}</optgroup>`:'';
  return'<option value="">Kies een soort</option>'+SOORTEN.map(([l,x])=>`<optgroup label="${l}">${Object.keys(x).map(o).join('')}</optgroup>`).join('')+oud};
 const soortVal=()=>$('soort').value;
-const AAS=['Boilie','Pop-up','Wafter','Pellet','Mais','Imitatiemais','Tijgernoot','Hennep','Kikkererwt','Partikels','Deeg','Brood','Maden','Worm'];
+const AAS=['Boilie','Imitatieboilie','Pop-up','Wafter','Snowman','Pellet','Mais','Imitatiemais','Tijgernoot','Hennep','Kikkererwt','Partikels','Deeg','Brood','Maden','Worm'];
 const VOER=['Geen','Boilies','Pellets','Mais','Hennep','Tijgernoten','Partikelmix','Spodmix','PVA-stick','Lokvoer','Brood'];
 const DIRS=['N','NNO','NO','ONO','O','OZO','ZO','ZZO','Z','ZZW','ZW','WZW','W','WNW','NW','NNW'];
 const LIJF='M5 46C10 36 28 20 58 12c34-8 72 0 104 21l32-21c-6 16-6 34 2 52l-36-20c-22 17-58 25-92 22C40 63 14 58 5 46Z';
