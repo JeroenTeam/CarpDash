@@ -252,13 +252,15 @@ footer button,#naarcijfers button,.tools #fknop:not([data-aan]){background:linea
 #beheermeld{width:min(460px,calc(100vw - 32px));margin:auto;border:0;border-radius:22px;padding:22px;color:var(--ink);background:linear-gradient(135deg,#fff,#f4f8fe 45%,#e6eefa);box-shadow:0 24px 70px #03246b80}#beheermeld::backdrop{background:#04184acc}#beheermeld ul{padding-left:20px;display:grid;gap:8px}
 .catch .weg{color:#c01826;margin-top:4px;justify-self:start}.bericht{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:12px;border-radius:16px;background:#fff4d6;box-shadow:0 0 0 1px #e6c76a;color:#4a3500;font-weight:600}.bericht button{flex:none;color:var(--ink)}
 /* tellers en kans op de startpagina */
-#v-start button{position:relative}.tel{position:absolute;top:20px;right:16px;display:flex;gap:6px}.tel b,.tel i{font-style:normal;font-weight:800;font-size:17px;min-width:36px;height:34px;padding:0 9px;border-radius:11px;display:grid;place-items:center}
-.tel b{color:#fff;background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}.tel i{color:#0b3a94;background:linear-gradient(#e3efff,#c4dcff);box-shadow:inset 0 1px #fff,0 0 0 1px #9fc3f7}
-#v-start [data-nieuw]::after{top:auto;bottom:20px;right:16px;box-sizing:border-box}
+#v-start button{position:relative}.tel{display:grid;gap:6px;width:100%}.tel span{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;font-weight:600;color:var(--dim)}.tel b{font-weight:800;font-size:15px;min-width:38px;height:28px;padding:0 8px;border-radius:9px;display:grid;place-items:center}
+#v-start .metel{justify-content:flex-start;gap:10px}#v-start .metel .tel{margin-top:4px}
+.tel b{color:#fff;background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}.tel .t2 b{color:#0b3a94;background:linear-gradient(#e3efff,#c4dcff);box-shadow:inset 0 1px #fff,0 0 0 1px #9fc3f7}.tel .t3 b{background:linear-gradient(#2a4577,#142a52);box-shadow:inset 0 1px #7f9ccb,0 0 0 1px #0b2350}
+#v-start [data-nieuw]::after{top:20px;right:16px;box-sizing:border-box}
 #v-start .vt{display:grid;gap:2px;min-width:0;flex:1}#t-niveau{margin-top:4px;font-size:16px}#t-niveau:empty,#t-moment:empty{display:none}#t-moment{font-size:14px;line-height:1.35}
 #t-ring{flex:none;width:104px;margin:-6px -4px -6px 0}#v-start #t-ring svg{display:block;width:100%;height:auto;padding:0;border-radius:0;background:none;box-shadow:none;stroke-width:0;order:0}
-@media(max-width:359px){.tel b,.tel i{font-size:14px;min-width:28px;height:28px;padding:0 6px;border-radius:9px}.tel{gap:4px;right:12px}#t-ring{width:88px}#v-start #s-voor>svg{display:none}}
-@media(min-width:760px){.tel{top:24px;right:20px}#v-start #t-ring{position:absolute;top:14px;right:14px;margin:0;width:100px}#v-start .vt{flex:none}#v-start button,#v-start button.main{min-height:222px}}
+@media(max-width:359px){#v-start .metel{padding:16px 12px}.tel span{font-size:14px;gap:4px}.tel b{min-width:32px;padding:0 5px;font-size:14px}#t-ring{width:88px}#v-start #s-voor>svg{display:none}}
+@media(min-width:760px){#v-start #t-ring{position:absolute;top:14px;right:14px;margin:0;width:100px}#v-start .vt{flex:none}#v-start button,#v-start button.main{min-height:222px}}
+@media(max-width:759px){#v-start .metel{flex-direction:row;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:10px 9px;padding:16px;min-height:0}#v-start .metel svg{width:38px;height:38px;padding:8px;border-radius:12px}#v-start .metel .num{font-size:18px}#v-start .metel[data-nieuw]::after{top:8px;left:42px;right:auto;min-width:22px;height:22px;padding:0 5px;font-size:12px;line-height:22px}}
 /* instellingenmenu */
 #menu{position:relative}@media(min-width:760px){nav{margin-left:auto}}
 #m-knop{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:14px;color:#fff;background:linear-gradient(#ffffff59,#ffffff24 50%,#ffffff17 51%,#ffffff40);box-shadow:inset 0 1px #ffffff8c,0 0 0 1px #ffffff59}
@@ -362,8 +364,8 @@ body.dicht #menu{display:none}
 <div id="v-start">
   <button class="main" data-go="nieuw"><span><span class="num">Nieuwe vangst toevoegen</span></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 7v26M7 20h26"/></svg></button>
   <button data-go="voorspelling" id="s-voor"><span class="vt"><span class="num">Voorspelling</span><b id="t-niveau"></b><span class="dim" id="t-moment"></span></span><span id="t-ring" hidden></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 25a7 7 0 0 1 1-14 10 10 0 0 1 19 3 6 6 0 0 1-1 11Z"/><path d="M13 32v.1M20 31v3M27 32v.1"/></svg></button>
-  <button data-go="lijst"><span><span class="num">Vangsten</span></span><span class="tel" id="t-vangst" aria-hidden="true"></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 20c6-9 17-10 25-2l9-6c-2 5-2 11 0 16l-9-6c-8 8-19 7-25-2Z"/><path d="M11 18v.1"/></svg></button>
-  <button data-go="vrienden"><span><span class="num">Vrienden</span></span><span class="tel" id="t-vriend" aria-hidden="true"></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="13" r="6"/><path d="M4 33c0-8 5-11 11-11s11 3 11 11M26 7.5a6 6 0 0 1 0 11M30 23c4 1 6 5 6 10"/></svg></button>
+  <button data-go="lijst" class="metel"><span><span class="num">Vangsten</span></span><span class="tel" id="t-vangst" aria-hidden="true"></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 20c6-9 17-10 25-2l9-6c-2 5-2 11 0 16l-9-6c-8 8-19 7-25-2Z"/><path d="M11 18v.1"/></svg></button>
+  <button data-go="vrienden" class="metel"><span><span class="num">Vrienden</span></span><span class="tel" id="t-vriend" aria-hidden="true"></span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="15" cy="13" r="6"/><path d="M4 33c0-8 5-11 11-11s11 3 11 11M26 7.5a6 6 0 0 1 0 11M30 23c4 1 6 5 6 10"/></svg></button>
 </div>
 
 <div id="v-lijst">
@@ -916,10 +918,13 @@ const topBoard=board;
 const aantal=n=>n===1?'1 vangst':`${n} vangsten`;
 /* ---------- startpagina: tellers en de kans van vandaag ---------- */
 let tellingen=new Map(),tTok=0;
-/* beheerders zien het totaal van alle gebruikers (alleen aantallen); anderen hun eigen vangsten plus de openbare van vrienden */
-const totaal=()=>{const vr=vOpen();if(!admin&&!nodigt)return data.length+vr.length;const ik=au?.currentUser?.uid;let n=data.length;tellingen.forEach((v,u)=>{if(u!==ik)n+=v});return n+vr.filter(c=>!tellingen.has(c.van)).length};
-const tellers=()=>{const n=data.length,t=totaal(),v=vrienden.length,nw=nieuwe().length,vz=verz.in.length;$('t-vangst').innerHTML=`<b>${n}</b><i>${t}</i>`;$('t-vriend').innerHTML=`<b>${v}</b>`;
- document.querySelector('#v-start [data-go=lijst]').setAttribute('aria-label',`Vangsten, ${n} van jou, ${t} in totaal${nw?`, ${nw} nieuw van vrienden`:''}`);document.querySelector('#v-start [data-go=vrienden]').setAttribute('aria-label',`Vrienden, ${v} gekoppeld${vz?`, ${vz} ${vz===1?'verzoek':'verzoeken'}`:''}`)};
+/* alleen beheerders zien de totalen van alle gebruikers (aantallen, niet de inhoud) */
+const totaal=()=>{const ik=au?.currentUser?.uid;let n=data.length;tellingen.forEach((v,u)=>{if(u!==ik)n+=v});return n+vOpen().filter(c=>!tellingen.has(c.van)).length};
+const gebruikersTotaal=()=>{const ids=new Set(users.filter(u=>u.actief).map(u=>u.id)),alle=new Set(users.map(u=>u.id));tellingen.forEach((v,u)=>{if(!alle.has(u))ids.add(u)});ids.add(au?.currentUser?.uid||'ik');return ids.size};
+const tellers=()=>{const bh=admin||nodigt,rij=a=>a.map(([n,v,k])=>`<span class="${k}">${n}<b>${v}</b></span>`).join(''),zin=a=>a.map(([n,v])=>`${n} ${v}`).join(', '),nw=nieuwe().length,vz=verz.in.length;
+ const a=[['Eigen',data.length,'t1'],['Vrienden',vOpen().length,'t2']],b=[['Gekoppeld',vrienden.length,'t1']];if(bh){a.push(['Totaal',totaal(),'t3']);b.push(['Gebruikers',gebruikersTotaal(),'t3'])}
+ $('t-vangst').innerHTML=rij(a);$('t-vriend').innerHTML=rij(b);
+ document.querySelector('#v-start [data-go=lijst]').setAttribute('aria-label',`Vangsten. ${zin(a)}${nw?`, ${nw} nieuw van vrienden`:''}`);document.querySelector('#v-start [data-go=vrienden]').setAttribute('aria-label',`Vrienden. ${zin(b)}${vz?`, ${vz} ${vz===1?'verzoek':'verzoeken'}`:''}`)};
 const kansVandaag=async()=>{const t=++tTok,l=wStandaard(),zet=(x,n,m)=>{$('t-ring').hidden=!x;$('t-ring').innerHTML=x?ring(x.s,'s'):'';$('t-niveau').textContent=n;$('t-moment').textContent=m};if(!l)return zet(null,'','Kies een locatie om je kans van vandaag te zien');
  try{const h=await haalVoorspelling(l);if(t!==tTok)return;const d=weerDelen(h)[0],x=d&&dagScore(wVis(),d);x?zet(x,niveau(x.s)[1],`Vandaag, beste moment: ${DEEL[x.best.i].toLowerCase()}`):zet(null,'','Nog geen voorspelling voor vandaag')}catch(e){if(t===tTok)zet(null,'','Geen verbinding voor de voorspelling')}};
 const drawStart=()=>{topBoard();tellers();kansVandaag()};
@@ -1312,7 +1317,7 @@ const cloud=async()=>{poort('wacht','De app wordt geladen…');
     if(x.gemeld&&!bAf.has(i))bAf.set(i,db.collection('gebruikers').doc(i).collection('beheer').onSnapshot(q=>{x.vangsten=q.docs.map(d=>({...d.data(),id:d.id})).filter(goed).map(c=>({...schoon(c),van:i,vanNaam:x.naam}));bTeken()},()=>{}))});
    if(anders)setTimeout(bTeken,0)};
   const tellingIn=()=>db.collection('tellingen').onSnapshot(q=>{if(s!==sessie)return;tellingen=new Map(q.docs.map(d=>[d.id,Math.max(0,Math.floor(+d.data().aantal||0))]));gemeldOp=new Set(q.docs.filter(d=>d.data().gemeld===true).map(d=>d.id));tellers();if(beheerAan)beheerStart()},()=>{});
-  const gebruikersIn=bron=>bron.onSnapshot(q=>{if(s!==sessie)return;users=q.docs.map(d=>({naam:S(d.data().naam),email:S(d.data().email),actief:d.data().actief===true,rol:S(d.data().rol,20),door:S(d.data().door,60),slot:d.data().slot===true,id:d.id})).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));if(view==='beheer')drawBeheer();if(beheerAan)beheerStart()},()=>{});
+  const gebruikersIn=bron=>bron.onSnapshot(q=>{if(s!==sessie)return;users=q.docs.map(d=>({naam:S(d.data().naam),email:S(d.data().email),actief:d.data().actief===true,rol:S(d.data().rol,20),door:S(d.data().door,60),slot:d.data().slot===true,id:d.id})).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));tellers();if(view==='beheer')drawBeheer();if(beheerAan)beheerStart()},()=>{});
   /* het recht om gebruikers te beheren kan de beheerder tussentijds geven of afnemen */
   let nodigtAf=null;stops.push(()=>nodigtAf?.());const zetNodigt=v=>{if(v===nodigt)return;nodigt=v;$('s-beheer').hidden=!v;nodigtAf?.();if(v){const a=gebruikersIn(db.collection('gebruikers')),b=tellingIn();nodigtAf=()=>{a();b()}}else nodigtAf=null;if(!v){users=[];tellingen=new Map();beheerStop();tellers();if(wie==='beheer')wie='alles';if(view==='lijst')draw();if(view==='beheer')go('start')}};
   const weg=()=>{sessie++;stop();dirty=false;poort('geen','Dit account heeft geen toegang tot de app. Vraag de beheerder om je toe te voegen.')};
