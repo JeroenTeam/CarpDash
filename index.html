@@ -593,8 +593,8 @@ body.dicht #menu{display:none}
 <dialog id="beheermeld" aria-labelledby="bm-kop"><h2 id="bm-kop">Wat beheerders kunnen zien</h2>
   <p>De beheerders van CarpDash kunnen vanaf nu de vangsten van alle gebruikers bekijken en zo nodig verwijderen.</p>
   <ul><li><b>Openbare vangsten:</b> ze zien wat je vrienden ook zien.</li><li><b>Privévangsten:</b> ze zien alleen de karpersoort, lengte, gewicht en datum. Je stek, foto en notitie zien ze niet.</li></ul>
-  <p>Je vrienden zien niets extra. Wil je een vangst niet delen met de beheerders, verwijder die dan eerst.</p>
-  <div class="row"><button class="main" id="bm-ok">Begrepen</button><button id="bm-later">Later</button></div></dialog>
+  <p>Je vrienden zien niets extra. Wil je een vangst niet delen met de beheerders, dan kun je die zelf verwijderen.</p>
+  <div class="row"><button class="main" id="bm-ok">Begrepen</button></div></dialog>
 <div id="toast" role="status" hidden></div>
 
 <script src="config.js"></script>
@@ -961,8 +961,8 @@ const vast=o=>o&&typeof o==='object'&&!Array.isArray(o)?'{'+Object.keys(o).sort(
 const pubVan=c=>{const d=inst.deel,o={openbaar:true};for(const k of['soort','diepte','watertemp','lengte','gewicht','eenheid','tijd','vanaf','slepend','weer'])o[k]=c[k]??null;if(d.stek){o.stek=c.stek||c.loc?.place||'';o.steknr=c.steknr||''}if(d.aas)for(const k of['aas','voer','montage','montageInfo'])o[k]=c[k]||'';if(d.notitie)o.notitie=c.notitie||'';if(d.foto&&c.foto)o.foto=c.foto;return o};
 const beheerVan=c=>c.openbaar?pubVan(c):{openbaar:false,soort:c.soort,lengte:c.lengte??null,gewicht:c.gewicht??null,eenheid:c.eenheid||'kg',tijd:c.tijd};
 /* beheerders zien pas iets nadat iemand deze melding heeft gelezen */
-let bmLater=false;const beheerMelding=()=>{if(!CLOUD||inst.gemeld||bmLater||!pub?.data||!pub?.inst||document.body.classList.contains('dicht')||!['start','lijst'].includes(view)||document.activeElement?.matches('input,select')||$('beheermeld').open||$('snel').open)return;$('beheermeld').showModal()};
-$('bm-later').onclick=()=>{bmLater=true;$('beheermeld').close()};$('beheermeld').oncancel=()=>{bmLater=true};
+const beheerMelding=()=>{if(!CLOUD||inst.gemeld||!pub?.data||!pub?.inst||document.body.classList.contains('dicht')||!['start','lijst'].includes(view)||document.activeElement?.matches('input,select')||$('beheermeld').open||$('snel').open)return;$('beheermeld').showModal()};
+$('beheermeld').oncancel=e=>e.preventDefault();
 $('bm-ok').onclick=()=>{$('beheermeld').close();bewaarInst({gemeld:true});deelSync()};
 let pub=null;
 const deelSync=()=>{if(!pub)return;clearTimeout(pub.t);pub.t=setTimeout(deelNu,250)};
@@ -1285,7 +1285,7 @@ const cloud=async()=>{poort('wacht','De app wordt geladen…');
     catch(x){const c=x.code||'';if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)){$('l-mail').value=uitn.email;ander("Deze uitnodiging is al gebruikt of niet meer geldig. Log in met je eigen wachtwoord, of kies 'Wachtwoord vergeten'.")}else f(c==='auth/weak-password'?'Kies een sterker wachtwoord.':FOUT[c]||'Dat is niet gelukt. Probeer het opnieuw.')}
     finally{if(a)await a.delete().catch(()=>{});k.disabled=false}}})});
  const klaar=db.enablePersistence({synchronizeTabs:true}).catch(()=>{});let stops=[],sessie=0,wachtend=false;
- const stop=()=>{stops.forEach(f=>f());stops=[];CL=null;admin=nodigt=false;alleVan=new Map();berichten=[];bmLater=false;beheerStart=()=>{};if($('beheermeld').open)$('beheermeld').close();if(wie==='beheer')wie='alles';tellingen=new Map();users=[];data=[];last=new Map();fotoCache.clear();inst=schoonInst();lastInst=JSON.stringify(inst);$('s-beheer').hidden=true;vriendVangsten=[];vrienden=[];verz={in:[],uit:[]};vrFout='';mijnMail='';accNaam='';stip();stipV()};
+ const stop=()=>{stops.forEach(f=>f());stops=[];CL=null;admin=nodigt=false;alleVan=new Map();berichten=[];beheerStart=()=>{};if($('beheermeld').open)$('beheermeld').close();if(wie==='beheer')wie='alles';tellingen=new Map();users=[];data=[];last=new Map();fotoCache.clear();inst=schoonInst();lastInst=JSON.stringify(inst);$('s-beheer').hidden=true;vriendVangsten=[];vrienden=[];verz={in:[],uit:[]};vrFout='';mijnMail='';accNaam='';stip();stipV()};
  const uitloggen=async()=>{if(wachtend)return toast('Er staan nog wijzigingen op dit toestel die niet zijn bijgewerkt. Maak eerst verbinding met internet.');stop();sessie++;try{localStorage.removeItem(WL);localStorage.removeItem(WV);localStorage.removeItem(WC)}catch(e){}await au.signOut();try{await db.terminate();await db.clearPersistence()}catch(e){}location.reload()};
  $('acc-uit').onclick=$('p-uitlog').onclick=uitloggen;
  $('acc-ww').onclick=async()=>{const m=au.currentUser?.email;try{await mailLink(m);toast(`Er is een e-mail gestuurd naar ${m} om een nieuw wachtwoord te kiezen.`)}catch(e){toast(FOUT[e.code]||'De e-mail is niet verstuurd. Probeer het later opnieuw.')}};
