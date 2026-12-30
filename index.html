@@ -86,7 +86,7 @@ form{max-width:760px;margin:auto}
 @media(max-width:600px){.maten{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:12px}.vol{grid-column:1/-1}}
 #deelnu{margin:14px 0}
 #hits{display:grid;gap:6px;margin-top:8px}#hits button{text-align:left;padding-block:8px}
-#spots{margin-top:10px}#spots button{border-radius:22px;font-size:14px}
+#spots{margin-bottom:10px}
 #map{height:340px;border-radius:16px;margin-top:12px;z-index:0;background:var(--soft)}
 #locnow{margin:12px 0;font-weight:700;color:var(--act)}
 #weather .grid{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}#wxmsg{margin:-8px 0 16px}
@@ -417,9 +417,9 @@ body.dicht #menu{display:none}
       <fieldset class="wide pillen" id="sleepvak" hidden><legend class="lab">Slepend gevangen?</legend><div class="row"><label><input type="radio" name="sleep" id="s-ja" value="ja"><span>Ja, slepend</span></label><label><input type="radio" name="sleep" id="s-nee" value="nee"><span>Nee, niet slepend</span></label></div></fieldset>
       <div class="wide"><label for="diepte">Diepte (meter)</label><input id="diepte" inputmode="decimal" placeholder="Bijvoorbeeld 2,5"></div>
       <div class="wide"><label for="watertemp">Watertemperatuur (°C)</label><input id="watertemp" inputmode="decimal" placeholder="Bijvoorbeeld 14,5"></div>
-      <div class="wide"><span class="lab">Locatie</span>
+      <div class="wide"><label for="spots">Locatie</label>
+        <select id="spots"></select>
         <div class="row"><button type="button" id="gps">Mijn locatie</button><button type="button" id="openmap" aria-expanded="false">Kies op kaart</button></div>
-        <div id="spots" class="row"></div>
         <div id="map" hidden></div>
         <p id="locnow" role="status">Nog geen locatie gekozen</p>
         <label for="plaats">Of zoek een plaats</label>
@@ -723,7 +723,7 @@ const plek=c=>c.stek||c.loc?.place||(c.loc?`${nl(c.loc.lat,4)} / ${nl(c.loc.lon,
 const stekTekst=v=>!v?'':/^\d/.test(v)?'stek '+v:v;
 const place=c=>[plek(c),stekTekst(c.steknr)].filter(Boolean).join(', ');
 const dist=(a,b)=>Math.hypot((a.lat-b.lat)*111e3,(a.lon-b.lon)*111e3*Math.cos(a.lat*Math.PI/180));
-const spotsOf=()=>{const m=new Map(),k=(n,q)=>[n,stekTekst(q)].filter(Boolean).join(', ');inst.locaties.forEach(l=>m.set(k(l.naam,l.stek),{lat:l.lat,lon:l.lon,place:l.place,naam:l.naam,stek:l.stek}));let n=0;[...data].sort((a,b)=>b.tijd.localeCompare(a.tijd)).forEach(c=>{const l=k(c.stek,c.steknr);if(c.stek&&c.loc&&!m.has(l)&&n<6){m.set(l,{...c.loc,naam:c.stek,stek:c.steknr});n++}});return[...m]};
+const spotsOf=(max=6)=>{const m=new Map(),k=(n,q)=>[n,stekTekst(q)].filter(Boolean).join(', ');const al=new Set();inst.locaties.forEach(l=>al.add(k(l.naam,l.stek).toLowerCase())&&m.set(k(l.naam,l.stek),{eigen:true,lat:l.lat,lon:l.lon,place:l.place,naam:l.naam,stek:l.stek}));let n=0;[...data].sort((a,b)=>b.tijd.localeCompare(a.tijd)).forEach(c=>{const l=k(c.stek,c.steknr);if(c.stek&&c.loc&&!al.has(l.toLowerCase())&&n<max){al.add(l.toLowerCase());m.set(l,{...c.loc,naam:c.stek,stek:c.steknr});n++}});return[...m]};
 const setWx=w=>{WF.forEach(k=>{if(!manual.has(k))$('w_'+k).value=k==='dir'?w?.dir||'':inp(w?.[k])});wxTrend=manual.has('pres')?null:w?.trend??null};
 const msg=(m,err)=>{$('wxmsg').textContent=m;$('wxmsg').className=err?'err':'dim'};
 const loadWx=async()=>{const tok=++wxTok,t=$('tijd').value;
@@ -735,11 +735,17 @@ const loadWx=async()=>{const tok=++wxTok,t=$('tijd').value;
   msg(`Automatisch ingevuld voor ${when(t)}${w.trend!=null?'. Luchtdruk'+trend(w.trend).replace(',',''):''}. Je kunt alles aanpassen.${w.uv==null?' UV is voor deze datum niet beschikbaar.':''}`)}
  catch(e){if(tok!==wxTok)return;wxState='fail';msg('Het weer kon niet worden opgehaald. Sla de vangst gerust op: de app vult het weer aan zodra er verbinding is.',1)}};
 const plaatsBij=async l=>(await getJSON(`https://api.pdok.nl/bzk/locatieserver/search/v3_1/reverse?lat=${l.lat}&lon=${l.lon}&type=woonplaats&rows=1&distance=5000`,6000)).response?.docs?.[0]?.weergavenaam?.split(',')[0]||'';
+/* lijst met eigen en eerder gebruikte locaties; de gekozen regel volgt de ingevulde locatie */
+let plekken=[];
+const plekOpts=()=>{plekken=spotsOf(Infinity);const o=x=>x.map(([n,q])=>`<option value="${plekken.findIndex(y=>y[1]===q)}">${esc(n)}</option>`).join(''),g=(t,x)=>x.length?`<optgroup label="${t}">${o(x)}</optgroup>`:'';
+ $('spots').innerHTML=`<option value="">${plekken.length?'Kies een locatie':'Nog geen bekende locaties'}</option>`+g('Mijn locaties',plekken.filter(x=>x[1].eigen).sort((a,b)=>alf(a[0],b[0])))+g('Eerder gebruikt',plekken.filter(x=>!x[1].eigen));$('spots').disabled=!plekken.length;plekToon()};
+const plekToon=()=>{const z=x=>(x||'').trim().toLowerCase(),i=loc?plekken.findIndex(([,q])=>z(q.naam)===z($('stek').value)&&z(q.stek)===z($('steknr').value)&&dist(q,loc)<150):-1;$('spots').value=i<0?'':String(i)};
+$('spots').addEventListener('input',e=>{e.stopPropagation();const q=plekken[e.target.value]?.[1];if(e.target.value!==''&&q)setLoc(q,{spot:q});else plekToon()});
 const setLoc=async(l,opt={})=>{locTok++;const mine=locTok;loc=l?{lat:+l.lat.toFixed(5),lon:+l.lon.toFixed(5),place:l.place||''}:null;const show=()=>$('locnow').textContent=loc?`Gekozen: ${loc.place?loc.place+' ':''}(${nl(loc.lat,4)} / ${nl(loc.lon,4)})`:'Nog geen locatie gekozen';show();
  if(!loc)return loadWx();dirty=true;mark();
  const zet=q=>{const e=$('steknr');if(q||!e.value||e.dataset.auto){e.value=q||'';e.dataset.auto='1'}};
  if(opt.spot){$('stek').value=opt.spot.naam;zet(opt.spot.stek)}else if(!$('stek').value||$('stek').dataset.auto){const b=spotsOf().map(x=>x[1]).filter(p=>dist(p,loc)<150);$('stek').value=b[0]?.naam||'';zet(b.length===1?b[0].stek:'')}
- $('stek').dataset.auto=$('stek').value?'1':'';
+ $('stek').dataset.auto=$('stek').value?'1':'';plekToon();
  loadWx();
  if(!loc.place)try{const n=await plaatsBij(loc);if(n&&mine===locTok){loc.place=n;if(view==='nieuw')show();else{save();draw()}}}catch(e){}};
 const gps=()=>{const tok=++locTok;if(!navigator.geolocation){$('locnow').textContent='Deze browser geeft geen locatie door. Kies de plek op de kaart.';return}
@@ -814,7 +820,7 @@ const aasSmaken=()=>{$('dl-smaak').innerHTML=uniq('',[...[...data].flatMap(c=>c.
 $('aas-bewaar').onclick=()=>{const x=aasLees('f');if(x.fout){$(x.fout[0]).focus();return toast(x.fout[1])}snel('a',x)};
 
 const vanafTekst=c=>c.vanaf==='kant'?'Vanaf de kant':c.vanaf==='boot'?'Vanuit een boot'+(c.slepend==='ja'?', slepend':c.slepend==='nee'?', niet slepend':''):'';
-const drawForm=()=>{if($('montage').value!=='+')$('montage').dataset.vorig=$('montage').value;$('sleepvak').hidden=!$('v-boot').checked;$('montageinfo').textContent=infoVan({systeem:$('systeem').value,...montageKeuze()});const pg=num($('gewicht').value);$('pondnoot').hidden=$('eenheid').value!=='pond';$('pondnoot').textContent='1 pond = 500 gram'+(pg>0?`, dus ${kg(pg*500)}`:'');board()};
+const drawForm=()=>{plekToon();if($('montage').value!=='+')$('montage').dataset.vorig=$('montage').value;$('sleepvak').hidden=!$('v-boot').checked;$('montageinfo').textContent=infoVan({systeem:$('systeem').value,...montageKeuze()});const pg=num($('gewicht').value);$('pondnoot').hidden=$('eenheid').value!=='pond';$('pondnoot').textContent='1 pond = 500 gram'+(pg>0?`, dus ${kg(pg*500)}`:'');board()};
 const fresh=()=>{if(!cur&&!timeTouched&&!$('v-nieuw').hidden&&Date.now()-opened>9e5){opened=Date.now();$('tijd').value=local(new Date());return loadWx()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 
@@ -824,9 +830,9 @@ const openForm=c=>{cur=c||null;manual=new Set();timeTouched=!!c;opened=Date.now(
  ['soort','voer','stek','notitie'].forEach(k=>$(k).value=c?.[k]||'');foto={id:c?.foto||'',nieuw:null};$('f-fout').textContent='';fotoToon();$('systeem').value=c?sysVan(c):'';montageOpts(c,montageWaarde(c));aasZet('f',c?aasVan(c):[],c?.aasnaam||'');aasSmaken();$('diepte').value=nl(c?.diepte,2);$('watertemp').value=nl(c?.watertemp);$('v-kant').checked=c?.vanaf==='kant';$('v-boot').checked=c?.vanaf==='boot';$('s-ja').checked=c?.slepend==='ja';$('s-nee').checked=c?.slepend==='nee';$('stek').dataset.auto='';$('steknr').value=c?.steknr||'';$('steknr').dataset.auto='';$('zicht').value=(c?c.openbaar:inst.stdOpen)?'1':'0';
  $('lengte').value=inp(c?.lengte);const u=c?.gewicht!=null?(UNIT[c.eenheid]?c.eenheid:c.gewicht<1000?'g':'kg'):'kg';$('eenheid').value=u;$('gewicht').value=c?.gewicht==null?'':inp(c.gewicht/UNIT[u]);
  $('tijd').value=c?c.tijd:local(new Date());$('tijd').max=local(new Date(Date.now()+864e5));
- $('spots').innerHTML='';spotsOf().forEach(([n,p])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>setLoc(p,{spot:p});$('spots').append(b)});
  if(!$('map').hidden)$('openmap').click();if(pin){pin.remove();pin=null}
  loc=c?.loc?{...c.loc}:null;$('locnow').textContent=loc?`Gekozen: ${loc.place?loc.place+' ':''}(${nl(loc.lat,4)} / ${nl(loc.lon,4)})`:'Nog geen locatie gekozen';
+ plekOpts();
  setWx(c?.weer||null);wxState=c?.weer?'ok':'';
  if(c){if(c.wacht){WF.forEach(k=>c.weer?.[k]!=null&&c.weer[k]!==''&&manual.add(k));loadWx()}else msg(c.weer?'Opgeslagen weer. Verander je tijd of locatie, dan wordt het opnieuw opgehaald.':'Kies een locatie, dan wordt het weer automatisch ingevuld.')}else{loadWx();gps()}
  dirty=false;drawForm()};
