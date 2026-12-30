@@ -169,8 +169,9 @@ service cloud.firestore {
         && request.resource.data.door == request.auth.uid;
     }
 
-    // Evenementen: beheerders maken ze aan, alleen de twee deelnemers en de beheerders zien ze.
-    // Deelnemers voegen vangsten toe voor zichzelf of voor elkaar.
+    // Evenementen: beheerders maken ze aan, alleen de deelnemers (het koppel en invallers
+    // met een account) en de beheerders zien ze.
+    // Deelnemers voegen vangsten toe voor zichzelf, voor elkaar of voor een invaller zonder account.
     function doetMee(id) {
       return toegang() && request.auth.uid in get(/databases/$(database)/documents/evenementen/$(id)).data.leden;
     }
@@ -178,10 +179,12 @@ service cloud.firestore {
       allow read: if beheert() || toegang() && request.auth.uid in resource.data.leden;
       allow delete: if beheert();
       allow create, update: if beheert()
-        && request.resource.data.keys().hasOnly(['naam', 'water', 'leden', 'namen', 'wedstrijden', 'door'])
+        && request.resource.data.keys().hasOnly(['naam', 'water', 'leden', 'koppel', 'namen', 'wedstrijden', 'door'])
         && request.resource.data.naam is string && request.resource.data.naam.size() > 0 && request.resource.data.naam.size() <= 80
         && request.resource.data.water is map && request.resource.data.namen is map
-        && request.resource.data.leden is list && request.resource.data.leden.size() == 2
+        && request.resource.data.leden is list && request.resource.data.leden.size() >= 2 && request.resource.data.leden.size() <= 30
+        && request.resource.data.koppel is list && request.resource.data.koppel.size() == 2
+        && request.resource.data.leden.hasAll(request.resource.data.koppel)
         && request.resource.data.wedstrijden is list && request.resource.data.wedstrijden.size() <= 100
         && request.resource.data.door == request.auth.uid;
 
