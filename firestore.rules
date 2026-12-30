@@ -169,6 +169,42 @@ service cloud.firestore {
         && request.resource.data.door == request.auth.uid;
     }
 
+    // Evenementen: beheerders maken ze aan, alleen de twee deelnemers en de beheerders zien ze.
+    // Deelnemers voegen vangsten toe voor zichzelf of voor elkaar.
+    function doetMee(id) {
+      return toegang() && request.auth.uid in get(/databases/$(database)/documents/evenementen/$(id)).data.leden;
+    }
+    match /evenementen/{id} {
+      allow read: if beheert() || toegang() && request.auth.uid in resource.data.leden;
+      allow delete: if beheert();
+      allow create, update: if beheert()
+        && request.resource.data.keys().hasOnly(['naam', 'water', 'leden', 'namen', 'wedstrijden', 'door'])
+        && request.resource.data.naam is string && request.resource.data.naam.size() > 0 && request.resource.data.naam.size() <= 80
+        && request.resource.data.water is map && request.resource.data.namen is map
+        && request.resource.data.leden is list && request.resource.data.leden.size() == 2
+        && request.resource.data.wedstrijden is list && request.resource.data.wedstrijden.size() <= 100
+        && request.resource.data.door == request.auth.uid;
+
+      match /vangsten/{vangst} {
+        allow read: if beheert() || doetMee(id);
+        allow delete: if beheert();
+        allow create, update: if request.resource.data.door == request.auth.uid
+          && request.resource.data.vanger is string && request.resource.data.rev is number
+          && (doetMee(id)
+              && (request.resource.data.get('weg', false) == true
+                || request.resource.data.vanger in get(/databases/$(database)/documents/evenementen/$(id)).data.leden
+                  && request.resource.data.soort is string && request.resource.data.soort.size() <= 300)
+            || beheert() && request.resource.data.get('weg', false) == true
+              && (beheerder() || !exists(/databases/$(database)/documents/beheerders/$(request.resource.data.vanger))));
+      }
+      match /fotos/{foto} {
+        allow read, delete: if beheert() || doetMee(id);
+        allow create, update: if doetMee(id)
+          && request.resource.data.keys().hasOnly(['beeld'])
+          && request.resource.data.beeld is string && request.resource.data.beeld.size() < 1000000;
+      }
+    }
+
     // Vriendschapsverzoek: alleen de afzender en de ontvanger zien het.
     match /verzoeken/{id} {
       allow read, delete: if toegang()
