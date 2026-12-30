@@ -19,10 +19,17 @@ service cloud.firestore {
 
     function toegang() { return lid() || beheerder(); }
 
-    // Het adres dat de beheerder heeft ingevoerd; voor de beheerder zelf zijn inlogadres.
+    // Lid dat van de beheerder mensen mag toevoegen. Het recht vervalt als zijn toegang wordt ingetrokken.
+    function uitnodiger() {
+      return lid()
+        && get(/databases/$(database)/documents/gebruikers/$(request.auth.uid)).data.get('rol', '') == 'uitnodiger';
+    }
+
+    // Het ingevoerde adres telt alleen als iemand daar ook echt mee inlogt; voor de beheerder zijn inlogadres.
     function mijnMail() {
       return beheerder() ? request.auth.token.email
-        : get(/databases/$(database)/documents/gebruikers/$(request.auth.uid)).data.email;
+        : (get(/databases/$(database)/documents/gebruikers/$(request.auth.uid)).data.email == request.auth.token.email
+          ? request.auth.token.email : '');
     }
 
     // Elke koppeling is een document met als naam de twee gebruikers-id's op volgorde.
@@ -37,7 +44,8 @@ service cloud.firestore {
     }
 
     function geldigeGebruiker(d) {
-      return d.keys().hasOnly(['naam', 'email', 'actief', 'aangemaakt'])
+      return d.keys().hasOnly(['naam', 'email', 'actief', 'aangemaakt', 'door', 'rol'])
+        && d.get('rol', '') in ['', 'uitnodiger']
         && d.naam is string && d.naam.size() > 0 && d.naam.size() <= 80
         && d.email is string && d.email.size() <= 254
         && d.actief is bool;
@@ -49,9 +57,13 @@ service cloud.firestore {
     }
 
     match /gebruikers/{uid} {
+      // Een uitnodiger ziet alleen wie hij zelf heeft toegevoegd en kan daar niets aan wijzigen.
       allow get: if ingelogd() && request.auth.uid == uid || beheerder();
-      allow list: if beheerder();
-      allow create, update: if beheerder() && geldigeGebruiker(request.resource.data);
+      allow list: if beheerder() || uitnodiger() && resource.data.door == request.auth.uid;
+      allow create: if geldigeGebruiker(request.resource.data) && (beheerder()
+        || uitnodiger() && request.resource.data.door == request.auth.uid
+          && request.resource.data.actief == true && !('rol' in request.resource.data));
+      allow update: if beheerder() && geldigeGebruiker(request.resource.data);
       allow delete: if false;
 
       // Vangsten, foto's en instellingen: alleen voor de persoon zelf, ook de beheerder ziet ze niet.
