@@ -233,7 +233,7 @@ footer button,#naarcijfers button,.tools #fknop:not([data-aan]){background:linea
 .contact>button svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.contact.open>button svg{transform:rotate(180deg)}
 .contact .info{padding:2px 0 18px 52px}.contact dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px}.contact dt{color:var(--dim,#4c5f7d);font-weight:600}.contact dd{margin:0;overflow-wrap:anywhere}.contact .info .row{margin-left:-52px}.contact .los{color:#b3261e}
 #vr-nieuw{margin:-8px 0 10px}#vr-plus{color:var(--act);display:flex;align-items:center;gap:7px;margin-left:auto;padding:0 6px;min-height:44px;font-size:15px}#vr-plus svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transition:transform .2s}#vr-plus[aria-expanded=true] svg{transform:rotate(45deg)}
-#vr-form,#vr-uit:not(:empty){padding:14px 16px;border-radius:18px;background:#ffffffa6;box-shadow:0 0 0 1px #c3d1e6}#vr-form label{margin-top:0}#vr-form .dim{font-size:14px}
+#vr-form,#vr-uit:not(:empty){padding:14px 16px;border-radius:18px;background:#ffffffa6;box-shadow:0 0 0 1px #c3d1e6}#vr-form label{margin-top:0}#vr-form .dim{font-size:14px}#vr-treffers .user{padding:10px 0}#vr-treffers .user>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 #w-advies{width:100%;margin:12px 0}#w-adv .wr{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px 14px;margin:12px 0 14px;border-radius:14px;background:#e6efff}#w-adv .wr span{display:block;color:var(--dim);font-size:13px}#w-adv .wr b{font-size:15px}
 .av{border-top:1px solid var(--line);padding:12px 0}.av .l{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--dim);font-size:14px;font-weight:600;margin-bottom:1px}.av b.w{display:block;font-size:16px;overflow-wrap:anywhere}.av small{display:block;margin-top:2px;color:var(--dim);font-size:14px;line-height:1.4;overflow-wrap:anywhere}.av ul{padding-left:18px;margin:8px 0 0;display:grid;gap:7px;font-size:15px}
 .tg{flex:none;font-size:12px;font-weight:700;padding:1px 9px;border-radius:20px;background:#dbe8ff;color:#0044c4}.tg.r{background:#e3e8f1;color:#46597a}.aasb{display:grid;gap:10px;margin-top:8px}.dl{padding:10px 12px;border-radius:14px;background:#ffffffb0;box-shadow:0 0 0 1px #cddaf0}
@@ -470,9 +470,9 @@ body.dicht #menu{display:none}
   <p id="vr-fout" class="err" role="alert" hidden></p>
   <section class="part" id="vr-in" hidden><h2>Vriendschapsverzoeken</h2><div id="vr-inlijst"></div></section>
   <div id="vr-nieuw" hidden><button type="button" class="plain" id="vr-plus" aria-expanded="false" aria-controls="vr-form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Vriend toevoegen</button>
-    <form id="vr-form" novalidate hidden><label for="vr-mail">E-mailadres van je vriend</label><input id="vr-mail" type="email" autocomplete="off" list="vr-dl"><datalist id="vr-dl"></datalist>
-      <p class="dim">Gebruik het adres waarmee je vriend inlogt op CarpDash. Accepteert hij je verzoek, dan zien jullie elkaars openbare vangsten.</p>
-      <p id="vr-ffout" class="err" role="alert" style="margin:0 0 10px"></p><button class="main" type="submit">Verzoek sturen</button></form>
+    <form id="vr-form" novalidate hidden><label for="vr-zoek">Naam van je vriend</label><input id="vr-zoek" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80">
+      <p class="dim" id="vr-uitleg">Zoek op de naam in CarpDash. Accepteert je vriend het verzoek, dan zien jullie elkaars openbare vangsten.</p>
+      <p id="vr-ffout" class="err" role="alert" style="margin:0"></p><p id="vr-stand" class="dim" role="status" style="margin:0"></p><div id="vr-treffers"></div></form>
     <div id="vr-uit"></div></div>
   <section class="part" id="vr-mijn" hidden><h2>Mijn vrienden</h2><div id="vr-lijst"></div></section>
   <section class="part"><h2>Wat vrienden zien</h2><p id="deelkort"></p><button data-go="delen">Instellingen om te delen</button></section>
@@ -921,7 +921,7 @@ addEventListener('online',fill);
 
 /* ---------- lijst ---------- */
 /* vriendVangsten: openbare vangsten van gekoppelde vrienden, elk met van (id) en vanNaam; leeg zolang er geen koppeling is */
-let vriendVangsten=[],wie='alles',vrienden=[],verz={in:[],uit:[]},vrFout='';
+let vriendVangsten=[],wie='alles',vrienden=[],verz={in:[],uit:[]},vrFout='',namen=new Map(),namenStand='laden';
 const geleden=t=>{const a=new Date(t),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);const d=Math.round((b-a)/864e5);return d<=0?'vandaag':d===1?'gisteren':d<7?`${d} dagen geleden`:''};
 const locNaam=c=>(c.stek||c.loc?.naam||c.loc?.place||'').trim(),MND=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'].map((m,i)=>[String(i+1).padStart(2,'0'),m[0].toUpperCase()+m.slice(1)]);
 const FIL=['fsoort','floc','fjaar','fmaand','fdatum'],KOP={nieuw:'Meest recent',oud:'Oudste vangsten',visser:'Per visser',zwaar:'Zwaarste vangsten',licht:'Lichtste vangsten',lang:'Langste vangsten'};
@@ -1037,34 +1037,50 @@ const letter=n=>esc([...(n||'?').trim()][0]?.toUpperCase()||'?');
 const VRWA=()=>`Hoi! Ik heb je een vriendschapsverzoek gestuurd in CarpDash. Open de app en ga naar Vrienden om het te accepteren: ${appUrl}`;
 let vrOpen='';
 const tekenVrienden=()=>{const ok=CLOUD&&!vrFout;$('vr-lokaal').hidden=CLOUD;$('vr-fout').hidden=!vrFout;$('vr-fout').textContent=vrFout;$('vr-in').hidden=!ok||!verz.in.length;$('vr-mijn').hidden=$('vr-nieuw').hidden=!ok;if(!ok)return;
- $('vr-inlijst').innerHTML=verz.in.map(v=>`<div class="user"><div><b>${esc(v.vanNaam||v.vanEmail)}</b><br>${esc(v.vanEmail)}</div><div class="row"><button class="main" data-ja="${esc(v.id)}">Accepteren</button><button data-nee="${esc(v.id)}">Weigeren</button></div></div>`).join('');
+ $('vr-inlijst').innerHTML=verz.in.map(v=>`<div class="user"><div><b>${esc(v.vanNaam||'Iemand')}</b></div><div class="row"><button class="main" data-ja="${esc(v.id)}">Accepteren</button><button data-nee="${esc(v.id)}">Weigeren</button></div></div>`).join('');
  let kop='';$('vr-lijst').innerHTML=vrienden.length?vrienden.map((f,i)=>{const l=letter(f.naam),o=vrOpen===f.uid,k=l!==kop?`<h3 class="alf">${l}</h3>`:'';kop=l;
   return`${k}<div class="contact${o?' open':''}"><button type="button" data-open="${esc(f.uid)}" aria-expanded="${o}" aria-controls="vrd-${i}"><span class="ava" data-vava="${esc(f.uid)}">${l}</span><b>${esc(f.naam)}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <div class="info" id="vrd-${i}"${o?'':' hidden'}><dl><dt>Naam</dt><dd>${esc(f.naam)}</dd><dt>Woonplaats</dt><dd>${f.woonplaats?esc(f.woonplaats):'<span class="dim">Niet bekend</span>'}</dd><dt>Leeftijd</dt><dd>${f.leeftijd!=null?f.leeftijd+' jaar':'<span class="dim">Niet bekend</span>'}</dd><dt>Vangsten</dt><dd>${f.vangsten.length} openbaar</dd></dl><div class="row">${f.vangsten.length?`<button type="button" data-kijk="${esc(f.uid)}">Bekijk vangsten</button>`:''}<button type="button" class="los" data-los="${esc(f.uid)}">Ontkoppelen</button></div></div></div>`}).join(''):`<p style="margin-bottom:0">${vrLaden?'Vrienden laden…':'Je bent nog met niemand gekoppeld.'}</p>`;vrAva($('vr-lijst'));
- $('vr-uit').innerHTML=verz.uit.map(v=>`<div class="user"><div>${esc(v.naar)}<br><span class="dim">Wacht op antwoord</span></div><div class="row"><a class="knopje" target="_blank" rel="noopener noreferrer" href="${esc(waLink(VRWA()))}">Laat het weten via WhatsApp</a><button data-terug="${esc(v.id)}">Verzoek intrekken</button></div></div>`).join('');
- $('vr-dl').innerHTML=users.filter(u=>u.actief).map(u=>`<option value="${esc(u.email)}">${esc(u.naam)}</option>`).join('')};
+ $('vr-uit').innerHTML=verz.uit.map(v=>`<div class="user"><div>${esc(v.naarUid?namen.get(v.naarUid)||'Naam niet bekend':v.naar)}<br><span class="dim">Wacht op antwoord</span></div><div class="row"><a class="knopje" target="_blank" rel="noopener noreferrer" href="${esc(waLink(VRWA()))}">Laat het weten via WhatsApp</a><button data-terug="${esc(v.id)}">Verzoek intrekken</button></div></div>`).join('');
+ tekenTreffers()};
+/* Zoeken op naam: de lijst bevat alleen namen, nooit e-mailadressen. */
+const plat=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const tekenTreffers=()=>{const w=plat($('vr-zoek').value),ik=au?.currentUser?.uid,st=t=>{if($('vr-stand').textContent!==t)$('vr-stand').textContent=t};
+ if(namenStand!=='klaar'){$('vr-treffers').innerHTML='';return st(namenStand==='laden'?'Namen laden…':admin?'Zoeken op naam werkt pas als je de nieuwe regels in Firebase hebt gepubliceerd. Open de app daarna opnieuw.':'Zoeken op naam is nog niet beschikbaar.')}
+ if(w.length<2){$('vr-treffers').innerHTML='';return st(w?'Typ minstens 2 letters.':'')}
+ const l=[...namen].filter(([u,n])=>u!==ik&&w.split(' ').every(d=>plat(n).includes(d))).sort((a,b)=>a[1].localeCompare(b[1],'nl'));
+ st(!l.length?'Niemand gevonden met deze naam.':l.length>10?`${l.length} namen gevonden, dit zijn de eerste 10. Typ meer letters.`:`${l.length} ${l.length===1?'naam':'namen'} gevonden.`);
+ $('vr-treffers').innerHTML=l.slice(0,10).map(([u,n])=>{const v=verz.in.find(x=>x.van===u);return`<div class="user"><div><b>${esc(n)}</b></div>${vrienden.some(f=>f.uid===u)?'<span class="dim">Al gekoppeld</span>':verz.uit.some(x=>x.naarUid===u)?'<span class="dim">Verzoek gestuurd</span>':v?`<button type="button" class="main" data-ja="${esc(v.id)}">Accepteren</button>`:`<button type="button" class="main" data-vraag="${esc(u)}" aria-label="Verzoek sturen aan ${esc(n)}">Verzoek sturen</button>`}</div>`}).join('')};
 const stipV=()=>{const n=verz.in.length;document.querySelectorAll('nav [data-go=vrienden],#v-start [data-go=vrienden]').forEach(b=>{if(n){b.dataset.nieuw=n;b.setAttribute('aria-label',`Vrienden, ${n} ${n===1?'verzoek':'verzoeken'}`)}else{delete b.dataset.nieuw;b.removeAttribute('aria-label')}});tellers()};
 const VRF=e=>e?.code==='permission-denied'?'Dit is niet toegestaan. Ververs de app en probeer het opnieuw.':'Dat is niet gelukt. Controleer je verbinding en probeer het opnieuw.';
 const koppelId=(a,b)=>a<b?a+'_'+b:b+'_'+a;
 const zelfGedaan=new Set();
-const accepteer=async v=>{zelfGedaan.add(v.van);const ik=au.currentUser.uid,b=db.batch(),l=[ik,v.van].sort((x,y)=>x<y?-1:1);b.set(db.collection('koppels').doc(koppelId(ik,v.van)),{leden:l,sinds:new Date().toISOString()});b.delete(db.collection('verzoeken').doc(v.id));const o=verz.uit.find(x=>x.naar===v.vanEmail);if(o)b.delete(db.collection('verzoeken').doc(o.id));await b.commit();toast(`Je bent nu gekoppeld met ${v.vanNaam||v.vanEmail}.`)};
+const accepteer=async v=>{zelfGedaan.add(v.van);const ik=au.currentUser.uid,b=db.batch(),l=[ik,v.van].sort((x,y)=>x<y?-1:1);b.set(db.collection('koppels').doc(koppelId(ik,v.van)),{leden:l,sinds:new Date().toISOString()});b.delete(db.collection('verzoeken').doc(v.id));const o=verz.uit.find(x=>x.naarUid?x.naarUid===v.van:v.vanEmail&&x.naar===v.vanEmail);if(o)b.delete(db.collection('verzoeken').doc(o.id));await b.commit();toast(`Je bent nu gekoppeld met ${v.vanNaam||'je vriend'}.`)};
 $('v-vrienden').onclick=async e=>{const b=e.target.closest('button'),d=b?.dataset;if(!b)return;
  if(d.open){vrOpen=vrOpen===d.open?'':d.open;$('vr-lijst').querySelectorAll('[data-open]').forEach(k=>{const o=k.dataset.open===vrOpen,l=k.nextElementSibling.querySelector('[data-los]');k.setAttribute('aria-expanded',o);k.parentElement.classList.toggle('open',o);k.nextElementSibling.hidden=!o;delete l.dataset.zeker;l.textContent='Ontkoppelen'});return}
  if(d.kijk){const f=vrienden.find(x=>x.uid===d.kijk);if(!f)return;wie='vriend';filterWis();$('sort').value='nieuw';$('q').value=f.naam;return go('lijst')}
  if(d.los&&!d.zeker){d.zeker='1';b.textContent='Zeker weten?';return}
+ if(d.vraag)return vraag(d.vraag,b);
  const id=d.ja||d.nee||d.terug||d.los;if(!id)return;b.disabled=true;
  try{if(d.ja){const v=verz.in.find(x=>x.id===id);if(v)await accepteer(v)}
   else if(d.los){await db.collection('koppels').doc(koppelId(au.currentUser.uid,id)).delete();toast('Jullie zijn niet meer gekoppeld.')}
   else{await db.collection('verzoeken').doc(id).delete();toast(d.nee?'Verzoek geweigerd.':'Verzoek ingetrokken.')}}
  catch(x){toast(VRF(x))}finally{b.disabled=false}};
-const vrForm=o=>{$('vr-form').hidden=!o;$('vr-plus').setAttribute('aria-expanded',o);$('vr-ffout').textContent=''};
-$('vr-plus').onclick=()=>{const o=$('vr-form').hidden;vrForm(o);if(o)$('vr-mail').focus()};
-$('vr-form').onsubmit=async e=>{e.preventDefault();const m=$('vr-mail').value.trim().toLowerCase(),f=t=>{$('vr-ffout').textContent=t;if(t)$('vr-mail').focus()},k=e.target.querySelector('.main');f('');
- if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(m))return f('Vul een geldig e-mailadres in.');
- if(m===mijnMail)return f('Dit is je eigen e-mailadres.');
- if(verz.uit.some(v=>v.naar===m))return f('Je hebt deze persoon al een verzoek gestuurd.');
- k.disabled=true;try{const v=verz.in.find(x=>x.vanEmail===m);if(v)await accepteer(v);else{const ik=au.currentUser.uid;await db.collection('verzoeken').doc(ik+'_'+m).set({van:ik,vanNaam:mijnNaam(),vanEmail:mijnMail,naar:m,sinds:new Date().toISOString()});toast('Verzoek gestuurd. Laat het je vriend eventueel weten via WhatsApp.')}$('vr-mail').value='';vrForm(false)}catch(x){f(VRF(x))}finally{k.disabled=false}};
+const vrForm=o=>{$('vr-form').hidden=!o;$('vr-plus').setAttribute('aria-expanded',o);$('vr-ffout').textContent='';if(!o){$('vr-zoek').value='';$('vr-treffers').innerHTML='';$('vr-stand').textContent=''}};
+$('vr-plus').onclick=()=>{const o=$('vr-form').hidden;vrForm(o);if(o){tekenTreffers();$('vr-zoek').focus()}};
+$('vr-form').onsubmit=e=>e.preventDefault();
+$('vr-zoek').oninput=()=>{$('vr-ffout').textContent='';tekenTreffers()};
+const vraag=async(uid,b)=>{const ik=au.currentUser.uid;b.disabled=true;$('vr-ffout').textContent='';
+ try{await db.collection('verzoeken').doc(ik+'_'+uid).set({van:ik,vanNaam:openNaam()||'Beheerder',naarUid:uid,sinds:new Date().toISOString()});toast('Verzoek gestuurd. Laat het je vriend eventueel weten via WhatsApp.');vrForm(false)}
+ catch(x){$('vr-ffout').textContent=VRF(x);b.disabled=false}};
 let mijnMail='';const mijnNaam=()=>(inst.profiel.naam||accNaam||mijnMail.split('@')[0]).slice(0,120);
+/* de naam waarop anderen je vinden: nooit (een deel van) een e-mailadres */
+const openNaam=()=>[inst.profiel.naam,accNaam].map(n=>(n||'').trim().slice(0,80)).find(n=>n&&!n.includes('@'))||'';
+/* Je eigen naam bijwerken in de lijst. Beheerders vullen aan wie er nog niet in staat en halen weg wie geen toegang meer heeft. */
+const namenSync=()=>{if(namenStand!=='klaar'||!namenVers)return;const ik=au?.currentUser?.uid,c=db.collection('namen'),stil=()=>{};if(!ik)return;
+ const n=openNaam();if(pub?.inst&&n&&namen.get(ik)!==n)c.doc(ik).set({naam:n}).catch(stil);
+ for(const u of users){if(u.id===ik)continue;const nm=u.naam.trim().slice(0,80);if(u.actief&&!namen.has(u.id)&&nm&&!nm.includes('@'))c.doc(u.id).set({naam:nm}).catch(stil);else if(!u.actief&&namen.has(u.id))c.doc(u.id).delete().catch(stil)}};
+let namenVers=false;
 /* Vrienden lezen nooit je echte vangsten, maar een kopie met alleen wat je wilt delen. Die kopie houden we hier bij. */
 const vast=o=>o&&typeof o==='object'&&!Array.isArray(o)?'{'+Object.keys(o).sort().map(k=>k+':'+vast(o[k])).join()+'}':JSON.stringify(o??null);
 const pubVan=c=>{const d=inst.deel,o={openbaar:true};for(const k of['soort','diepte','watertemp','lengte','gewicht','eenheid','tijd','vanaf','slepend','weer'])o[k]=c[k]??null;if(d.stek){o.stek=c.stek||c.loc?.place||'';o.steknr=c.steknr||''}if(d.aas)for(const k of['aas','voer','systeem','montage','montageInfo'])o[k]=c[k]||'';if(d.notitie)o.notitie=c.notitie||'';if(d.foto&&c.foto)o.foto=c.foto;if(c.gast)o.gast=c.gast;return o};
@@ -1079,7 +1095,7 @@ $('beheermeld').oncancel=e=>e.preventDefault();
 $('bm-ok').onclick=()=>{$('beheermeld').close();bewaarInst({gemeld:true});deelSync()};
 let pub=null;
 const deelSync=()=>{if(!pub)return;clearTimeout(pub.t);pub.t=setTimeout(deelNu,250)};
-const deelNu=async()=>{const p=pub;if(!p||!p.data||!p.inst||!p.last||p.prof===undefined)return;if(p.bezig){p.weer=true;return}p.bezig=true;
+const deelNu=async()=>{const p=pub;if(!p||!p.data||!p.inst||!p.last||p.prof===undefined)return;if(p.bezig){p.weer=true;return}p.bezig=true;namenSync();
  const stil=()=>{},wil=new Map(data.filter(c=>c.openbaar).map(c=>[c.id,pubVan(c)])),fotos=new Set([...wil.values()].map(o=>o.foto).filter(Boolean));
  /* woonplaats en leeftijd voor vrienden: een los document naast de vangsten, zonder geboortedatum */
  const jr=leeftijdVan(inst.profiel.geboren),wp=inst.profiel.woonplaats.trim();if(inst.deel.gegevens&&(wp||jr!==null))wil.set('contact',{openbaar:true,soort:'',tijd:'',woonplaats:wp,leeftijd:jr});
@@ -1107,9 +1123,13 @@ const vriendenStart=(uid,geldig)=>{vrLaden=true;const af=[],per=new Map(),mij=db
  p.pdoc.get().then(d=>{if(geldig()){p.prof=d.exists?d.data():null;deelSync()}}).catch(()=>{});
  const teken=()=>{stipV();if(view==='vrienden')draw()};
  let gemeld=new Set();
- af.push(luister(db.collection('verzoeken').where('naar','==',mijnMail),q=>{if(!geldig())return;verz.in=q.docs.map(d=>({id:d.id,van:S(d.data().van,60),vanNaam:S(d.data().vanNaam,120),vanEmail:S(d.data().vanEmail)}));
-   const n=verz.in.filter(v=>!gemeld.has(v.id));n.forEach(v=>gemeld.add(v.id));if(n.length)open(()=>{if(inst.meldingen&&view!=='vrienden'&&view!=='nieuw')toast(`${n[0].vanNaam||n[0].vanEmail} wil met je gekoppeld worden.`,'Bekijk',()=>go('vrienden'))});dubbel();teken()},mis('ontvangen')));
- af.push(luister(db.collection('verzoeken').where('van','==',uid),q=>{if(!geldig())return;verz.uit=q.docs.map(d=>({id:d.id,naar:S(d.data().naar)}));teken()},mis('verstuurd')));
+ /* verzoeken gaan naar een gebruikers-id; oude verzoeken, van voor het zoeken op naam, staan nog op e-mailadres */
+ const inn={},binnen=k=>q=>{if(!geldig())return;inn[k]=q.docs.map(d=>({id:d.id,van:S(d.data().van,60),vanNaam:S(d.data().vanNaam,120),vanEmail:S(d.data().vanEmail)}));verz.in=[...(inn.nieuw||[]),...(inn.oud||[]).filter(v=>!inn.nieuw?.some(x=>x.van===v.van))];
+   const n=verz.in.filter(v=>!gemeld.has(v.id));n.forEach(v=>gemeld.add(v.id));if(n.length)open(()=>{if(inst.meldingen&&view!=='vrienden'&&view!=='nieuw')toast(`${n[0].vanNaam||'Iemand'} wil met je gekoppeld worden.`,'Bekijk',()=>go('vrienden'))});dubbel();teken()};
+ af.push(luister(db.collection('verzoeken').where('naar','==',mijnMail),binnen('oud'),mis('ontvangen')));
+ af.push(luister(db.collection('verzoeken').where('naarUid','==',uid),binnen('nieuw'),()=>{}));
+ namenVers=false;af.push(db.collection('namen').onSnapshot({includeMetadataChanges:true},q=>{if(!geldig()||q.metadata.fromCache&&!q.size&&navigator.onLine)return;namen=new Map(q.docs.map(d=>[d.id,S(d.data().naam,80)]).filter(x=>x[1]));namenStand='klaar';namenVers=!q.metadata.fromCache;if(!q.metadata.hasPendingWrites)namenSync();teken()},e=>{if(geldig()){namenStand='fout';teken()}}));
+ af.push(luister(db.collection('verzoeken').where('van','==',uid),q=>{if(!geldig())return;verz.uit=q.docs.map(d=>({id:d.id,naar:S(d.data().naar),naarUid:S(d.data().naarUid,60)}));teken()},mis('verstuurd')));
  /* een verzoek van iemand met wie je al gekoppeld bent, ruimen we op */
  const dubbel=()=>{for(const v of verz.in)if(per.has(v.van))db.collection('verzoeken').doc(v.id).delete().catch(()=>{})};
  const samen=()=>open(samenNu),samenNu=()=>{if(!geldig())return;const a=[...per.entries()].filter(([,f])=>f.p);vrLaden=a.length<per.size;if(vrLaden&&view==='vrienden')draw();
@@ -1623,7 +1643,7 @@ const cloud=async()=>{poort('wacht','De app wordt geladen…');
     catch(x){const c=x.code||'';if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)){$('l-mail').value=uitn.email;ander("Deze uitnodiging is al gebruikt of niet meer geldig. Log in met je eigen wachtwoord, of kies 'Wachtwoord vergeten'.")}else f(c==='auth/weak-password'?'Kies een sterker wachtwoord.':FOUT[c]||'Dat is niet gelukt. Probeer het opnieuw.')}
     finally{if(a)await a.delete().catch(()=>{});k.disabled=false}}})});
  const klaar=db.enablePersistence({synchronizeTabs:true}).catch(()=>{});let stops=[],sessie=0,wachtend=false;
- const stop=()=>{stops.forEach(f=>f());stops=[];CL=null;admin=nodigt=false;alleVan=new Map();berichten=[];beheerStart=()=>{};for(const k of['beheermeld','deelvraag'])if($(k).open)$(k).close();if(wie==='beheer')wie='alles';tellingen=new Map();users=[];standaard=[];stdFout=false;evs.forEach(e=>e.af?.());evs=new Map();evEigen=false;evOpen='';evB=null;evF=null;evWeiger=false;evGestuurd=new Set();$('s-evs').hidden=true;data=[];last=new Map();fotoCache.clear();inst=schoonInst();lastInst=JSON.stringify(inst);$('s-beheer').hidden=true;vriendVangsten=[];vrienden=[];verz={in:[],uit:[]};vrFout='';mijnMail='';accNaam='';stip();stipV()};
+ const stop=()=>{stops.forEach(f=>f());stops=[];CL=null;admin=nodigt=false;alleVan=new Map();berichten=[];beheerStart=()=>{};for(const k of['beheermeld','deelvraag'])if($(k).open)$(k).close();if(wie==='beheer')wie='alles';tellingen=new Map();users=[];standaard=[];stdFout=false;evs.forEach(e=>e.af?.());evs=new Map();evEigen=false;evOpen='';evB=null;evF=null;evWeiger=false;evGestuurd=new Set();$('s-evs').hidden=true;data=[];last=new Map();fotoCache.clear();inst=schoonInst();lastInst=JSON.stringify(inst);$('s-beheer').hidden=true;vriendVangsten=[];vrienden=[];verz={in:[],uit:[]};vrFout='';namen=new Map();namenStand='laden';vrForm(false);mijnMail='';accNaam='';stip();stipV()};
  const uitloggen=async()=>{if(wachtend)return toast('Er staan nog wijzigingen op dit toestel die niet zijn bijgewerkt. Maak eerst verbinding met internet.');stop();sessie++;try{localStorage.removeItem(WL);localStorage.removeItem(WV);localStorage.removeItem(WC)}catch(e){}await au.signOut();try{await db.terminate();await db.clearPersistence()}catch(e){}location.reload()};
  $('acc-uit').onclick=$('p-uitlog').onclick=uitloggen;
  $('acc-ww').onclick=async()=>{const m=au.currentUser?.email;try{await mailLink(m);toast(`Er is een e-mail gestuurd naar ${m} om een nieuw wachtwoord te kiezen.`)}catch(e){toast(FOUT[e.code]||'De e-mail is niet verstuurd. Probeer het later opnieuw.')}};
@@ -1662,7 +1682,7 @@ const cloud=async()=>{poort('wacht','De app wordt geladen…');
     if(x.gemeld&&!bAf.has(i))bAf.set(i,db.collection('gebruikers').doc(i).collection('beheer').onSnapshot(q=>{x.vangsten=q.docs.map(d=>({...d.data(),id:d.id})).filter(goed).map(c=>({...schoon(c),van:i,vanNaam:x.naam,evId:S(c.evId,60)}));bTeken()},()=>{}))});
    if(anders)setTimeout(bTeken,0)};
   const tellingIn=()=>db.collection('tellingen').onSnapshot(q=>{if(s!==sessie)return;tellingen=new Map(q.docs.map(d=>[d.id,Math.max(0,Math.floor(+d.data().aantal||0))]));gemeldOp=new Set(q.docs.filter(d=>d.data().gemeld===true).map(d=>d.id));tellers();if(beheerAan)beheerStart()},()=>{});
-  const gebruikersIn=bron=>bron.onSnapshot(q=>{if(s!==sessie)return;users=q.docs.map(d=>({naam:S(d.data().naam),email:S(d.data().email),actief:d.data().actief===true,rol:S(d.data().rol,20),door:S(d.data().door,60),slot:d.data().slot===true,id:d.id})).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));tellers();if(view==='beheer')drawBeheer();if(beheerAan)beheerStart()},()=>{});
+  const gebruikersIn=bron=>bron.onSnapshot(q=>{if(s!==sessie)return;users=q.docs.map(d=>({naam:S(d.data().naam),email:S(d.data().email),actief:d.data().actief===true,rol:S(d.data().rol,20),door:S(d.data().door,60),slot:d.data().slot===true,id:d.id})).sort((a,b)=>a.naam.localeCompare(b.naam,'nl'));tellers();if(view==='beheer')drawBeheer();if(beheerAan)beheerStart();if(!q.metadata.fromCache)namenSync()},()=>{});
   /* het recht om gebruikers te beheren kan de beheerder tussentijds geven of afnemen */
   let nodigtAf=null;stops.push(()=>nodigtAf?.());const zetNodigt=v=>{if(v===nodigt)return;nodigt=v;$('s-beheer').hidden=!v;evStart(v);nodigtAf?.();if(v){const a=gebruikersIn(db.collection('gebruikers')),b=tellingIn();nodigtAf=()=>{a();b()}}else nodigtAf=null;if(!v){users=[];tellingen=new Map();beheerStop();tellers();if(wie==='beheer')wie='alles';if(view==='lijst')draw();if(view==='beheer'||view==='evbeheer')go('start')}if(view==='locaties'){kLeeg();drawLocaties()}};
   const weg=()=>{sessie++;stop();dirty=false;poort('geen','Dit account heeft geen toegang tot de app. Vraag de beheerder om je toe te voegen.')};

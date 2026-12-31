@@ -52,7 +52,8 @@ service cloud.firestore {
 
     function ander(leden) { return leden[0] == request.auth.uid ? leden[1] : leden[0]; }
     function verzoekVan(van) {
-      return exists(/databases/$(database)/documents/verzoeken/$(van + '_' + mijnMail()));
+      return exists(/databases/$(database)/documents/verzoeken/$(van + '_' + request.auth.uid))
+        || exists(/databases/$(database)/documents/verzoeken/$(van + '_' + mijnMail()));
     }
 
     function geldigeGebruiker(d) {
@@ -208,18 +209,32 @@ service cloud.firestore {
       }
     }
 
-    // Vriendschapsverzoek: alleen de afzender en de ontvanger zien het.
+    // Namen om vrienden te zoeken: iedereen met toegang ziet alleen de naam, nooit het e-mailadres.
+    // Je past alleen je eigen naam aan. Beheerders vullen ontbrekende gebruikers aan en halen iemand zonder toegang weg.
+    match /namen/{uid} {
+      allow read: if toegang();
+      allow delete: if beheert();
+      allow create: if geldigeNaam(request.resource.data) && toegang()
+        && (request.auth.uid == uid || beheert() && exists(/databases/$(database)/documents/gebruikers/$(uid)));
+      allow update: if geldigeNaam(request.resource.data) && toegang() && request.auth.uid == uid;
+    }
+    function geldigeNaam(d) {
+      return d.keys().hasOnly(['naam']) && d.naam is string && d.naam.size() > 0 && d.naam.size() <= 80;
+    }
+
+    // Vriendschapsverzoek: alleen de afzender en de ontvanger zien het. Er staat geen e-mailadres in.
+    // Verzoeken van voor het zoeken op naam staan nog op e-mailadres (naar); die zijn alleen te lezen en te verwijderen.
     match /verzoeken/{id} {
       allow read, delete: if toegang()
-        && (resource.data.van == request.auth.uid || resource.data.naar == mijnMail());
+        && (resource.data.van == request.auth.uid || resource.data.get('naarUid', '') == request.auth.uid
+          || resource.data.get('naar', '-') == mijnMail());
       allow create: if toegang()
-        && request.resource.data.keys().hasOnly(['van', 'vanNaam', 'vanEmail', 'naar', 'sinds'])
+        && request.resource.data.keys().hasOnly(['van', 'vanNaam', 'naarUid', 'sinds'])
         && request.resource.data.van == request.auth.uid
-        && request.resource.data.vanEmail == mijnMail()
-        && request.resource.data.naar is string && request.resource.data.naar.size() <= 254
-        && request.resource.data.naar != mijnMail()
-        && request.resource.data.vanNaam is string && request.resource.data.vanNaam.size() <= 120
-        && id == request.auth.uid + '_' + request.resource.data.naar;
+        && request.resource.data.naarUid is string && request.resource.data.naarUid != request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.naarUid
+        && exists(/databases/$(database)/documents/namen/$(request.resource.data.naarUid))
+        && request.resource.data.vanNaam is string && request.resource.data.vanNaam.size() <= 120;
       allow update: if false;
     }
 
