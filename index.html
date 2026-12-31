@@ -108,7 +108,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:12px 6p
 .user:first-child{border:0;padding-top:0}
 .user>div:first-child{overflow-wrap:anywhere;flex:1 1 220px}
 body.dicht nav,body.dicht footer,body.dicht main>*:not(#poort){display:none!important}
-#poort{max-width:440px;margin:auto}#poort form{display:grid;gap:14px;margin-top:16px}#poort form[hidden]{display:none}#g-klaar{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}#a-link{font-weight:700;color:var(--act);overflow-wrap:anywhere}.qr{width:min(100%,260px);margin:16px 0;padding:8px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #b4c5df}.qr svg{display:block;width:100%;height:auto}.knopje{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:14px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}#l-reset,#g-mailen,#aas-bewaar{color:var(--act)}
+#poort{max-width:440px;margin:auto}#poort form{display:grid;gap:14px;margin-top:16px}#poort form[hidden]{display:none}#p-icoon h3{margin:16px 0 6px}#p-icoon ol{margin:0;padding-left:22px}#p-icoon li{margin:6px 0}#g-klaar{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}#a-link{font-weight:700;color:var(--act);overflow-wrap:anywhere}.qr{width:min(100%,260px);margin:16px 0;padding:8px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #b4c5df}.qr svg{display:block;width:100%;height:auto}.knopje{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:14px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(#3a86ff,#1565fa 48%,#0a51e2 52%,#1f6dff);box-shadow:inset 0 1px #b9d7ff,0 0 0 1px #0a47c8}#l-reset,#g-mailen,#aas-bewaar{color:var(--act)}
 #toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#071b3d;color:#fff;box-shadow:0 10px 34px #0a2f7a4d,0 0 0 1px #ffffff1f;border-radius:16px;padding:8px 10px 8px 18px;display:flex;gap:10px;align-items:center;z-index:30;width:max-content;max-width:calc(100vw - 32px);min-height:54px;font-weight:600}
 #toast{pointer-events:none}#toast button{pointer-events:auto;background:none;color:#8fbcff}
 @media(min-width:760px){#toast{bottom:24px}}
@@ -376,6 +376,10 @@ body.dicht #menu{display:none}
 <div id="poort" hidden><h2 id="p-titel">Inloggen</h2><p id="p-msg" role="status"></p>
   <form id="login" hidden novalidate><div><label for="l-mail">E-mailadres</label><input id="l-mail" type="email" autocomplete="username"></div><div><label for="l-ww">Wachtwoord</label><input id="l-ww" type="password" autocomplete="current-password"></div><p id="l-fout" class="err" role="alert" style="margin:0"></p><button class="main" type="submit">Inloggen</button><button type="button" class="plain" id="l-reset">Wachtwoord vergeten of nog niet gekozen</button></form>
   <form id="welkom" hidden novalidate><input id="u-mail" type="email" autocomplete="username" readonly aria-label="E-mailadres"><div><label for="u-ww">Kies een wachtwoord</label><input id="u-ww" type="password" autocomplete="new-password" aria-describedby="u-eis"><div class="dim" id="u-eis" style="margin-top:6px">Minimaal 8 tekens. Gebruik een wachtwoord dat je nergens anders hebt.</div></div><label class="aan"><span>Wachtwoord tonen</span><input type="checkbox" id="u-toon"></label><p id="u-fout" class="err" role="alert" style="margin:0"></p><button class="main" type="submit" id="u-ok">Wachtwoord opslaan en beginnen</button></form>
+  <div id="p-icoon" hidden>
+    <div id="i-android"><h3>Android (Chrome)</h3><ol><li>Tik rechtsboven op de drie puntjes.</li><li>Kies <b>Toevoegen aan startscherm</b>.</li><li>Bevestig met <b>Installeren</b> of <b>Toevoegen</b>.</li></ol></div>
+    <div id="i-iphone"><h3>iPhone (Safari)</h3><ol><li>Tik op de drie puntjes en dan op het deelicoon, het vierkantje met de pijl omhoog. Zie je het deelicoon meteen, tik daar dan op.</li><li>Kies <b>Zet op beginscherm</b>.</li><li>Tik op <b>Voeg toe</b>.</li></ol></div>
+    <p class="dim">Open CarpDash daarna met het icoon. Vraagt de app de eerste keer om in te loggen, gebruik dan je e-mailadres en het wachtwoord dat je net hebt gekozen.</p></div>
   <p id="p-door" hidden><button id="p-verder">Verder naar CarpDash</button></p>
   <p id="p-uit" hidden><button id="p-uitlog">Uitloggen</button></p>
 </div>
@@ -1582,7 +1586,7 @@ $('allesop').onclick=()=>alles(true);$('allesprive').onclick=()=>alles(false);
 
 /* ---------- accounts, beheer en synchronisatie (alleen als config.js een Firebase-project bevat) ---------- */
 let admin=false, nodigt=false, users=[], au=null, db=null, appUrl=location.origin+location.pathname.replace(/index\.html$/,'');
-const poort=(stand,t='')=>{document.body.classList.toggle('dicht',stand!=='open');$('poort').hidden=stand==='open';$('login').hidden=stand!=='login';$('welkom').hidden=stand!=='welkom';$('p-door').hidden=stand!=='ander';$('p-uit').hidden=stand!=='geen';$('p-titel').textContent={login:'Inloggen',geen:'Geen toegang',welkom:'Welkom bij CarpDash',ander:'Uitnodiging',wacht:'Een moment'}[stand]||'';$('p-msg').textContent=t;board()};
+const poort=(stand,t='')=>{document.body.classList.toggle('dicht',stand!=='open');$('poort').hidden=stand==='open';$('login').hidden=stand!=='login';$('welkom').hidden=stand!=='welkom';$('p-icoon').hidden=stand!=='icoon';$('p-door').hidden=stand!=='ander'&&stand!=='icoon';$('p-uit').hidden=stand!=='geen';$('p-titel').textContent={login:'Inloggen',geen:'Geen toegang',welkom:'Welkom bij CarpDash',ander:'Uitnodiging',icoon:'Zet CarpDash op je startscherm',wacht:'Een moment'}[stand]||'';$('p-msg').textContent=t;board()};
 const FOUT={'auth/network-request-failed':'Geen verbinding met internet.','auth/too-many-requests':'Te vaak geprobeerd. Wacht een paar minuten.','auth/invalid-email':'Vul een geldig e-mailadres in.','auth/missing-email':'Vul een e-mailadres in.','auth/user-disabled':'Dit account is uitgeschakeld.','auth/email-already-in-use':'Er bestaat al een account met dit e-mailadres. Staat deze persoon niet in de lijst hieronder? Verwijder het account dan eerst in Firebase bij Authentication.','auth/operation-not-allowed':'Inloggen met e-mail staat nog uit in Firebase bij Authentication.','auth/admin-restricted-operation':'Accounts aanmaken staat uit in Firebase bij Authentication, Settings, User actions.','permission-denied':'Firebase staat dit niet toe. Controleer of je gebruikers mag beheren en of de nieuwe regels zijn gepubliceerd.',unavailable:'Geen verbinding met de database. Probeer het opnieuw.'};
 /* de knop in de mail brengt iemand terug naar de app; dat werkt alleen als het webadres in Firebase is toegestaan */
 const mailLink=async m=>{try{await au.sendPasswordResetEmail(m,{url:appUrl})}catch(e){if(!/continue-uri/.test(e.code||''))throw e;await au.sendPasswordResetEmail(m)}};
@@ -1600,7 +1604,13 @@ const waLink=t=>(/Android|iPhone|iPad/i.test(navigator.userAgent)?'whatsapp://se
 const deelApp=()=>{$('a-link').href=$('a-link').textContent=appUrl;$('a-wa').href=waLink(`CarpDash, het logboek voor karpervissers: ${appUrl}`);if(!$('a-qr').firstChild)qrIn('a-qr',appUrl)};
 $('a-kopie').onclick=async()=>{try{await navigator.clipboard.writeText(appUrl);toast('Link gekopieerd.')}catch(x){toast('Kopiëren lukt niet in deze browser. Houd de link ingedrukt om hem te kopiëren.')}};
 const uitnWeg=()=>history.replaceState(history.state,'',location.pathname+location.search);
-const uitnodiging=(naam,link)=>`Hoi ${naam}, je kunt mijn karper-app CarpDash gebruiken. Open deze link en kies je eigen wachtwoord:\n${link}\n\nDe link is alleen voor jou en werkt tot je een wachtwoord hebt gekozen.`;
+const uitnodiging=(naam,link)=>`Hoi ${naam}, je kunt mijn karper-app CarpDash gebruiken. Open deze link en kies je eigen wachtwoord:\n${link}\n\nDe link is alleen voor jou en werkt tot je een wachtwoord hebt gekozen.
+
+*Zet CarpDash daarna op je startscherm:*
+*Android (Chrome):* tik op de drie puntjes en kies "Toevoegen aan startscherm".
+*iPhone (Safari):* tik op de drie puntjes, dan op het deelicoon (vierkantje met pijl omhoog) en kies "Zet op beginscherm".
+
+Open CarpDash voortaan met het icoon. Vraagt de app de eerste keer om in te loggen, gebruik dan je e-mailadres en het wachtwoord dat je net hebt gekozen.`;
 $('g-lijst').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const u=users.find(x=>x.id===(b.dataset.mail||b.dataset.toegang));if(!u)return;b.disabled=true;
  try{if(b.dataset.mail){await mailLink(u.email);toast(`E-mail gestuurd naar ${u.email}.`)}
   else{/* slot: wat de eigenaar intrekt, kan een ander niet teruggeven; zonder nieuwe regels valt dit terug op alleen actief */
@@ -1632,6 +1642,9 @@ const cloud=async()=>{poort('wacht','De app wordt geladen…');
  try{for(const n of['app','auth','firestore'])await laad(`lib/firebase-${n}-compat.js`);firebase.initializeApp(window.FB);au=firebase.auth();db=firebase.firestore();au.languageCode='nl';window.FB_TEST?.(au)}
  catch(e){return poort('wacht','De app kon niet laden. Controleer je verbinding en open de app opnieuw.')}
  const uitn=uitnLees();if(uitn)await new Promise(ok=>{
+  /* na het kiezen van een wachtwoord: uitleg voor dit soort toestel, of allebei als dat niet te zien is */
+  const icoon=()=>{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return ok();const ua=navigator.userAgent,an=/Android/i.test(ua),ip=/iPhone|iPad|iPod/i.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;
+   $('i-android').hidden=ip;$('i-iphone').hidden=an;poort('icoon',an||ip?'Je wachtwoord is opgeslagen. Zo open je de app voortaan met één tik:':'Je wachtwoord is opgeslagen. Open CarpDash ook op je telefoon en zet hem daar op je startscherm:');$('p-verder').onclick=ok;scrollTo(0,0)};
   const klaarMet=()=>{uitnWeg();ok()},ander=t=>{poort('ander',t);$('p-verder').onclick=klaarMet};
   if(!uitn.email)return ander('Deze uitnodigingslink is niet compleet. Vraag de beheerder om een nieuwe.');
   const los=au.onAuthStateChanged(u=>{los();if(u)return u.email===uitn.email?klaarMet():ander(`Deze uitnodiging is voor ${uitn.email}, maar op dit toestel is ${u.email} ingelogd. Open de link op het toestel van de ander, of log hier eerst uit.`);
@@ -1639,7 +1652,7 @@ const cloud=async()=>{poort('wacht','De app wordt geladen…');
    $('u-toon').onchange=e=>$('u-ww').type=e.target.checked?'text':'password';
    $('welkom').onsubmit=async e=>{e.preventDefault();const w=$('u-ww').value,f=t=>$('u-fout').textContent=t,k=$('u-ok');f('');if(w.length<8){f('Kies een wachtwoord van minimaal 8 tekens.');return $('u-ww').focus()}
     k.disabled=true;let a;try{a=firebase.initializeApp(window.FB,'welkom');const a2=a.auth();window.FB_TEST?.(a2);await a2.setPersistence(firebase.auth.Auth.Persistence.NONE);
-     const c=await a2.signInWithEmailAndPassword(uitn.email,uitn.ww);await c.user.updatePassword(w);uitnWeg();await au.signInWithEmailAndPassword(uitn.email,w).catch(()=>{});$('u-ww').value='';ok()}
+     const c=await a2.signInWithEmailAndPassword(uitn.email,uitn.ww);await c.user.updatePassword(w);uitnWeg();await au.signInWithEmailAndPassword(uitn.email,w).catch(()=>{});$('u-ww').value='';icoon()}
     catch(x){const c=x.code||'';if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)){$('l-mail').value=uitn.email;ander("Deze uitnodiging is al gebruikt of niet meer geldig. Log in met je eigen wachtwoord, of kies 'Wachtwoord vergeten'.")}else f(c==='auth/weak-password'?'Kies een sterker wachtwoord.':FOUT[c]||'Dat is niet gelukt. Probeer het opnieuw.')}
     finally{if(a)await a.delete().catch(()=>{});k.disabled=false}}})});
  const klaar=db.enablePersistence({synchronizeTabs:true}).catch(()=>{});let stops=[],sessie=0,wachtend=false;
