@@ -25,16 +25,22 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/gebruikers/$(request.auth.uid)).data.get('rol', '') == 'uitnodiger';
     }
 
+    // De eigenaar kiest per beheerder welke rechten hij krijgt. Zonder lijst (van voor deze keuze) zijn dat ze allemaal.
+    function recht(r) {
+      return beheerder() || uitnodiger()
+        && r in get(/databases/$(database)/documents/gebruikers/$(request.auth.uid)).data
+          .get('rechten', ['gebruikers', 'zien', 'wissen', 'locaties', 'evenementen']);
+    }
+
     // Beheerders zien vangsten van een ander pas nadat die de melding daarover heeft gelezen (gemeld).
     // De vangsten van de eigenaar kan alleen hijzelf verwijderen.
-    function beheert() { return beheerder() || uitnodiger(); }
     function gemeld(uid) {
       return exists(/databases/$(database)/documents/tellingen/$(uid))
         && get(/databases/$(database)/documents/tellingen/$(uid)).data.get('gemeld', false) == true;
     }
-    function magZien(uid) { return beheert() && gemeld(uid); }
+    function magZien(uid) { return recht('zien') && gemeld(uid); }
     function magWissen(uid) {
-      return magZien(uid) && (beheerder() || !exists(/databases/$(database)/documents/beheerders/$(uid)));
+      return magZien(uid) && recht('wissen') && (beheerder() || !exists(/databases/$(database)/documents/beheerders/$(uid)));
     }
 
     // Het ingevoerde adres telt alleen als iemand daar ook echt mee inlogt; voor de beheerder zijn inlogadres.
@@ -57,8 +63,10 @@ service cloud.firestore {
     }
 
     function geldigeGebruiker(d) {
-      return d.keys().hasOnly(['naam', 'email', 'actief', 'aangemaakt', 'door', 'rol', 'slot'])
+      return d.keys().hasOnly(['naam', 'email', 'actief', 'aangemaakt', 'door', 'rol', 'rechten', 'slot'])
         && d.get('rol', '') in ['', 'uitnodiger']
+        && d.get('rechten', []) is list
+        && d.get('rechten', []).hasOnly(['gebruikers', 'zien', 'wissen', 'locaties', 'evenementen'])
         && d.naam is string && d.naam.size() > 0 && d.naam.size() <= 80
         && d.email is string && d.email.size() <= 254
         && d.actief is bool;
@@ -70,16 +78,16 @@ service cloud.firestore {
     }
 
     match /gebruikers/{uid} {
-      // Een uitnodiger mag mensen toevoegen en hun toegang intrekken of teruggeven. Hij kan niets aan
+      // Een beheerder met het recht gebruikers mag mensen toevoegen en hun toegang intrekken of teruggeven. Hij kan niets aan
       // zichzelf, de eigenaar of rechten wijzigen, en niet teruggeven wat de eigenaar heeft ingetrokken (slot).
-      allow get: if ingelogd() && request.auth.uid == uid || beheerder() || uitnodiger();
-      allow list: if beheerder() || uitnodiger();
+      allow get: if ingelogd() && request.auth.uid == uid || recht('gebruikers');
+      allow list: if recht('gebruikers');
       allow create: if geldigeGebruiker(request.resource.data) && (beheerder()
-        || uitnodiger() && request.resource.data.door == request.auth.uid
-          && request.resource.data.actief == true && !('rol' in request.resource.data) && !('slot' in request.resource.data)
+        || recht('gebruikers') && request.resource.data.door == request.auth.uid
+          && request.resource.data.actief == true && !('rol' in request.resource.data) && !('rechten' in request.resource.data) && !('slot' in request.resource.data)
           && !exists(/databases/$(database)/documents/beheerders/$(uid)));
       allow update: if geldigeGebruiker(request.resource.data) && (beheerder()
-        || uitnodiger() && uid != request.auth.uid
+        || recht('gebruikers') && uid != request.auth.uid
           && !exists(/databases/$(database)/documents/beheerders/$(uid))
           && resource.data.get('slot', false) != true
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['actief']));
@@ -149,7 +157,7 @@ service cloud.firestore {
 
     // Alleen het aantal vangsten per gebruiker, voor het totaal van de eigenaar en wie gebruikers beheert.
     match /tellingen/{uid} {
-      allow read: if ingelogd() && request.auth.uid == uid && toegang() || beheerder() || uitnodiger();
+      allow read: if ingelogd() && request.auth.uid == uid && toegang() || recht('gebruikers') || recht('zien');
       allow create, update: if ingelogd() && request.auth.uid == uid && toegang()
         && request.resource.data.keys().hasOnly(['aantal', 'gemeld']) && request.resource.data.get('gemeld', false) is bool
         && request.resource.data.aantal is int && request.resource.data.aantal >= 0 && request.resource.data.aantal <= 100000;
@@ -159,8 +167,8 @@ service cloud.firestore {
     // Standaardlocaties: iedereen met toegang kan ze kiezen, alleen beheerders passen ze aan.
     match /standaardlocaties/{id} {
       allow read: if toegang();
-      allow delete: if beheert();
-      allow create, update: if beheert()
+      allow delete: if recht('locaties');
+      allow create, update: if recht('locaties')
         && request.resource.data.keys().hasOnly(['naam', 'lat', 'lon', 'place', 'stek', 'door'])
         && request.resource.data.naam is string && request.resource.data.naam.size() > 0 && request.resource.data.naam.size() <= 80
         && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
@@ -177,9 +185,9 @@ service cloud.firestore {
       return toegang() && request.auth.uid in get(/databases/$(database)/documents/evenementen/$(id)).data.leden;
     }
     match /evenementen/{id} {
-      allow read: if beheert() || toegang() && request.auth.uid in resource.data.leden;
-      allow delete: if beheert();
-      allow create, update: if beheert()
+      allow read: if recht('evenementen') || toegang() && request.auth.uid in resource.data.leden;
+      allow delete: if recht('evenementen');
+      allow create, update: if recht('evenementen')
         && request.resource.data.keys().hasOnly(['naam', 'water', 'leden', 'koppel', 'namen', 'wedstrijden', 'door'])
         && request.resource.data.naam is string && request.resource.data.naam.size() > 0 && request.resource.data.naam.size() <= 80
         && request.resource.data.water is map && request.resource.data.namen is map
@@ -190,19 +198,22 @@ service cloud.firestore {
         && request.resource.data.door == request.auth.uid;
 
       match /vangsten/{vangst} {
-        allow read: if beheert() || doetMee(id);
-        allow delete: if beheert();
+        // Wie vangsten mag verwijderen, haalt een vangst ook uit het evenement.
+        allow get: if recht('evenementen') || recht('wissen') || doetMee(id);
+        allow list: if recht('evenementen') || doetMee(id);
+        allow delete: if recht('evenementen');
         allow create, update: if request.resource.data.door == request.auth.uid
           && request.resource.data.vanger is string && request.resource.data.rev is number
           && (doetMee(id)
               && (request.resource.data.get('weg', false) == true
                 || request.resource.data.vanger in get(/databases/$(database)/documents/evenementen/$(id)).data.leden
                   && request.resource.data.soort is string && request.resource.data.soort.size() <= 300)
-            || beheert() && request.resource.data.get('weg', false) == true
+            || (recht('evenementen') || recht('wissen')) && request.resource.data.get('weg', false) == true
               && (beheerder() || !exists(/databases/$(database)/documents/beheerders/$(request.resource.data.vanger))));
       }
       match /fotos/{foto} {
-        allow read, delete: if beheert() || doetMee(id);
+        allow read: if recht('evenementen') || doetMee(id);
+        allow delete: if recht('evenementen') || recht('wissen') || doetMee(id);
         allow create, update: if doetMee(id)
           && request.resource.data.keys().hasOnly(['beeld'])
           && request.resource.data.beeld is string && request.resource.data.beeld.size() < 1000000;
@@ -213,9 +224,9 @@ service cloud.firestore {
     // Je past alleen je eigen naam aan. Beheerders vullen ontbrekende gebruikers aan en halen iemand zonder toegang weg.
     match /namen/{uid} {
       allow read: if toegang();
-      allow delete: if beheert();
+      allow delete: if recht('gebruikers');
       allow create: if geldigeNaam(request.resource.data) && toegang()
-        && (request.auth.uid == uid || beheert() && exists(/databases/$(database)/documents/gebruikers/$(uid)));
+        && (request.auth.uid == uid || recht('gebruikers') && exists(/databases/$(database)/documents/gebruikers/$(uid)));
       allow update: if geldigeNaam(request.resource.data) && toegang() && request.auth.uid == uid;
     }
     function geldigeNaam(d) {
